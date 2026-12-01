@@ -98,3 +98,8 @@ Never delete or rewrite entries; a wrong finding gets a new entry saying so.
 - GET /repos/motionssalt/salty-graphics -> 200 with PAT via GIT_ASKPASS (token never written to disk/remote URL). Clone works.
 - Plan (queue order from s5 note): V33 wire, V44, V47-V51, V52, V53, V45/V46, V35, V24, V36, V37. Starting with V44 (back button) after reading navigation code.
 - Env: sandbox has no Maven; CI (tests.yml) is the only verifier.
+
+## 2026-12-01 (Claude session 7) start
+- GET /repos/motionssalt/salty-graphics -> 200 with PAT passed by one-off http.extraheader (never stored). Clone OK.
+- State: V44 code pushed (31077ac), its CI run 46698595945 was in progress at start. V33 picker component done but not wired. Next: V47, V48, V49, V50, V51 (toast + icon-button library work), then V52, V53, V33 wire, V45/V46, V35, V24, V36, V37.
+- Env: sandbox has no Maven; CI (tests.yml) is the only verifier.
