@@ -161,6 +161,12 @@ class ScaffoldToolPanelTest {
                 val out = File("build/outputs/scaffold-screenshots", name).apply { parentFile.mkdirs() }
                 out.outputStream().use { actual.compress(Bitmap.CompressFormat.PNG, 100, it) }
                 val expected = File("src/test/goldens/scaffold", name)
+                if (System.getenv("SALTY_UPDATE_GOLDENS") == "1") {
+                    // Explicit, opt-in regeneration (tests.yml update_goldens); never runs in normal CI.
+                    expected.parentFile.mkdirs()
+                    expected.outputStream().use { actual.compress(Bitmap.CompressFormat.PNG, 100, it) }
+                    continue
+                }
                 if (!expected.isFile) { failures += "Missing reviewed golden: $name"; continue }
                 val baseline = BitmapFactory.decodeFile(expected.absolutePath)
                 if (baseline.width != actual.width || baseline.height != actual.height) {
