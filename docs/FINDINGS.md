@@ -63,3 +63,7 @@ Never delete or rewrite entries; a wrong finding gets a new entry saying so.
 ## 2026-12-01 E2 CI failure + fix
 - Run 46611128132: only largerRadiusSpreadsFarther failed. Root cause (reproduced with a numpy port): on a 64px image the 1/16 and 1/32 mip levels are 4px/2px but their kernels are radius 9/11 with transparent out-of-range reads, so nearly all wide-level energy leaks off the edge and a larger radius spread LESS. Real canvases (>=1000px) are fine; test now uses 256px. Also lerpF goes negative for radius>1 (level 1 weight -0.6 at radius 2): glow is now clamped to >=0 before tone mapping (decision).
 - CI log download is impossible from this sandbox (blob host not allowed); use the check-runs annotations API (/check-runs/<job id>/annotations) to read failures.
+
+## 2026-12-01 CI after E1/E3/E4
+- Run 46613404200 (E1): failure was Compose "multithreaded access to SnapshotStateObserver" (Robolectric flake, unrelated to engine tests).
+- Run 46613480247: reviewed golden components_sublibs_{light,dark}.png changed because EffectRegistry now lists Deep Glow on the Effects page (expected). Regenerated with tests.yml workflow_dispatch update_goldens=true.
