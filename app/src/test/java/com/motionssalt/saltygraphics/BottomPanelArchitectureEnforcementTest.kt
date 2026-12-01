@@ -36,6 +36,8 @@ class BottomPanelArchitectureEnforcementTest {
                 windowUse.findAll(text).mapNotNull { use ->
                     val component = use.groupValues[1].ifEmpty { use.groupValues[2] }
                     if (path == confirm && component == "AlertDialog") null
+                    // V51 allow-list: transient long-press tooltips, only inside the shared icon button.
+                    else if (path == kit + "structure/SaltyPrimitives.kt" && component in setOf("TooltipBox", "PlainTooltip")) null
                     else "$path:${text.take(use.range.first).count { it == '\n' } + 1}: $component"
                 }.toList() + if (path !in setOf(editor, confirm) && confirmCall.containsMatchIn(text)) {
                     listOf("$path: confirmation outside allow-list")

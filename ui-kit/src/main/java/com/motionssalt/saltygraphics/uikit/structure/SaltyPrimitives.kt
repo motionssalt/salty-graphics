@@ -578,23 +578,41 @@ fun SaltyIconButton(
         tone == SaltyTextTone.ERROR -> colors.error
         else -> colors.textPrimary
     }
+    SaltyTooltipIconButton(
+        label = contentDescription,
+        onClick = onClick,
+        enabled = enabled,
+        modifier = if (compact) modifier.size(SaltyTokens.spacing.toolbar36) else modifier
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = contentDescription,
+            tint = tint,
+            modifier = if (compact) Modifier.size(SaltyTokens.spacing.toolbar20) else Modifier
+        )
+    }
+}
+
+/**
+ * The only place an Material IconButton may be created (V51, enforced by IconButtonSharedComponentTest).
+ * Long-press shows [label] in a transient tooltip; a tap runs [onClick]. Use this when the icon needs
+ * custom tint or size; otherwise prefer [SaltyIconButton].
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun SaltyTooltipIconButton(
+    label: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    content: @Composable () -> Unit
+) {
     TooltipBox(
         positionProvider = TooltipDefaults.rememberPlainTooltipPositionProvider(),
-        tooltip = { PlainTooltip { Text(contentDescription) } },
+        tooltip = { PlainTooltip { Text(label) } },
         state = rememberTooltipState()
     ) {
-        IconButton(
-            onClick = onClick,
-            enabled = enabled,
-            modifier = if (compact) modifier.size(SaltyTokens.spacing.toolbar36) else modifier
-        ) {
-            Icon(
-                imageVector = icon,
-                contentDescription = contentDescription,
-                tint = tint,
-                modifier = if (compact) Modifier.size(SaltyTokens.spacing.toolbar20) else Modifier
-            )
-        }
+        IconButton(onClick = onClick, enabled = enabled, modifier = modifier, content = { content() })
     }
 }
 

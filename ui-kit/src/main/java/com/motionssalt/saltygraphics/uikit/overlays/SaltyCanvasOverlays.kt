@@ -451,7 +451,7 @@ fun SaltyVectorCanvasOverlay(
                         modifier = Modifier.testTag("toggle_angle_lock")
                     )
 
-                    IconButton(
+                    SaltyTooltipIconButton(label = "Delete Point", 
                         onClick = {
                             val updatedPath = path.copy(points = path.points.filterIndexed { idx, _ -> idx != selectedPoint })
                             val paths = current.editablePaths.toMutableList()

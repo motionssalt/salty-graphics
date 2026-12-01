@@ -623,7 +623,7 @@ fun SaltyFontItemCard(
                     SaltyBadge(badgeLabel, tone = SaltyTextTone.SECONDARY)
                 }
                 if (canDelete) {
-                    IconButton(onClick = onDelete, modifier = Modifier.size(24.dp)) {
+                    SaltyTooltipIconButton(label = "Delete font", onClick = onDelete, modifier = Modifier.size(24.dp)) {
                         Icon(Icons.Default.Delete, contentDescription = "Delete font", tint = colors.error, modifier = Modifier.size(16.dp))
                     }
                 }

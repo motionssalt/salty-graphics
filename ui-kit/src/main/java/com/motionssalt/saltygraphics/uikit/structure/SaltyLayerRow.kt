@@ -132,7 +132,7 @@ fun SaltyLayerRow(
             horizontalArrangement = Arrangement.spacedBy(SaltyTokens.spacing.xxs)
         ) {
             if (showGroupButton && onEnterGroup != null) {
-                IconButton(onClick = onEnterGroup, modifier = Modifier.size(32.dp)) {
+                SaltyTooltipIconButton(label = "Enter Group", onClick = onEnterGroup, modifier = Modifier.size(32.dp)) {
                     Icon(
                         imageVector = Icons.Default.ChevronRight,
                         contentDescription = "Enter Group",
@@ -142,7 +142,7 @@ fun SaltyLayerRow(
                 }
             }
 
-            IconButton(onClick = onVisibilityToggle, modifier = Modifier.size(32.dp)) {
+            SaltyTooltipIconButton(label = "Toggle Visibility", onClick = onVisibilityToggle, modifier = Modifier.size(32.dp)) {
                 Icon(
                     imageVector = if (isVisible) Icons.Default.Visibility else Icons.Default.VisibilityOff,
                     contentDescription = "Toggle Visibility",
@@ -151,7 +151,7 @@ fun SaltyLayerRow(
                 )
             }
 
-            IconButton(onClick = onLockToggle, modifier = Modifier.size(32.dp)) {
+            SaltyTooltipIconButton(label = "Toggle Lock", onClick = onLockToggle, modifier = Modifier.size(32.dp)) {
                 Icon(
                     imageVector = if (isLocked) Icons.Default.Lock else Icons.Default.LockOpen,
                     contentDescription = "Toggle Lock",

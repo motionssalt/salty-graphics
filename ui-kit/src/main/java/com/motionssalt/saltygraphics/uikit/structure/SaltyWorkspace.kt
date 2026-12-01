@@ -566,7 +566,7 @@ fun SaltyLayersPanel(
                             tone = SaltyTextTone.ACCENT,
                             weight = SaltyTextWeight.BOLD
                         )
-                        IconButton(onClick = onClosePanel) {
+                        SaltyTooltipIconButton(label = "Close Layers", onClick = onClosePanel) {
                             Icon(Icons.Default.Close, contentDescription = "Close Layers", tint = colors.textSecondary)
                         }
                     }
@@ -581,7 +581,7 @@ fun SaltyLayersPanel(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         val isAllSelected = layers.isNotEmpty() && selectedLayerIds.size >= layers.size
-                        IconButton(
+                        SaltyTooltipIconButton(label = "Select All / None", 
                             onClick = { if (isAllSelected) onSelectNone() else onSelectAll() },
                             modifier = Modifier.testTag("select_all_toggle")
                         ) {
@@ -592,7 +592,7 @@ fun SaltyLayersPanel(
                             )
                         }
 
-                        IconButton(
+                        SaltyTooltipIconButton(label = "Copy Layer", 
                             onClick = {
                                 val firstId = selectedLayerIds.firstOrNull()
                                 val layer = layers.find { it.id == firstId }
@@ -607,7 +607,7 @@ fun SaltyLayersPanel(
                             )
                         }
 
-                        IconButton(
+                        SaltyTooltipIconButton(label = "Duplicate Layer", 
                             onClick = {
                                 val firstId = selectedLayerIds.firstOrNull()
                                 if (firstId != null) onDuplicateLayer?.invoke(firstId)
@@ -624,7 +624,7 @@ fun SaltyLayersPanel(
                         if (selectedLayerIds.size == 1) {
                             val singleLayer = layers.find { it.id == selectedLayerIds.first() }
                             if (singleLayer != null) {
-                                IconButton(onClick = {
+                                SaltyTooltipIconButton(label = "Rename Layer", onClick = {
                                     layerToRename = singleLayer
                                     renameInput = singleLayer.name
                                     subPage = "rename"
@@ -635,14 +635,14 @@ fun SaltyLayersPanel(
                         }
 
                         if (selectedLayerIds.size > 1 && onGroupSelected != null) {
-                            IconButton(onClick = onGroupSelected) {
+                            SaltyTooltipIconButton(label = "Group Layers", onClick = onGroupSelected) {
                                 Icon(Icons.Default.Folder, contentDescription = "Group Layers", tint = colors.primary)
                             }
                         } else if (selectedLayerIds.size == 1 &&
                             layers.find { it.id == selectedLayerIds.first() }?.type == LayerType.GROUP &&
                             onUngroupSelected != null
                         ) {
-                            IconButton(onClick = onUngroupSelected) {
+                            SaltyTooltipIconButton(label = "Ungroup Layers", onClick = onUngroupSelected) {
                                 Icon(Icons.Default.FolderOpen, contentDescription = "Ungroup Layers", tint = colors.primary)
                             }
                         }
@@ -661,7 +661,7 @@ fun SaltyLayersPanel(
                             )
                         }
 
-                        IconButton(
+                        SaltyTooltipIconButton(label = "Paste Properties", 
                             onClick = { subPage = "paste" },
                             enabled = GlobalClipboard.hasContent() && selectedLayerIds.isNotEmpty()
                         ) {
@@ -672,7 +672,7 @@ fun SaltyLayersPanel(
                             )
                         }
 
-                        IconButton(
+                        SaltyTooltipIconButton(label = "Delete", 
                             onClick = { onDeleteLayers(selectedLayerIds) },
                             enabled = selectedLayerIds.isNotEmpty()
                         ) {
@@ -766,7 +766,7 @@ fun SaltyHistoryTree(
                         .weight(1f)
                         .padding(horizontal = SaltyTokens.spacing.sm)
                 )
-                IconButton(onClick = onDismiss) {
+                SaltyTooltipIconButton(label = "Close history", onClick = onDismiss) {
                     Icon(Icons.Default.Close, "Close history", tint = colors.textSecondary)
                 }
             }
@@ -807,17 +807,17 @@ fun SaltyHistoryTree(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.SpaceEvenly
                     ) {
-                        IconButton(onClick = { viewport = viewport.zoomAt(0.8f, width / 2, height / 2) }) {
+                        SaltyTooltipIconButton(label = "Zoom out history", onClick = { viewport = viewport.zoomAt(0.8f, width / 2, height / 2) }) {
                             Icon(Icons.Default.ZoomOut, "Zoom out history", tint = colors.textPrimary)
                         }
                         SaltyText("${(viewport.scale * 100).roundToInt()}%", style = SaltyTextStyle.LABEL_SMALL)
-                        IconButton(onClick = { viewport = viewport.zoomAt(1.25f, width / 2, height / 2) }) {
+                        SaltyTooltipIconButton(label = "Zoom in history", onClick = { viewport = viewport.zoomAt(1.25f, width / 2, height / 2) }) {
                             Icon(Icons.Default.ZoomIn, "Zoom in history", tint = colors.textPrimary)
                         }
-                        IconButton(onClick = { viewport = centered() }) {
+                        SaltyTooltipIconButton(label = "Current action", onClick = { viewport = centered() }) {
                             Icon(Icons.Default.MyLocation, "Current action", tint = colors.primary)
                         }
-                        IconButton(onClick = { viewport = fit() }) {
+                        SaltyTooltipIconButton(label = "Fit tree", onClick = { viewport = fit() }) {
                             Icon(Icons.Default.FitScreen, "Fit tree", tint = colors.textPrimary)
                         }
                     }

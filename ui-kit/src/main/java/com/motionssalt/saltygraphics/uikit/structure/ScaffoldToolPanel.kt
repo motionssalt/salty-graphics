@@ -57,7 +57,7 @@ fun ScaffoldToolPanel(
                 modifier = Modifier.fillMaxWidth().padding(bottom = SaltyTokens.spacing.xxs),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                IconButton(
+                SaltyTooltipIconButton(label = "Exit Group", 
                     onClick = { onPopGroup?.invoke() },
                     modifier = Modifier.size(SaltyTokens.spacing.breadcrumbButton)
                 ) {

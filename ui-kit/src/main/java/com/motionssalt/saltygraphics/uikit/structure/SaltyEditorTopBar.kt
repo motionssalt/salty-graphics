@@ -69,30 +69,30 @@ fun SaltyEditorTopBar(
         ) {
             // Left Group: Back, Layers, View mode, Preview quality
             Row(Modifier.weight(1f).horizontalScroll(rememberScrollState()), verticalAlignment = Alignment.CenterVertically) {
-                IconButton(onClick = onNavigateBack, modifier = Modifier.size(SaltyTokens.spacing.toolbar38)) {
+                SaltyTooltipIconButton(label = "Back", onClick = onNavigateBack, modifier = Modifier.size(SaltyTokens.spacing.toolbar38)) {
                     Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back", tint = colors.onSurface)
                 }
 
-                IconButton(onClick = onToggleLayers, modifier = Modifier.size(SaltyTokens.spacing.toolbar38)) {
+                SaltyTooltipIconButton(label = "Layers", onClick = onToggleLayers, modifier = Modifier.size(SaltyTokens.spacing.toolbar38)) {
                     Icon(Icons.Default.Layers, contentDescription = "Layers", tint = colors.primary)
                 }
 
                 // View Mode Actions (Zoom, Fit, Grid toggle)
-                IconButton(onClick = { if (!isCanvasLocked) onZoomIn() }, enabled = !isCanvasLocked, modifier = Modifier.size(SaltyTokens.spacing.toolbar36)) {
+                SaltyTooltipIconButton(label = "Zoom In", onClick = { if (!isCanvasLocked) onZoomIn() }, enabled = !isCanvasLocked, modifier = Modifier.size(SaltyTokens.spacing.toolbar36)) {
                     Icon(Icons.Default.ZoomIn, contentDescription = "Zoom In", tint = if (isCanvasLocked) colors.onSurface.copy(alpha = 0.38f) else colors.onSurface)
                 }
-                IconButton(onClick = { if (!isCanvasLocked) onZoomOut() }, enabled = !isCanvasLocked, modifier = Modifier.size(SaltyTokens.spacing.toolbar36)) {
+                SaltyTooltipIconButton(label = "Zoom Out", onClick = { if (!isCanvasLocked) onZoomOut() }, enabled = !isCanvasLocked, modifier = Modifier.size(SaltyTokens.spacing.toolbar36)) {
                     Icon(Icons.Default.ZoomOut, contentDescription = "Zoom Out", tint = if (isCanvasLocked) colors.onSurface.copy(alpha = 0.38f) else colors.onSurface)
                 }
-                IconButton(onClick = { if (!isCanvasLocked) onFitToScreen() }, enabled = !isCanvasLocked, modifier = Modifier.size(SaltyTokens.spacing.toolbar36)) {
+                SaltyTooltipIconButton(label = "Fit to Screen", onClick = { if (!isCanvasLocked) onFitToScreen() }, enabled = !isCanvasLocked, modifier = Modifier.size(SaltyTokens.spacing.toolbar36)) {
                     Icon(Icons.Default.FitScreen, contentDescription = "Fit to Screen", tint = if (isCanvasLocked) colors.onSurface.copy(alpha = 0.38f) else colors.onSurface)
                 }
-                IconButton(onClick = { onToggleGrid() }, modifier = Modifier.size(SaltyTokens.spacing.toolbar36)) {
+                SaltyTooltipIconButton(label = "Toggle Grid", onClick = { onToggleGrid() }, modifier = Modifier.size(SaltyTokens.spacing.toolbar36)) {
                     Icon(Icons.Default.GridOn, contentDescription = "Toggle Grid", tint = if (showGrid) colors.primary else colors.onSurfaceVariant)
                 }
 
                 // V13: Canvas Lock Toggle
-                IconButton(
+                SaltyTooltipIconButton(label = "Lock Canvas", 
                     onClick = { SaltyHaptics.onKeyToggle(view); onToggleCanvasLock() },
                     modifier = Modifier.size(SaltyTokens.spacing.toolbar38)
                 ) {
@@ -134,7 +134,7 @@ fun SaltyEditorTopBar(
             // Right Group: Direct Undo/Redo (S13), Action Tree, Export, Settings (T27: redundant 3-dot menu removed)
             Row(verticalAlignment = Alignment.CenterVertically) {
                 // Always visible Undo button
-                IconButton(
+                SaltyTooltipIconButton(label = "Undo", 
                     onClick = onUndoClick,
                     enabled = canUndo,
                     modifier = Modifier.size(SaltyTokens.spacing.toolbar38)
@@ -147,7 +147,7 @@ fun SaltyEditorTopBar(
                 }
 
                 // Always visible Redo button
-                IconButton(
+                SaltyTooltipIconButton(label = "Redo", 
                     onClick = onRedoClick,
                     enabled = canRedo,
                     modifier = Modifier.size(SaltyTokens.spacing.toolbar38)
@@ -160,7 +160,7 @@ fun SaltyEditorTopBar(
                 }
 
                 // History / Action Tree button
-                IconButton(
+                SaltyTooltipIconButton(label = "Action Tree History", 
                     onClick = onOpenActionTree,
                     modifier = Modifier.size(SaltyTokens.spacing.toolbar38)
                 ) {
@@ -171,11 +171,11 @@ fun SaltyEditorTopBar(
                     )
                 }
 
-                IconButton(onClick = onExportClick, modifier = Modifier.size(SaltyTokens.spacing.toolbar38)) {
+                SaltyTooltipIconButton(label = "Export", onClick = onExportClick, modifier = Modifier.size(SaltyTokens.spacing.toolbar38)) {
                     Icon(Icons.Default.FileDownload, contentDescription = "Export", tint = colors.primary)
                 }
 
-                IconButton(onClick = onSettingsClick, modifier = Modifier.size(SaltyTokens.spacing.toolbar38)) {
+                SaltyTooltipIconButton(label = "Settings", onClick = onSettingsClick, modifier = Modifier.size(SaltyTokens.spacing.toolbar38)) {
                     Icon(Icons.Default.Settings, contentDescription = "Settings", tint = colors.onSurfaceVariant)
                 }
             }

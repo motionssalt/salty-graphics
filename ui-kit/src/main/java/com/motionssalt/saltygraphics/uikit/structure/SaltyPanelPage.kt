@@ -56,7 +56,7 @@ fun SaltyPanelPage(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(SaltyTokens.spacing.xs)
             ) {
-                IconButton(onClick = onBack, modifier = Modifier.size(36.dp)) {
+                SaltyTooltipIconButton(label = "Back", onClick = onBack, modifier = Modifier.size(36.dp)) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                         contentDescription = "Back",
