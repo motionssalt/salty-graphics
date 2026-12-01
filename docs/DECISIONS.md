@@ -798,3 +798,29 @@ APK download was published. Existing releases and `reference-keyflaw`, stable si
 credentials, applicationId and host frontend were untouched. No UI refinement,
 web/applet preview, emulator, phone-install or manual screenshot loop was performed.
 The final evidence commit changes docs/state only, preserving verified application code.
+
+## Effect stack, Deep Glow and the thumbnail library (E1–E7, V30/V31) — 2026-12-01
+
+### Effect stack semantics (V30/V31)
+- `Layer.effects` is in **processing order** (index 0 first). Fill, Border and Shadow are ordinary effects (`CoreLayerEffects`, category Style). Each effect processes what the effects before it produced; there is no fixed pipeline. New effects are appended (they act on everything built so far); the Effects page lists processing order and offers enable switch, earlier/later buttons and remove (each one history action with a specific label).
+- Data for the three core effects still lives in `fillData/strokeData/shadowData` (the registered Fill and Border & Shadow panels bind to it); the instance carries order and the list-level enabled flag. The instance bool `data_enabled` mirrors the panel's own switch. The renderer calls the idempotent `CoreLayerEffects.migrate` first, so unmigrated layers render and old projects look identical.
+- Rendering (`LayerCompositor.renderLayerContent`): Fill/Border draw in stack order; **Shadow sits behind the stages that precede it** (path-based when only core stages precede it; alpha-silhouette shadow of the accumulated bitmap when another effect such as Deep Glow precedes it, so a glow placed before the shadow also casts). Deep Glow post-processes the accumulated layer bitmap. Text lays out all lines in one pass, so text keeps the fixed internal order shadow, fill, outline (known limitation); glow still interleaves.
+- **Opacity, blend mode and mask always apply last**: `compositeLayerListToPixels` runs the full effect stack inside `renderLayerContent`, then mask, opacity and blend mode are applied to the finished layer. Tested by `EffectStackRenderTest`.
+- Fill and Border & Shadow have no tool-grid buttons; the Effects page opens their existing panels ("Edit Fill" / "Edit Border") and Back returns to Effects.
+
+### Deep Glow (E2/E3/E4)
+- Method: luminance high-pass, 5-level Gaussian mip chain (1/2..1/32, kernel radii 3,5,7,9,11), `lerpF` composite, tint and exposure on the glow only (`1-exp(-glow*tint*exposure)`), additive in premultiplied space. Identity at intensity 0 (renderer returns early, pixel-exact). Glow clamped to >= 0 (lerpF turns negative for radius > 1).
+- **Resolution independence:** the compositor always runs the CPU reference at a working size whose long side is 640 px (scale up or down), then upsamples the glow and adds it at full size, so preview proxies (Full, 2/3, 1/2, 1/4) and export give the same look (`DeepGlowRenderPathTest.previewSizeGlowMatchesFullSizeGlowWithinTolerance`).
+- DECISION: the device renderer is the CPU compositor (there is no GL harness in CI), so the CPU reference is the shipped implementation; the GLSL in `DeepGlowEffect` and the pass graph in `EffectPasses` document the GPU port (overlapping 2x2 bilinear downsample, no sparse taps, half-float targets with RGBA8 fallback, cached mip chain: cheap params re-run only `composite`). Glow is limited to the canvas (off-canvas content does not feed it); per-effect expanded bounds are implemented in `EffectPadding` and used by the GPU plan.
+- Looks are plain data (`DeepGlowEffect.lookParams`); choosing one sets the parameters in one action and the dropdown returns to Custom on any edit.
+
+### Engine capabilities for effect authors (E1)
+`EffectPassGraph` (passes with scale factors and parameter dependencies so cheap parameters re-run only the final pass), `RenderTargetPool`, `TargetFormats.choose` (RGBA16F or RGBA8 with logged fallback), `EffectUnits` (canvas-relative sizes), `EffectPadding.cappedFor` (expanded bounds capped by canvas and max texture). Tested in `EffectPassesTest`.
+
+### Thumbnail library (E5)
+An effect declares `ThumbnailRef(template, preset)`; the renderer runs the real effect on a procedural template source, 1:1, no text, cached, off the main thread, never touching the project or history. Fallback chain: effect template -> category default -> generic. Implemented now: `lighting-preview` and the generic template; other category templates are added when an effect needs them. Deep Glow uses `lighting-preview` with a restrained preset (see docs/EFFECT_CATEGORIES.md).
+
+### Adding a new effect
+1. Write an `EffectDefinition` (id, name, category, controls from the universal library, thumbnail ref) and register it in `EffectRegistry`; no UI code.
+2. Add a CPU reference and tests, then the render hook in `LayerCompositor` (or the pass graph for a GPU port).
+3. History labels come from `ActionIdentity` automatically.
