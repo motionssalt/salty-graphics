@@ -93,3 +93,8 @@ Never delete or rewrite entries; a wrong finding gets a new entry saying so.
 ## 2026-12-01 (Claude session 5) start
 - Read prompt in full. Queue lacked V44-V53; appended as pending before V37. Plan: V33 wire, V44, V47-V51, V52, V53, V45/V46, V35, V24, V36, V37 release.
 - Env: sandbox has no Maven, so CI (tests.yml) is the only verifier; read failures through check-run annotations.
+
+## 2026-12-01 (Claude session 6) start
+- GET /repos/motionssalt/salty-graphics -> 200 with PAT via GIT_ASKPASS (token never written to disk/remote URL). Clone works.
+- Plan (queue order from s5 note): V33 wire, V44, V47-V51, V52, V53, V45/V46, V35, V24, V36, V37. Starting with V44 (back button) after reading navigation code.
+- Env: sandbox has no Maven; CI (tests.yml) is the only verifier.
