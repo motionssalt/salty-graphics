@@ -1,0 +1,23 @@
+name: "Thumbnail preview"
+on:
+  workflow_dispatch:
+    inputs:
+      photo_id:
+        description: 'Unsplash photo id'
+        default: 'VlgYkk-CgwM'
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install numpy pillow
+      - name: Download photo (Unsplash licence: free to use)
+        run: curl -sSL -A "Mozilla/5.0" -o /tmp/photo.jpg "https://unsplash.com/photos/${{ inputs.photo_id }}/download?force=true"; file /tmp/photo.jpg
+      - run: python tools/make_split_thumbnail.py /tmp/photo.jpg docs/thumbnails/light-glow-split-preview.png app/src/main/assets/thumbnails/lighting-preview.jpg
+      - name: Commit
+        run: |
+          git config user.name github-actions; git config user.email actions@users.noreply.github.com
+          git add docs/thumbnails app/src/main/assets/thumbnails
+          git commit -m "docs: Light & Glow split thumbnail preview [skip ci]" && git push
