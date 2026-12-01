@@ -127,9 +127,6 @@ fun Modifier.saltyClickable(enabled: Boolean = true, onClick: () -> Unit): Modif
 @Composable
 fun Modifier.saltyPadding(all: SaltySpace): Modifier = padding(all.dpValue())
 
-/** V24: shrink the editor above the system keyboard so the canvas stays visible (core helper, sub-libraries may not import foundation.layout). */
-fun Modifier.saltyImePadding(): Modifier = this.imePadding()
-
 @Composable
 fun Modifier.saltyPadding(horizontal: SaltySpace = SaltySpace.NONE, vertical: SaltySpace = SaltySpace.NONE): Modifier =
     padding(horizontal = horizontal.dpValue(), vertical = vertical.dpValue())
