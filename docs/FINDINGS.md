@@ -59,3 +59,7 @@ Never delete or rewrite entries; a wrong finding gets a new entry saying so.
 - Intent: E2 first (self-contained, CI-verifiable) since V30/V31 are a large cross-cutting refactor. Pushed engine/effect/DeepGlowReference.kt + DeepGlowReferenceTest.kt (commit 0cc1071); awaiting tests.yml result.
 - Decisions: glow alpha is tone-mapped like rgb (1-exp(-a*exposure)); level 1 = 1/2 res via 2x2 box then blur; out-of-range reads are transparent; expandedPadding = ceil(shortSide*(0.05+0.15*radius)) capped by max texture.
 - Env note: sandbox has no Maven access, so Gradle cannot run locally; CI is the only verifier. Git identity must be set per clone.
+
+## 2026-12-01 E2 CI failure + fix
+- Run 46611128132: only largerRadiusSpreadsFarther failed. Root cause (reproduced with a numpy port): on a 64px image the 1/16 and 1/32 mip levels are 4px/2px but their kernels are radius 9/11 with transparent out-of-range reads, so nearly all wide-level energy leaks off the edge and a larger radius spread LESS. Real canvases (>=1000px) are fine; test now uses 256px. Also lerpF goes negative for radius>1 (level 1 weight -0.6 at radius 2): glow is now clamped to >=0 before tone mapping (decision).
+- CI log download is impossible from this sandbox (blob host not allowed); use the check-runs annotations API (/check-runs/<job id>/annotations) to read failures.

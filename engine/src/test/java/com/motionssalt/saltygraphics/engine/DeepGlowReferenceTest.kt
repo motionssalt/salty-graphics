@@ -39,10 +39,11 @@ class DeepGlowReferenceTest {
     }
 
     @Test fun largerRadiusSpreadsFarther() {
+        // 256px: tiny mip levels must be larger than their kernels or edge leakage hides the effect
         fun far(r: Float): Float {
-            val o = DeepGlowReference.render(spot(), DeepGlowParams(radius = r, glowOnly = true))
+            val o = DeepGlowReference.render(spot(256, 256, 128, 128), DeepGlowParams(radius = r, glowOnly = true))
             var s = 0f
-            for (y in 0 until 64) for (x in 0 until 64) if (abs(x - 32) + abs(y - 32) > 20) s += o.get(x, y, 0)
+            for (y in 0 until 256) for (x in 0 until 256) if (abs(x - 128) + abs(y - 128) > 76) s += o.get(x, y, 0)
             return s
         }
         assertTrue(far(2.0f) > far(0.1f))

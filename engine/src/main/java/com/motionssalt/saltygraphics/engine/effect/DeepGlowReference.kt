@@ -133,7 +133,7 @@ object DeepGlowReference {
             for (c in 0..3) {
                 var s = 0f
                 for (k in 0 until 5) s += lerpF(LEVEL_FACTORS[k], p.radius) * sampleBilinear(blurred[k], u, v, c)
-                out.set(x, y, c, p.intensity * s)
+                out.set(x, y, c, max(0f, p.intensity * s)) // lerpF can go negative for radius>1; clamp
             }
         }
         return out
