@@ -1041,8 +1041,8 @@
       {
         "id": "E2",
         "title": "CPU reference implementation of Deep Glow and its tests",
-        "status": "pending",
-        "notes": "CPU reference implementation of Deep Glow: luminance threshold, five-level Gaussian mip chain (radii 3,5,7,9,11), composite with lerpF, tint and optical exposure, premultiplied alpha."
+        "status": "done",
+        "notes": "CPU reference DeepGlowReference.kt + 10 tests; CI run 46611692975 green (dfbb871). Root cause of first failure: tiny test image leaked wide mip energy; glow clamped >=0 (lerpF negative for radius>1)."
       },
       {
         "id": "E3",
@@ -1103,7 +1103,7 @@
       "Structure-component goldens (tiles, rows, progress, empty state) parked: golden helper unreliable under Robolectric (see FINDINGS 2026-12-01)."
     ],
     "last_updated": "2026-12-01T08:47:12.064930+00:00",
-    "last_session_note": "2026-12-01 s2: V0b verified (v1.0.61 released = the one allowed intermediate release). Next: V30/V31 (Fill/Border/Shadow as reorderable effects, blend last), V8, V32/V33/V35, V24, V36 checks, V40-V42, E1-E7, V37 (final release).",
+    "last_session_note": "2026-12-01 s3: E2 done. Next: E1 (engine capabilities), E3, E4, E5, then V30/V31.",
     "verification_pending": false,
     "verification": {
       "scope": "Full Fix Round 4 acceptance test suite and release build",
