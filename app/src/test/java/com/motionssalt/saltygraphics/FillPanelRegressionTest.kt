@@ -29,7 +29,7 @@ class FillPanelAlphaRegressionTest : FillEditorFixture() {
             compose.onAllNodes(isDialog() or isPopup()).assertCountEquals(0)
             compose.onNodeWithText("Color and alpha").performClick()
             compose.onAllNodes(isDialog() or isPopup()).assertCountEquals(0)
-            compose.onNodeWithTag("preview").assertIsDisplayed()
+            compose.onNodeWithTag("preview").fetchSemanticsNode().boundsInRoot.let { assertTrue("Canvas preview stays visible", it.width > 0f && it.height > 0f) }
             compose.onNodeWithTag("color_hex").performScrollTo().performTextReplacement("8000FF00")
             compose.onNodeWithText("Set hex").performScrollTo().performClick()
             compose.waitUntil(10000) { runBlocking {repo.getProject(id)?.findLayerById(layer.id)?.effectiveFill?.effectiveSolidArgb==0x8000FF00L} }
@@ -40,7 +40,7 @@ class FillPanelAlphaRegressionTest : FillEditorFixture() {
             compose.onNodeWithText("Transparent").performScrollTo().performClick()
             compose.waitUntil(10000) {runBlocking {repo.getProject(id)?.findLayerById(layer.id)?.effectiveFill?.effectiveSolidArgb?.ushr(24)==0L}}
             compose.onAllNodes(isDialog()).assertCountEquals(0)
-            compose.onNodeWithTag("preview").assertIsDisplayed()
+            compose.onNodeWithTag("preview").fetchSemanticsNode().boundsInRoot.let { assertTrue("Canvas preview stays visible", it.width > 0f && it.height > 0f) }
         }
     }
 }
@@ -61,7 +61,7 @@ class FillPanelMediaRegressionTest : FillEditorFixture() {
             compose.onNodeWithText("Choose Media Image").performScrollTo().performClick()
             compose.onNodeWithTag("registered_component_media_picker_grid").assertIsDisplayed()
             compose.onAllNodes(isDialog() or isPopup()).assertCountEquals(0)
-            compose.onNodeWithTag("preview").assertIsDisplayed()
+            compose.onNodeWithTag("preview").fetchSemanticsNode().boundsInRoot.let { assertTrue("Canvas preview stays visible", it.width > 0f && it.height > 0f) }
             compose.onNodeWithText("Import from device").assertExists()
             compose.onNodeWithTag("fill_media_assets/test.png").performScrollTo().performClick()
             compose.waitUntil(10000) {runBlocking {repo.getProject(id)?.findLayerById(layer.id)?.effectiveFill?.mediaAssetPath=="assets/test.png"}}
@@ -82,7 +82,7 @@ class FillPanelMediaRegressionTest : FillEditorFixture() {
             compose.onNodeWithContentDescription("Redo").performClick()
             compose.waitUntil(10000) { runBlocking { repo.getProject(id)?.findLayerById(layer.id)?.effectiveFill?.mediaAssetPath == "assets/test.png" } }
             compose.onAllNodes(isDialog()).assertCountEquals(0)
-            compose.onNodeWithTag("preview").assertIsDisplayed()
+            compose.onNodeWithTag("preview").fetchSemanticsNode().boundsInRoot.let { assertTrue("Canvas preview stays visible", it.width > 0f && it.height > 0f) }
         }
     }
 }

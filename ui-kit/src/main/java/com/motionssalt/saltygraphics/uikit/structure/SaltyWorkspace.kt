@@ -83,7 +83,7 @@ fun SaltyWorkspace(
         // Decide the dock from the window, not the space left above the keyboard.
         // Otherwise a portrait editor can remount its panel and lose exact-entry focus.
         if (PanelSizing.sideDock(workspaceWidth, maxHeight.value)) {
-            Row(Modifier.fillMaxSize().windowInsetsPadding(keyboardInsets)) {
+            Row(Modifier.fillMaxSize().padding(bottom = with(LocalDensity.current) { keyboardInsets.getBottom(this).toDp() })) {
                 Box(Modifier.weight(1f).fillMaxHeight().testTag("preview")) { preview() }
                 Surface(
                     modifier = Modifier
@@ -99,7 +99,7 @@ fun SaltyWorkspace(
             val imeBottom = with(LocalDensity.current) { keyboardInsets.getBottom(this).toDp() }
             val usableHeight = (maxHeight - imeBottom).coerceAtLeast(0.dp)
             val panelHeight = PanelSizing.bottomHeight(usableHeight.value).dp
-            Column(Modifier.fillMaxSize().windowInsetsPadding(keyboardInsets)) {
+            Column(Modifier.fillMaxSize().padding(bottom = imeBottom)) {
                 Box(Modifier.weight(1f).fillMaxWidth().testTag("preview")) { preview() }
                 Surface(
                     modifier = Modifier.height(panelHeight).fillMaxWidth().testTag("tools"),
