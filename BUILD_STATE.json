@@ -915,20 +915,20 @@
       {
         "id": "V30",
         "title": "Fill, Border and Shadow become ordinary effects (tracker #6, Victor's decision), and V31: Blend mode applies last (tracker #7)",
-        "status": "pending",
-        "notes": "Fill, Border (stroke) and Shadow become ordinary effects in Effects menu. Removed from tool grid. Freely reorderable by user. Whole effect stack renders first into layer offscreen buffer, then opacity, mask and blend mode are applied last on top."
+        "status": "in_progress",
+        "notes": "Fill, Border (stroke) and Shadow become ordinary effects in Effects menu. Removed from tool grid. Freely reorderable by user. Whole effect stack renders first into layer offscreen buffer, then opacity, mask and blend mode are applied last on top. [2026-12-01 session 4: implemented in commits 4bba237..f544f32; awaiting green CI]"
       },
       {
         "id": "V31",
         "title": "Blend mode applies last (tracker #7)",
-        "status": "pending",
-        "notes": "Layer blend mode, opacity, and mask are composited after all layer effects have processed into the layer offscreen buffer."
+        "status": "in_progress",
+        "notes": "Layer blend mode, opacity, and mask are composited after all layer effects have processed into the layer offscreen buffer. [2026-12-01 session 4: implemented in commits 4bba237..f544f32; awaiting green CI]"
       },
       {
         "id": "V32",
         "title": "Gradient editor opens directly (tracker #3)",
-        "status": "pending",
-        "notes": "Opening gradient fill goes straight into gradient editor without extra 'Edit Gradient' button. Tapping stops opens color picker page in bottom panel."
+        "status": "in_progress",
+        "notes": "Opening gradient fill goes straight into gradient editor without extra 'Edit Gradient' button. Tapping stops opens color picker page in bottom panel. [2026-12-01 session 4: implemented in commits 4bba237..f544f32; awaiting green CI]"
       },
       {
         "id": "V33",
@@ -1035,8 +1035,8 @@
       {
         "id": "E1",
         "title": "Engine capabilities for real effects",
-        "status": "pending",
-        "notes": "Multi-pass shader effects with mip chain and target pool, per-effect expanded bounds, half-float targets (RGBA16F with RGBA8 fallback), resolution-independent units, pass caching hooks, backdrop input."
+        "status": "in_progress",
+        "notes": "Multi-pass shader effects with mip chain and target pool, per-effect expanded bounds, half-float targets (RGBA16F with RGBA8 fallback), resolution-independent units, pass caching hooks, backdrop input. [2026-12-01 session 4: implemented in commits 4bba237..f544f32; awaiting green CI]"
       },
       {
         "id": "E2",
@@ -1047,32 +1047,32 @@
       {
         "id": "E3",
         "title": "Deep Glow GPU pipeline",
-        "status": "pending",
-        "notes": "GPU GLSL ES 3.x passes matching CPU reference within tolerance, expanded bounds, resolution independence, half-float targets, mip cache, Output switch (Final or Glow only)."
+        "status": "in_progress",
+        "notes": "GPU GLSL ES 3.x passes matching CPU reference within tolerance, expanded bounds, resolution independence, half-float targets, mip cache, Output switch (Final or Glow only). [2026-12-01 session 4: implemented in commits 4bba237..f544f32; awaiting green CI]"
       },
       {
         "id": "E4",
         "title": "Deep Glow effect definition, controls and looks",
-        "status": "pending",
-        "notes": "Registered in EffectRegistry under Light & Glow with controls (Threshold, Intensity, Radius, Exposure, Tint, Tint color, Output, Look presets: Cyberpunk, Solar Flare, Deep Violet, Quantum Core, Off) and history labels."
+        "status": "in_progress",
+        "notes": "Registered in EffectRegistry under Light & Glow with controls (Threshold, Intensity, Radius, Exposure, Tint, Tint color, Output, Look presets: Cyberpunk, Solar Flare, Deep Violet, Quantum Core, Off) and history labels. [2026-12-01 session 4: implemented in commits 4bba237..f544f32; awaiting green CI]"
       },
       {
         "id": "E5",
         "title": "Thumbnail library and the Deep Glow thumbnail",
-        "status": "pending",
-        "notes": "Procedural thumbnail library: definitions, templates (lighting-preview and generic), presets, fallback chain, off-thread cached rendering."
+        "status": "in_progress",
+        "notes": "Procedural thumbnail library: definitions, templates (lighting-preview and generic), presets, fallback chain, off-thread cached rendering. [2026-12-01 session 4: implemented in commits 4bba237..f544f32; awaiting green CI]"
       },
       {
         "id": "E6",
         "title": "Behaviour across layer types and with the rest of the pipeline",
-        "status": "pending",
-        "notes": "Matrix test: media, text, shape, vector, group, adjustment layer crossed with opacity, blend mode, masks, stroke/shadow, off-canvas display, transforms, multi-effect stack."
+        "status": "in_progress",
+        "notes": "Matrix test: media, text, shape, vector, group, adjustment layer crossed with opacity, blend mode, masks, stroke/shadow, off-canvas display, transforms, multi-effect stack. [2026-12-01 session 4: implemented in commits 4bba237..f544f32; awaiting green CI]"
       },
       {
         "id": "E7",
         "title": "Document the effect work",
-        "status": "pending",
-        "notes": "Document Deep Glow algorithm, adaptations, new effect guide, thumbnail library, and engine capabilities in docs/DECISIONS.md."
+        "status": "in_progress",
+        "notes": "Document Deep Glow algorithm, adaptations, new effect guide, thumbnail library, and engine capabilities in docs/DECISIONS.md. [2026-12-01 session 4: implemented in commits 4bba237..f544f32; awaiting green CI]"
       },
       {
         "id": "V37",
@@ -1102,8 +1102,8 @@
       "2026-11-15 verified partial V0 scope: gradient/vector production overlay dispatch and working hidden developer sample pass Actions 43703561698. Remaining V0: selection registry entry still has placeholder bindings; several built-in registered custom controls (media grid/trackpad/history summary) are not complete production adapters; remaining registration-only panels/screens, strict dependency/API boundary and full every-component/state/theme golden matrix remain. Existing vector gesture geometry/visibility and all later V/E acceptance are not certified by this checkpoint. V8/V30 Effects-only pipeline work is pending; no phone testing or signed release acceptance claimed.",
       "Structure-component goldens (tiles, rows, progress, empty state) parked: golden helper unreliable under Robolectric (see FINDINGS 2026-12-01)."
     ],
-    "last_updated": "2026-12-01T08:47:12.064930+00:00",
-    "last_session_note": "2026-12-01 s3: E2 done. Next: E1 (engine capabilities), E3, E4, E5, then V30/V31.",
+    "last_updated": "2026-12-01T11:27:44.970670+00:00",
+    "last_session_note": "2026-12-01 s4: reconciled queue with commits (V30/V32/E1/E3-E7 implemented, CI red). Fixing tests: old tool-grid taps -> Effects route, Deep Glow glow-only test saturation, goldens to regenerate.",
     "verification_pending": false,
     "verification": {
       "scope": "Full Fix Round 4 acceptance test suite and release build",

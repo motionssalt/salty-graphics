@@ -285,8 +285,12 @@ abstract class FillEditorFixture {
             compose.onAllNodes(isDialog()).assertCountEquals(0)
             compose.onAllNodesWithContentDescription("Back").filterToOne(hasAnyAncestor(hasTestTag("tools"))).performClick()
             compose.onNodeWithText("Effects").performClick()
-            compose.onNodeWithText("Edit Border").performClick()
-            compose.onNodeWithText("Stroke / Outline", useUnmergedTree = true).assertExists()
+            compose.onNodeWithText("Edit Border").performScrollTo().performClick()
+            try {
+                compose.onNodeWithText("Stroke / Outline", useUnmergedTree = true).assertExists()
+            } catch (e: AssertionError) {
+                throw AssertionError("DIAG tree: " + compose.onRoot(useUnmergedTree = true).printToString(maxDepth = 40).take(9000), e)
+            }
             compose.onNodeWithText("Drop Shadow", useUnmergedTree = true).assertExists()
         }
     }
@@ -341,7 +345,8 @@ class FillEditorMutationTest : FillEditorFixture() {
             compose.onNodeWithContentDescription("Close Layers").performClick()
 
             // Open Fill dialog
-            compose.onNodeWithText("Fill", useUnmergedTree = true).performClick()
+            compose.onNodeWithText("Effects").performClick()
+            compose.onNodeWithText("Edit Fill").performClick()
             compose.onNodeWithText("Fill Settings", useUnmergedTree = true).assertIsDisplayed()
 
             // Switch to Gradient tab
@@ -463,7 +468,8 @@ class BorderEditorMutationTest : FillEditorFixture() {
             compose.onNodeWithContentDescription("Close Layers").performClick()
 
             // Open Border & Shadow in bottom panel
-            compose.onNodeWithText("Border & Shadow", useUnmergedTree = true).performClick()
+            compose.onNodeWithText("Effects").performClick()
+            compose.onNodeWithText("Edit Border").performScrollTo().performClick()
             compose.onAllNodes(isDialog()).assertCountEquals(0)
             compose.onAllNodesWithText("Border & Shadow", useUnmergedTree = true).filterToOne(hasAnyAncestor(hasTestTag("tools"))).assertIsDisplayed()
 

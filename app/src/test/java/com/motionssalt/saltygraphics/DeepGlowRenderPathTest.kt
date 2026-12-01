@@ -43,8 +43,10 @@ class DeepGlowRenderPathTest {
 
     @Test
     fun glowOnlyOutputDropsTheBaseImage() {
-        val only = glow.copy(stringParams = mapOf("output" to "Glow only"))
-        val fin = LayerCompositor.renderLayerContent(shape(200f), 400, 400)
+        // Weak glow so the centre does not saturate to opaque white in both outputs.
+        val weak = glow.copy(floatParams = glow.floatParams + mapOf("intensity" to 0.3f, "exposure" to 0.5f))
+        val only = weak.copy(stringParams = mapOf("output" to "Glow only"))
+        val fin = LayerCompositor.renderLayerContent(shape(200f, listOf(CoreLayerEffects.fillToEffect(FillData()), weak)), 400, 400)
         val go = LayerCompositor.renderLayerContent(shape(200f, listOf(CoreLayerEffects.fillToEffect(FillData()), only)), 400, 400)
         assertNotEquals(fin.getPixel(200, 200), go.getPixel(200, 200))
         assertTrue("glow reaches outside in both", (go.getPixel(120, 200) ushr 24) > 0 && (fin.getPixel(120, 200) ushr 24) > 0)
