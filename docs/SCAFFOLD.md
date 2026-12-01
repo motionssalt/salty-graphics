@@ -488,6 +488,11 @@ existing layout), audit the remaining definition/property binding integration, a
 complete every-component/state/theme golden acceptance. Historical checked delegation
 rows and composite fixture PNGs must not be interpreted as proof of full V0.
 
+Subsequent checkpoint (CI pending): production Vector Shape now resolves `vector_toolbar`
+through `ScaffoldLibraryComponent`, replacing the direct chip-group call without changing
+its labels or layout. The real Editor ADD-mode gesture selects a chip inside that host.
+This closes the migration wiring gap in code, not the broader binding or golden audit.
+
 Other open V/E acceptance items, Deep Glow and V37 release remain unfinished; existing
 done item statuses were not re-certified by this partial batch. No new release/tag or
 APK download was published. Existing releases and `reference-keyflaw`, stable signing

@@ -110,7 +110,9 @@ class RegisteredBezierHandleEditorTest : FillEditorFixture() {
             compose.waitForIdle()
 
             // Switch to ADD mode ("Add point") and drag anchor 0's visible outHandle — must move handle, NOT create a 3rd anchor!
-            compose.onNodeWithText("Add point").performScrollTo().performClick()
+            compose.onNode(
+                hasText("Add point") and hasAnyAncestor(hasTestTag("registered_component_vector_toolbar"))
+            ).performScrollTo().performClick()
             compose.waitForIdle()
             val outHandleBefore = saved().editablePaths.first().points[0].outHandleX
             handles.performTouchInput {

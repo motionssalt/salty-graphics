@@ -10,10 +10,10 @@ import com.motionssalt.saltygraphics.uikit.controls.SaltyInlineDropdown
 import com.motionssalt.saltygraphics.uikit.controls.SaltyNumberControl
 import com.motionssalt.saltygraphics.uikit.controls.SaltyProgressNumberControl
 import com.motionssalt.saltygraphics.uikit.controls.SaltyRecentColorsRegistry
-import com.motionssalt.saltygraphics.uikit.controls.SaltySegmentedChips
 import com.motionssalt.saltygraphics.uikit.controls.SaltyToggleRow
 import com.motionssalt.saltygraphics.uikit.controls.SaltyTransformPanel
 import com.motionssalt.saltygraphics.uikit.overlays.SaltyVectorToolMode
+import com.motionssalt.saltygraphics.uikit.registry.ScaffoldLibraryComponent
 import com.motionssalt.saltygraphics.uikit.structure.SaltyChip
 import com.motionssalt.saltygraphics.uikit.structure.SaltyColumn
 import com.motionssalt.saltygraphics.uikit.structure.SaltyOutlinedButton
@@ -105,13 +105,14 @@ fun SaltyVectorPage(
             }
             when (tab) {
                 "Shape" -> {
-                    SaltySegmentedChips(
-                        options = SaltyVectorToolMode.entries.map { it.label },
-                        selectedOption = tool.label,
-                        onOptionSelected = { label ->
+                    ScaffoldLibraryComponent(
+                        id = "vector_toolbar",
+                        label = "",
+                        current = tool.label,
+                        onPreview = {},
+                        onCommit = { label ->
                             SaltyVectorToolMode.entries.firstOrNull { it.label == label }?.let(onTool)
-                        },
-                        modifier = Modifier.saltyFillMaxWidth()
+                        }
                     )
                     SaltyText(tool.hint, style = SaltyTextStyle.BODY_SMALL)
                     SaltyOutlinedButton(
