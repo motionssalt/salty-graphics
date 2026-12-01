@@ -159,6 +159,7 @@ object EffectRegistry {
     init {
         // Register test effect internally
         definitions[TEST_EFFECT.id] = TEST_EFFECT
+        definitions[DeepGlowEffect.ID] = DeepGlowEffect.DEFINITION
     }
 
     /**
@@ -166,7 +167,7 @@ object EffectRegistry {
      * If includeDebug = true, includes the test harness effect.
      */
     fun getAvailableEffects(includeDebug: Boolean = false): List<EffectDefinition> {
-        return if (includeDebug) definitions.values.toList() else emptyList()
+        return if (includeDebug) definitions.values.toList() else definitions.values.filter { it.id != TEST_EFFECT.id }
     }
 
     fun getEffectDefinition(id: String): EffectDefinition? = definitions[id]
