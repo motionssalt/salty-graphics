@@ -73,7 +73,7 @@ object PanelSizing {
 @Composable
 fun SaltyWorkspace(
     modifier: Modifier = Modifier,
-    keyboardInsets: WindowInsets = WindowInsets.ime,
+    keyboardInsets: WindowInsets = WindowInsets(0, 0, 0, 0),
     preview: @Composable () -> Unit,
     panel: @Composable () -> Unit
 ) {

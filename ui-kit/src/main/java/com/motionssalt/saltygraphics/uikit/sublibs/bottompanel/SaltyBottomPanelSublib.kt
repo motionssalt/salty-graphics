@@ -75,6 +75,8 @@ fun SaltyEditorWorkspaceContainer(
     SaltyBuiltInLibraryRegistry.ensureRegistered()
     SaltyWorkspace(
         modifier = modifier,
+        // Production editor: shrink the canvas above the system keyboard (V24).
+        keyboardInsets = androidx.compose.foundation.layout.WindowInsets.ime,
         preview = {
             SaltyBox(modifier = Modifier.saltyFillMaxSize()) {
                 canvasContent()
