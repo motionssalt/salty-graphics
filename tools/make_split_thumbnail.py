@@ -2,6 +2,8 @@
 import sys, math, numpy as np
 from PIL import Image
 src_path, out_split, out_asset = sys.argv[1:4]
+import os
+for _p in (out_split, out_asset): os.makedirs(os.path.dirname(_p), exist_ok=True)
 N = 512
 im = Image.open(src_path).convert('RGB'); w, h = im.size; s = min(w, h)
 im = im.crop(((w - s) // 2, (h - s) // 2, (w - s) // 2 + s, (h - s) // 2 + s)).resize((N, N), Image.LANCZOS)
