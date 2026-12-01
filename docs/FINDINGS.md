@@ -142,3 +142,7 @@ Never delete or rewrite entries; a wrong finding gets a new entry saying so.
 
 ## 2026-12-01 s9 V49
 - Implemented ActionToastPolicy + ActionToastPolicyTest (engine JVM). Intent: read CI; existing tests that assert "no toast" for ordinary actions (V19) may now fail and must be updated to the new policy, not the other way round.
+
+## 2026-12-01T22:31:00Z — V0 acceptance reopened
+- The prior time-boxed V0 status did not resolve the binding audit, full golden matrix or production vector toolbar registry integration. V33 is paused.
+- Intent: move the production vector mode selector through the existing library registry without changing chip layout, hints or editor callbacks. Guard the production route in architecture and editor tests.
