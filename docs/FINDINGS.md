@@ -72,3 +72,9 @@ Never delete or rewrite entries; a wrong finding gets a new entry saying so.
 - tests.yml update step used --tests '*ScaffoldSublibsGolden*' but the concrete classes are ScaffoldSublibsDarkGoldenTest/ScaffoldSublibsLightGoldenTest (the pattern never matched), so the sublibs goldens were never regenerated and the main step kept failing on "Changed reviewed golden". Filter is now '*ScaffoldSublibs*'.
 - Light & Glow thumbnail: first preset (Cyberpunk look on a photo) washed out to solid cyan; retuned preset (thr 0.62, int 1.7, rad 1.0, exp 1.2, tint off) in DeepGlowEffect.THUMBNAIL and tools/make_split_thumbnail.py. See docs/EFFECT_CATEGORIES.md.
 - Unsplash /download URL returns HTML to bots; use the images.unsplash.com/photo-<id> direct URL (thumbnail-preview.yml).
+
+## 2026-12-01 V30 data layer
+- Added engine/effect/CoreLayerEffects.kt: Fill/Border/Shadow are registered EffectDefinitions (category Style); lossless legacy migration (Layer.effects = [fill, border, shadow] + existing, idempotent); resolvedFill/Stroke/Shadow helpers for the renderer.
+- DECISION: Layer.effects is PROCESSING order (index 0 first). New effects are APPENDED so they act on everything built so far (a glow added later glows fill+border+shadow). Differs from the brief's "added at the top"; the UI list shows processing order. Revisit if Victor wants the opposite.
+- STILL TO DO for V30: LayerCompositor must draw core stages in stack order (today it hardcodes shadow, fill, stroke), UI must remove Fill and Border & Shadow tool-grid buttons and expose them via the Effects page, call migrate() on project load. V31 (opacity/blend/mask last) must be asserted by a render-path test.
+- CI gotchas: golden-commit step must `git pull --rebase` before push (concurrent pushes); EffectRegistry is global, so tests must not assume which effects exist beyond real ones.

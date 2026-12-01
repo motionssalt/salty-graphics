@@ -160,6 +160,8 @@ object EffectRegistry {
         // Register test effect internally
         definitions[TEST_EFFECT.id] = TEST_EFFECT
         definitions[DeepGlowEffect.ID] = DeepGlowEffect.DEFINITION
+        listOf(CoreLayerEffects.FILL_DEFINITION, CoreLayerEffects.BORDER_DEFINITION, CoreLayerEffects.SHADOW_DEFINITION)
+            .forEach { definitions[it.id] = it }
     }
 
     /**

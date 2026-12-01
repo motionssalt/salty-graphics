@@ -10,7 +10,7 @@ class EffectDefinitionTest {
     fun testShipZeroRealEffectsInBeta() {
         // As mandated in Section 4.2: The Effects panel stays empty in the beta
         val betaEffects = EffectRegistry.getAvailableEffects(includeDebug = false)
-        assertEquals("Only Deep Glow ships; debug harness hidden", listOf("deep_glow"), betaEffects.map { it.id })
+        assertEquals("Real effects ship; debug harness hidden", setOf("deep_glow", "fill", "border", "shadow"), betaEffects.map { it.id }.toSet())
     }
 
     @Test
