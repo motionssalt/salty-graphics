@@ -12,3 +12,6 @@ Never delete or rewrite entries; a wrong finding gets a new entry saying so.
 
 ## 2026-12-01 V0 vector toolbar
 - SaltyVectorPage "Shape" tab hand-chunked SaltyTonalButton rows (chunked(2)). Replaced with shared SaltySegmentedChips over SaltyVectorToolMode (labels map back to enum). Behaviour unchanged (onTool callback). Verification pending via tests.yml run.
+
+## 2026-12-01 CI result
+- Actions run 46591411515 (tests.yml, commit a442726): success. Vector toolbar migration verified. Polling tip: single bash calls cap at 300 s, so poll in loops of <=4 min; use the PAT in the Authorization header to avoid the unauthenticated API rate limit.
