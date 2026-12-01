@@ -1163,8 +1163,8 @@
       "Structure-component goldens (tiles, rows, progress, empty state) parked: golden helper unreliable under Robolectric (see FINDINGS 2026-12-01).",
       "V33 picker not yet wired into Fill/Border/Shadow colour flows; V35 not started; V36 amendment checks and V24 final audit run not done."
     ],
-    "last_updated": "2026-12-01",
-    "last_session_note": "Reconciled green runs for V44, V47, V48. Audit V24 before remaining UI acceptance.",
+    "last_updated": "2026-12-01T17:48:51Z",
+    "last_session_note": "V24 enforcement covers app UI and ui-kit; production Fill, Color and Project Images assertions added. Full route and keyboard walkthrough pending.",
     "verification_pending": false,
     "verification": {
       "scope": "Full Fix Round 4 acceptance test suite and release build",

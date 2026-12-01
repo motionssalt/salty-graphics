@@ -107,3 +107,7 @@ Never delete or rewrite entries; a wrong finding gets a new entry saying so.
 ## 2026-12-01 Round 4 resume audit
 - Public clone at 1593b7e. Checks 46698595945 and 46700641596 succeeded for V44 and V47/V48 respectively; reconciled stale queue statuses. V33 picker exists but is not wired. Existing V0 structure goldens remain parked per Victor.
 - Intent: resume with V24, auditing the actual production bottom-panel routes and the enforcement checks; retain pending status until verified. No new release while required work remains.
+
+## 2026-12-01 V24 enforcement checkpoint
+- Root cause of guard gap: it scanned a fixed set of legacy app files and skipped the shared ui-kit behind the production routes. Guard now scans both trees, including imports, and restricts confirmation sites to rasterize and exit-save recovery.
+- Added no-dialog/no-popup and visible-canvas checks where real editor tests enter Fill, Color, and Project Images. Existing V24 dedicated audit goes through Blending only. Full walkthrough and IME canvas re-fit are not verified; V24 stays pending.

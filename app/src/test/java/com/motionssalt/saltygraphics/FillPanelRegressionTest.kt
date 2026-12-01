@@ -26,8 +26,10 @@ class FillPanelAlphaRegressionTest : FillEditorFixture() {
             compose.onNodeWithContentDescription("Close Layers").performClick()
             compose.onNodeWithText("Effects").performClick()
             compose.onNodeWithText("Edit Fill").performClick()
+            compose.onAllNodes(isDialog() or isPopup()).assertCountEquals(0)
             compose.onNodeWithText("Color and alpha").performClick()
-            compose.onAllNodes(isDialog()).assertCountEquals(0)
+            compose.onAllNodes(isDialog() or isPopup()).assertCountEquals(0)
+            compose.onNodeWithTag("preview").assertIsDisplayed()
             compose.onNodeWithTag("color_hex").performScrollTo().performTextReplacement("8000FF00")
             compose.onNodeWithText("Set hex").performScrollTo().performClick()
             compose.waitUntil(10000) { runBlocking {repo.getProject(id)?.findLayerById(layer.id)?.effectiveFill?.effectiveSolidArgb==0x8000FF00L} }
@@ -58,6 +60,8 @@ class FillPanelMediaRegressionTest : FillEditorFixture() {
             compose.onNodeWithText("Media Fill").performScrollTo().performClick()
             compose.onNodeWithText("Choose Media Image").performScrollTo().performClick()
             compose.onNodeWithTag("registered_component_media_picker_grid").assertIsDisplayed()
+            compose.onAllNodes(isDialog() or isPopup()).assertCountEquals(0)
+            compose.onNodeWithTag("preview").assertIsDisplayed()
             compose.onNodeWithText("Import from device").assertExists()
             compose.onNodeWithTag("fill_media_assets/test.png").performScrollTo().performClick()
             compose.waitUntil(10000) {runBlocking {repo.getProject(id)?.findLayerById(layer.id)?.effectiveFill?.mediaAssetPath=="assets/test.png"}}

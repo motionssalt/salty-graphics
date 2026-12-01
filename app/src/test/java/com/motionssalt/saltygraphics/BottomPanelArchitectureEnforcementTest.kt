@@ -1,71 +1,54 @@
 package com.motionssalt.saltygraphics
 
 import java.io.File
-import org.junit.Assert.*
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/**
- * Standing UI Rule Enforcement: Editing lives in the bottom panel.
- *
- * All editing controls must remain inside the bottom panel without obscuring the canvas.
- * Scans editing-flow UI code in ui/editor and ui/controls and asserts zero usage of:
- * Dialog, AlertDialog, ModalBottomSheet, Popup, DropdownMenu outside an explicit allow-list.
- */
+/** Keep editing controls in the workspace even when their implementation moves into ui-kit. */
 class BottomPanelArchitectureEnforcementTest {
+    private val appUi = "app/src/main/java/com/motionssalt/saltygraphics/ui/"
+    private val kit = "ui-kit/src/main/java/com/motionssalt/saltygraphics/uikit/"
+    private val editor = appUi + "editor/EditorScreen.kt"
+    private val confirm = kit + "structure/SaltyToast.kt"
+    private val nonCanvasScreens = setOf("home", "settings", "newproject", "export")
+    private val banned = "Dialog|AlertDialog|BasicAlertDialog|Popup|DropdownMenu|DropdownMenuItem|" +
+        "ExposedDropdownMenu|ExposedDropdownMenuBox|ModalBottomSheet|BottomSheetDialog|Popover|" +
+        "TooltipBox|PlainTooltip|RichTooltip|DialogFragment|BottomSheetDialogFragment|" +
+        "PopupWindow|ListPopupWindow|PopupMenu"
+    private val windowUse = Regex("\\b($banned)\\s*\\(|^\\s*import\\s+[\\w.]+\\.($banned)\\b", RegexOption.MULTILINE)
+    private val confirmCall = Regex("\\bSaltyConfirmDialog\\s*\\(")
 
     @Test
-    fun editingFlowContainsNoForbiddenOverlays() {
-        val root = File("src/main/java/com/motionssalt/saltygraphics").takeIf { it.exists() }
-            ?: File("app/src/main/java/com/motionssalt/saltygraphics")
-        assertTrue("Source root must exist", root.exists())
-
-        val forbiddenRegex = Regex("\\b(ModalBottomSheet|Popup|DropdownMenu|DropdownMenuItem)\\s*\\(")
-        val dialogRegex = Regex("\\b(Dialog|AlertDialog)\\s*\\(")
-
-        // Files strictly part of the editing flow (panel, tools, inspector pages)
-        val editingFlowFiles = listOf(
-            "ui/controls/FillPanelPage.kt",
-            "ui/controls/BorderShadowPanelPage.kt",
-            "ui/controls/MiscControls.kt",
-            "ui/controls/ColorPickerComponents.kt",
-            "ui/editor/BottomPanel.kt",
-            "ui/editor/BlendingMaskDialog.kt",
-            "ui/editor/ShapeSettingsDialog.kt",
-            "ui/editor/ShapePickerDialog.kt",
-            "ui/editor/TextSettingsDialog.kt",
-            "ui/editor/TopPanel.kt",
-            "ui/editor/TransformPanel.kt",
-            "ui/editor/EffectSettingsSheet.kt",
-            "ui/editor/VectorPage.kt",
-            "ui/editor/ProjectSettingsPage.kt"
-        )
-
-        for (relPath in editingFlowFiles) {
-            val file = File(root, relPath)
-            assertTrue("File $relPath must exist", file.exists())
-            val text = file.readText()
-
-            // Disallow any popups, dropdown menus, modal sheets
-            val match = forbiddenRegex.find(text)
-            assertNull("Forbidden overlay component found in $relPath: ${match?.value}", match)
-
-            // Disallow Dialog or AlertDialog in panel pages (except ValueEditorDialog which is docked above keyboard)
-            val dialogMatch = dialogRegex.find(text)
-            assertNull("Dialog/AlertDialog must not be used in editing flow file $relPath: ${dialogMatch?.value}", dialogMatch)
+    fun editingModulesOnlyUseExplicitWindowExceptions() {
+        val repo = sequenceOf(File("."), File("..")).firstOrNull {
+            File(it, appUi).isDirectory && File(it, kit).isDirectory
+        } ?: error("Could not locate both app UI and ui-kit source roots")
+        val sources = listOf(appUi, kit).flatMap { directory ->
+            File(repo, directory).walkTopDown().filter { it.isFile && it.extension == "kt" }.toList()
         }
-    }
+        val violations = sources.flatMap { file ->
+            val path = file.relativeTo(repo).invariantSeparatorsPath
+            if (nonCanvasScreens.any { path.startsWith("$appUi$it/") || path.startsWith("${kit}sublibs/$it/") }) {
+                emptyList()
+            } else {
+                val text = file.readText()
+                windowUse.findAll(text).mapNotNull { use ->
+                    val component = use.groupValues[1].ifEmpty { use.groupValues[2] }
+                    if (path == confirm && component == "AlertDialog") null
+                    else "$path:${text.take(use.range.first).count { it == '\n' } + 1}: $component"
+                }.toList() + if (path !in setOf(editor, confirm) && confirmCall.containsMatchIn(text)) {
+                    listOf("$path: confirmation outside allow-list")
+                } else emptyList()
+            }
+        }
+        assertTrue(violations.joinToString("\n", prefix = "Forbidden editing overlays:\n"), violations.isEmpty())
 
-    @Test
-    fun editorScreenAllowsOnlyApprovedExceptions() {
-        val root = File("src/main/java/com/motionssalt/saltygraphics").takeIf { it.exists() }
-            ?: File("app/src/main/java/com/motionssalt/saltygraphics")
-        val editorScreenFile = File(root, "ui/editor/EditorScreen.kt")
-        assertTrue("EditorScreen.kt must exist", editorScreenFile.exists())
-        val text = editorScreenFile.readText()
-
-        val rawAlertDialogs = Regex("\\b(AlertDialog)\\s*\\(").findAll(text).toList()
-        assertEquals("EditorScreen must use SaltyConfirmDialog instead of raw AlertDialog", 0, rawAlertDialogs.size)
-        val confirmDialogs = Regex("\\b(SaltyConfirmDialog)\\s*\\(").findAll(text).toList()
-        assertTrue("EditorScreen should only contain allowed confirmation dialogs (count: ${confirmDialogs.size})", confirmDialogs.size <= 2)
+        val screen = File(repo, editor).readText()
+        assertEquals("Only rasterize or save-error recovery may request a confirmation", 2, confirmCall.findAll(screen).count())
+        assertTrue(Regex("if \\(exitSaveError != null\\) \\{\\s*SaltyConfirmDialog\\(\\s*title = \"Save Error\"").containsMatchIn(screen))
+        assertTrue(Regex("SaltyConfirmDialog\\(\\s*title = dlgTitle,\\s*message = dlgMessage,\\s*confirmText = \"Rasterize\"").containsMatchIn(screen))
+        assertEquals("Only the shared confirmation may create a Material dialog", 1,
+            Regex("\\bAlertDialog\\s*\\(").findAll(File(repo, confirm).readText()).count())
     }
 }
