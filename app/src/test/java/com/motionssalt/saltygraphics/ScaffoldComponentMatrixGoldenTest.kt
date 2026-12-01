@@ -262,4 +262,28 @@ class ScaffoldComponentMatrixGoldenTest {
             SaltyEmptyState(message = "Nothing here yet", icon = Icons.Default.Star, actionText = "Create", onAction = {})
         }
     }
+
+    // TEMP PROBES (remove after FINDINGS entry): isolate which primitive keeps Compose non-idle.
+    @Test fun probeRawText() = structureSection("probe_text") {
+        androidx.compose.material3.Text("hello", style = com.motionssalt.saltygraphics.uikit.tokens.SaltyTokens.typography.bodyLarge)
+    }
+    @Test fun probeRawTextSmallEllipsis() = structureSection("probe_text_small") {
+        androidx.compose.material3.Text("Selected", style = com.motionssalt.saltygraphics.uikit.tokens.SaltyTokens.typography.labelSmall, maxLines = 1,
+            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+    }
+    @Test fun probeRawIcon() = structureSection("probe_icon") {
+        androidx.compose.material3.Icon(Icons.Default.Star, contentDescription = "x", modifier = Modifier.requiredSize(24.dp))
+    }
+    @Test fun probeSpacer() = structureSection("probe_spacer") {
+        androidx.compose.foundation.layout.Spacer(Modifier.requiredSize(8.dp))
+    }
+    @Test fun probeRawButton() = structureSection("probe_button") {
+        androidx.compose.material3.Button(onClick = {}) { androidx.compose.material3.Text("Create") }
+    }
+    @Test fun probeSaltyChipOnly() = structureSection("probe_chip") {
+        SaltyChip("On", selected = true, onClick = {})
+    }
+    @Test fun probeSaltyTileOnly() = structureSection("probe_tile") {
+        SaltyTile("Normal", Icons.Default.Star, onClick = {})
+    }
 }
