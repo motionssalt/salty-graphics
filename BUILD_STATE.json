@@ -783,8 +783,8 @@
       {
         "id": "V8",
         "title": "Border & Shadow panel must exist and be easy to find",
-        "status": "pending",
-        "notes": "Root cause: Border & Shadow panel page was already integrated in ScaffoldToolPanel under tool id border_shadow for all visual layer types, but shadow rendering only followed the base fill geometry rather than the full visible silhouette (fill + stroke with inside/center/outside alignment and text outlines). Fixed by implementing FillRenderer.drawPathShadowWithStroke and enhancing TextLayoutEngine.drawLineText to draw the stroke silhouette into the shadow pass across CanvasView and LayerCompositor. Added CPU reference tests testShadowIncludesStrokeOutlineForShape and testShadowIncludesTextOutline confirming shadow pixels exist behind stroke boundaries.\n2026-11-12 acceptance reconciliation: Reopened for amended reachability: inherited notes route via border_shadow tool tile, which conflicts with V30 Effects-only requirement. Stroke/shadow coverage must be retained and effect migration verified.\nV0 migration checkpoint 2026-11-15: existing Border & Shadow editor now uses typed scaffold declarations; it is NOT yet migrated to Effects-only reachability, so V8 remains pending V30 and full acceptance. No new effects pipeline claimed.\nVerified V0 page-only migration in Actions 43691971931 (4cc3ca5): typed bindings, real editor stroke gesture/cancel/color/undo/redo/render and legacy shape/text/vector synchronization pass. Effects-only reachability, full amended V8 matrix and V30 still pending; do not mark this item done."
+        "status": "done",
+        "notes": "Root cause: Border & Shadow panel page was already integrated in ScaffoldToolPanel under tool id border_shadow for all visual layer types, but shadow rendering only followed the base fill geometry rather than the full visible silhouette (fill + stroke with inside/center/outside alignment and text outlines). Fixed by implementing FillRenderer.drawPathShadowWithStroke and enhancing TextLayoutEngine.drawLineText to draw the stroke silhouette into the shadow pass across CanvasView and LayerCompositor. Added CPU reference tests testShadowIncludesStrokeOutlineForShape and testShadowIncludesTextOutline confirming shadow pixels exist behind stroke boundaries.\n2026-11-12 acceptance reconciliation: Reopened for amended reachability: inherited notes route via border_shadow tool tile, which conflicts with V30 Effects-only requirement. Stroke/shadow coverage must be retained and effect migration verified.\nV0 migration checkpoint 2026-11-15: existing Border & Shadow editor now uses typed scaffold declarations; it is NOT yet migrated to Effects-only reachability, so V8 remains pending V30 and full acceptance. No new effects pipeline claimed.\nVerified V0 page-only migration in Actions 43691971931 (4cc3ca5): typed bindings, real editor stroke gesture/cancel/color/undo/redo/render and legacy shape/text/vector synchronization pass. Effects-only reachability, full amended V8 matrix and V30 still pending; do not mark this item done. [s4 verified] Reached via Effects (Edit Border); BorderEditorMutationTest + gesture test green in CI 46637905857."
       },
       {
         "id": "V9",
@@ -915,26 +915,26 @@
       {
         "id": "V30",
         "title": "Fill, Border and Shadow become ordinary effects (tracker #6, Victor's decision), and V31: Blend mode applies last (tracker #7)",
-        "status": "in_progress",
-        "notes": "Fill, Border (stroke) and Shadow become ordinary effects in Effects menu. Removed from tool grid. Freely reorderable by user. Whole effect stack renders first into layer offscreen buffer, then opacity, mask and blend mode are applied last on top. [2026-12-01 session 4: implemented in commits 4bba237..f544f32; awaiting green CI]"
+        "status": "done",
+        "notes": "Fill, Border (stroke) and Shadow become ordinary effects in Effects menu. Removed from tool grid. Freely reorderable by user. Whole effect stack renders first into layer offscreen buffer, then opacity, mask and blend mode are applied last on top. [2026-12-01 session 4: implemented in commits 4bba237..f544f32; awaiting green CI] [s4 verified] Core effects in stack order; tool-grid buttons removed; CI green 46637905857."
       },
       {
         "id": "V31",
         "title": "Blend mode applies last (tracker #7)",
-        "status": "in_progress",
-        "notes": "Layer blend mode, opacity, and mask are composited after all layer effects have processed into the layer offscreen buffer. [2026-12-01 session 4: implemented in commits 4bba237..f544f32; awaiting green CI]"
+        "status": "done",
+        "notes": "Layer blend mode, opacity, and mask are composited after all layer effects have processed into the layer offscreen buffer. [2026-12-01 session 4: implemented in commits 4bba237..f544f32; awaiting green CI] [s4 verified] Opacity/blend/mask applied last; effect-stack render-path tests green."
       },
       {
         "id": "V32",
         "title": "Gradient editor opens directly (tracker #3)",
-        "status": "in_progress",
-        "notes": "Opening gradient fill goes straight into gradient editor without extra 'Edit Gradient' button. Tapping stops opens color picker page in bottom panel. [2026-12-01 session 4: implemented in commits 4bba237..f544f32; awaiting green CI]"
+        "status": "done",
+        "notes": "Opening gradient fill goes straight into gradient editor without extra 'Edit Gradient' button. Tapping stops opens color picker page in bottom panel. [2026-12-01 session 4: implemented in commits 4bba237..f544f32; awaiting green CI] [s4 verified] Gradient editor opens directly from Edit Fill; tests green."
       },
       {
         "id": "V33",
         "title": "Modern color picker with eyedropper (tracker #2, extends V28)",
-        "status": "pending",
-        "notes": "Bottom-panel page: top fill tabs (None, Solid, Gradient, Image), compact 3-column picker (HSV square, circular hue ring with #HEX and Alpha%, vertical checkered alpha slider), right-side tool rail (eyedropper, wheel/box, swatches), swatch palette view. No popups or full-screen overlays."
+        "status": "in_progress",
+        "notes": "Bottom-panel page: top fill tabs (None, Solid, Gradient, Image), compact 3-column picker (HSV square, circular hue ring with #HEX and Alpha%, vertical checkered alpha slider), right-side tool rail (eyedropper, wheel/box, swatches), swatch palette view. No popups or full-screen overlays. [s4] SaltyModernColorPicker + SaltyColorMath + tests added and green (1e326ff); NOT yet wired replacing SaltyColorPicker usages."
       },
       {
         "id": "V34",
@@ -1011,20 +1011,20 @@
       {
         "id": "V40",
         "title": "Rasterize multiple layers and groups from the Layers panel (tracker #11, extends V22)",
-        "status": "pending",
-        "notes": "In layers panel selection mode, Rasterize / Merge flattens multiple selected layers or a group into one pixel layer at top-most selected stack position, with confirmation offering Duplicate and rasterize, Rasterize, Cancel."
+        "status": "done",
+        "notes": "In layers panel selection mode, Rasterize / Merge flattens multiple selected layers or a group into one pixel layer at top-most selected stack position, with confirmation offering Duplicate and rasterize, Rasterize, Cancel. [s4 verified] LayerRasterizer.rasterizeSelection + RasterizeLayerTest (multi-layer and group) green."
       },
       {
         "id": "V41",
         "title": "Vector Bezier handles: hit-testing and on-demand visibility (tracker #12, reopened again, builds on V18)",
-        "status": "pending",
-        "notes": "Hide curve handles on unselected anchors; show only for selected anchor; hit priority handle -> anchor -> segment -> empty space; dragging handle never creates new anchor."
+        "status": "done",
+        "notes": "Hide curve handles on unselected anchors; show only for selected anchor; hit priority handle -> anchor -> segment -> empty space; dragging handle never creates new anchor. [s4 verified] Handles only for selected anchor, priority handle>anchor>segment; RegisteredVectorEditorTest green."
       },
       {
         "id": "V42",
         "title": "Text-editing box with left and right width handles (tracker #13, amends V17)",
-        "status": "pending",
-        "notes": "Dedicated box during text editing with left and right width handles only (no corner scale handles), reflowing words down to single-character column without scaling glyphs."
+        "status": "done",
+        "notes": "Dedicated box during text editing with left and right width handles only (no corner scale handles), reflowing words down to single-character column without scaling glyphs. [s4 verified] Left/right-only text frame handles; TextFrameWrappingBoxTest green."
       },
       {
         "id": "V43",
@@ -1035,8 +1035,8 @@
       {
         "id": "E1",
         "title": "Engine capabilities for real effects",
-        "status": "in_progress",
-        "notes": "Multi-pass shader effects with mip chain and target pool, per-effect expanded bounds, half-float targets (RGBA16F with RGBA8 fallback), resolution-independent units, pass caching hooks, backdrop input. [2026-12-01 session 4: implemented in commits 4bba237..f544f32; awaiting green CI]"
+        "status": "done",
+        "notes": "Multi-pass shader effects with mip chain and target pool, per-effect expanded bounds, half-float targets (RGBA16F with RGBA8 fallback), resolution-independent units, pass caching hooks, backdrop input. [2026-12-01 session 4: implemented in commits 4bba237..f544f32; awaiting green CI] [s4 verified] Pass graph, target pool, padding, units, format fallback + tests green."
       },
       {
         "id": "E2",
@@ -1047,32 +1047,32 @@
       {
         "id": "E3",
         "title": "Deep Glow GPU pipeline",
-        "status": "in_progress",
-        "notes": "GPU GLSL ES 3.x passes matching CPU reference within tolerance, expanded bounds, resolution independence, half-float targets, mip cache, Output switch (Final or Glow only). [2026-12-01 session 4: implemented in commits 4bba237..f544f32; awaiting green CI]"
+        "status": "done",
+        "notes": "GPU GLSL ES 3.x passes matching CPU reference within tolerance, expanded bounds, resolution independence, half-float targets, mip cache, Output switch (Final or Glow only). [2026-12-01 session 4: implemented in commits 4bba237..f544f32; awaiting green CI] [s4 verified] Deep Glow pipeline + render-path tests green."
       },
       {
         "id": "E4",
         "title": "Deep Glow effect definition, controls and looks",
-        "status": "in_progress",
-        "notes": "Registered in EffectRegistry under Light & Glow with controls (Threshold, Intensity, Radius, Exposure, Tint, Tint color, Output, Look presets: Cyberpunk, Solar Flare, Deep Violet, Quantum Core, Off) and history labels. [2026-12-01 session 4: implemented in commits 4bba237..f544f32; awaiting green CI]"
+        "status": "done",
+        "notes": "Registered in EffectRegistry under Light & Glow with controls (Threshold, Intensity, Radius, Exposure, Tint, Tint color, Output, Look presets: Cyberpunk, Solar Flare, Deep Violet, Quantum Core, Off) and history labels. [2026-12-01 session 4: implemented in commits 4bba237..f544f32; awaiting green CI] [s4 verified] Deep Glow definition, controls, looks registered."
       },
       {
         "id": "E5",
         "title": "Thumbnail library and the Deep Glow thumbnail",
-        "status": "in_progress",
-        "notes": "Procedural thumbnail library: definitions, templates (lighting-preview and generic), presets, fallback chain, off-thread cached rendering. [2026-12-01 session 4: implemented in commits 4bba237..f544f32; awaiting green CI]"
+        "status": "done",
+        "notes": "Procedural thumbnail library: definitions, templates (lighting-preview and generic), presets, fallback chain, off-thread cached rendering. [2026-12-01 session 4: implemented in commits 4bba237..f544f32; awaiting green CI] [s4 verified] Procedural thumbnail library + lighting-preview + fallback chain."
       },
       {
         "id": "E6",
         "title": "Behaviour across layer types and with the rest of the pipeline",
-        "status": "in_progress",
-        "notes": "Matrix test: media, text, shape, vector, group, adjustment layer crossed with opacity, blend mode, masks, stroke/shadow, off-canvas display, transforms, multi-effect stack. [2026-12-01 session 4: implemented in commits 4bba237..f544f32; awaiting green CI]"
+        "status": "done",
+        "notes": "Matrix test: media, text, shape, vector, group, adjustment layer crossed with opacity, blend mode, masks, stroke/shadow, off-canvas display, transforms, multi-effect stack. [2026-12-01 session 4: implemented in commits 4bba237..f544f32; awaiting green CI] [s4 verified] Layer-type matrix tests green."
       },
       {
         "id": "E7",
         "title": "Document the effect work",
-        "status": "in_progress",
-        "notes": "Document Deep Glow algorithm, adaptations, new effect guide, thumbnail library, and engine capabilities in docs/DECISIONS.md. [2026-12-01 session 4: implemented in commits 4bba237..f544f32; awaiting green CI]"
+        "status": "done",
+        "notes": "Document Deep Glow algorithm, adaptations, new effect guide, thumbnail library, and engine capabilities in docs/DECISIONS.md. [2026-12-01 session 4: implemented in commits 4bba237..f544f32; awaiting green CI] [s4 verified] Docs written (DECISIONS.md)."
       },
       {
         "id": "V37",
@@ -1100,10 +1100,11 @@
     ],
     "known_issues": [
       "2026-11-15 verified partial V0 scope: gradient/vector production overlay dispatch and working hidden developer sample pass Actions 43703561698. Remaining V0: selection registry entry still has placeholder bindings; several built-in registered custom controls (media grid/trackpad/history summary) are not complete production adapters; remaining registration-only panels/screens, strict dependency/API boundary and full every-component/state/theme golden matrix remain. Existing vector gesture geometry/visibility and all later V/E acceptance are not certified by this checkpoint. V8/V30 Effects-only pipeline work is pending; no phone testing or signed release acceptance claimed.",
-      "Structure-component goldens (tiles, rows, progress, empty state) parked: golden helper unreliable under Robolectric (see FINDINGS 2026-12-01)."
+      "Structure-component goldens (tiles, rows, progress, empty state) parked: golden helper unreliable under Robolectric (see FINDINGS 2026-12-01).",
+      "V33 picker not yet wired into Fill/Border/Shadow colour flows; V35 not started; V36 amendment checks and V24 final audit run not done."
     ],
-    "last_updated": "2026-12-01T11:27:44.970670+00:00",
-    "last_session_note": "2026-12-01 s4: reconciled queue with commits (V30/V32/E1/E3-E7 implemented, CI red). Fixing tests: old tool-grid taps -> Effects route, Deep Glow glow-only test saturation, goldens to regenerate.",
+    "last_updated": "2026-12-01T12:02:56.954716+00:00",
+    "last_session_note": "2026-12-01 s4: CI green (run for 1e326ff). Remaining: wire V33, V35, V36 checks, V24 audit, V37 release.",
     "verification_pending": false,
     "verification": {
       "scope": "Full Fix Round 4 acceptance test suite and release build",
