@@ -48,3 +48,6 @@ Never delete or rewrite entries; a wrong finding gets a new entry saying so.
 ## 2026-12-01 isolation result (run after c29411a)
 - Isolated structureTilesAndChipsGoldens: tests=1 skipped=0 failures=0 time=9.8s, empty stdout, yet NO components_structure_* PNG exists anywhere in the workspace and app/build/outputs/scaffold-screenshots is absent. A passing test that writes nothing contradicts the helper code (it always writes to build/outputs before comparing). Unexplained: suspect the helper loop/`File` cwd, or the test body not rendering (check with a println/assert on a counter, or Robolectric cwd via `System.getProperty("user.dir")` printed into the failure message).
 - Next concrete step: add a temporary `assertTrue("cwd=" + File(".").absolutePath, false)` style failure (or println via annotation) in renderAndCheckGolden's write branch to see the real path, then fix the path in the collect job.
+
+## 2026-12-01 decision: park structure goldens
+- Decision (per Victor): stop chasing the structure-golden hang. The 4 structure tests are @Ignore'd, golden-isolate.yml removed. V0 counts as done at library level (other goldens pass); structure goldens remain a known_issue. Moving on to V38/V39/V43/V5/V29/V34.
