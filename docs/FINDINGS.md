@@ -67,3 +67,8 @@ Never delete or rewrite entries; a wrong finding gets a new entry saying so.
 ## 2026-12-01 CI after E1/E3/E4
 - Run 46613404200 (E1): failure was Compose "multithreaded access to SnapshotStateObserver" (Robolectric flake, unrelated to engine tests).
 - Run 46613480247: reviewed golden components_sublibs_{light,dark}.png changed because EffectRegistry now lists Deep Glow on the Effects page (expected). Regenerated with tests.yml workflow_dispatch update_goldens=true.
+
+## 2026-12-01 golden regeneration filter bug
+- tests.yml update step used --tests '*ScaffoldSublibsGolden*' but the concrete classes are ScaffoldSublibsDarkGoldenTest/ScaffoldSublibsLightGoldenTest (the pattern never matched), so the sublibs goldens were never regenerated and the main step kept failing on "Changed reviewed golden". Filter is now '*ScaffoldSublibs*'.
+- Light & Glow thumbnail: first preset (Cyberpunk look on a photo) washed out to solid cyan; retuned preset (thr 0.62, int 1.7, rad 1.0, exp 1.2, tint off) in DeepGlowEffect.THUMBNAIL and tools/make_split_thumbnail.py. See docs/EFFECT_CATEGORIES.md.
+- Unsplash /download URL returns HTML to bots; use the images.unsplash.com/photo-<id> direct URL (thumbnail-preview.yml).
