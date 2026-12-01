@@ -11,6 +11,11 @@ import android.graphics.PorterDuffXfermode
 import android.os.Build
 import com.motionssalt.saltygraphics.engine.model.BlendMode as EngineBlendMode
 import com.motionssalt.saltygraphics.engine.model.*
+import com.motionssalt.saltygraphics.engine.effect.CoreLayerEffects
+import com.motionssalt.saltygraphics.engine.effect.DeepGlowEffect
+import com.motionssalt.saltygraphics.engine.effect.DeepGlowReference
+import com.motionssalt.saltygraphics.engine.effect.EffectInstance
+import com.motionssalt.saltygraphics.engine.effect.GlowImage
 import kotlin.math.*
 
 /**
@@ -198,116 +203,116 @@ object LayerCompositor {
         val lx = canvasCenterX + layer.transform.translationX
         val ly = canvasCenterY + layer.transform.translationY
 
-        canvas.save()
-        canvas.translate(lx, ly)
-        canvas.rotate(layer.transform.rotationDegrees)
-        canvas.scale(layer.transform.scaleX, layer.transform.scaleY)
-
+        // V30: the effect stack decides which core stages (Fill, Border, Shadow) exist and in which order they act.
+        // Stage data (colors, widths ...) still lives in fillData/strokeData/shadowData; the stack carries order + enabled.
+        val lyr = CoreLayerEffects.migrate(layer)
+        val stack = lyr.effects.filter { it.isEnabled }
+        val fillIdx = stack.indexOfFirst { it.effectId == CoreLayerEffects.FILL }
+        val borderIdx = stack.indexOfFirst { it.effectId == CoreLayerEffects.BORDER }
+        val shadowIdx = stack.indexOfFirst { it.effectId == CoreLayerEffects.SHADOW }
+        val glowSeenBeforeShadow = shadowIdx >= 0 && stack.take(shadowIdx).any { !CoreLayerEffects.isCore(it) }
+        val shadowEarly = shadowIdx >= 0 && !glowSeenBeforeShadow
         val fill = layer.effectiveFill
-        val stroke = layer.effectiveStroke
+        val strokeAll = layer.effectiveStroke
         val shadow = layer.effectiveShadow
 
+        fun transformed(block: () -> Unit) {
+            canvas.save()
+            canvas.translate(lx, ly)
+            canvas.rotate(layer.transform.rotationDegrees)
+            canvas.scale(layer.transform.scaleX, layer.transform.scaleY)
+            block()
+            canvas.restore()
+        }
+
+        if (layer.type == LayerType.TEXT) {
+            transformed { drawTextStages(canvas, layer, fill, strokeAll, shadow, fillIdx >= 0, borderIdx >= 0, shadowEarly, document, mediaResolver) }
+        } else if (shadowEarly) {
+            val silhouetteStroke = if (borderIdx in 0 until shadowIdx) strokeAll else strokeAll.copy(isEnabled = false)
+            val silhouetteHasFill = fillIdx in 0 until shadowIdx
+            transformed { drawShadowStage(canvas, layer, shadow, silhouetteStroke, silhouetteHasFill || borderIdx in 0 until shadowIdx) }
+        }
+
+        var fillDone = false; var borderDone = false; var shadowDone = shadowEarly
+        for ((i, e) in stack.withIndex()) {
+            when (e.effectId) {
+                CoreLayerEffects.FILL -> if (!fillDone && layer.type != LayerType.TEXT) {
+                    fillDone = true
+                    transformed { drawFillStage(canvas, layer, fill, mediaResolver) }
+                }
+                CoreLayerEffects.BORDER -> if (!borderDone && layer.type != LayerType.TEXT) {
+                    borderDone = true
+                    transformed { drawBorderStage(canvas, layer, strokeAll) }
+                }
+                CoreLayerEffects.SHADOW -> if (!shadowDone && i == shadowIdx) {
+                    shadowDone = true
+                    applySilhouetteShadow(bitmap, shadow)
+                }
+                DeepGlowEffect.ID -> applyDeepGlow(bitmap, e)
+                else -> Unit
+            }
+        }
+        return bitmap
+    }
+
+    private fun shapePathFor(shape: ShapeData, rect: RectF): Path = when (shape.type) {
+        ShapeType.RECTANGLE -> Path().apply { addRect(rect, Path.Direction.CW) }
+        ShapeType.ROUNDED_RECTANGLE -> Path().apply { addRoundRect(rect, shape.cornerRadius, shape.cornerRadius, Path.Direction.CW) }
+        ShapeType.CIRCLE -> Path().apply { addOval(rect, Path.Direction.CW) }
+        else -> buildVectorPath(shape.toVectorPath())
+    }
+
+    private fun shapeRect(shape: ShapeData) = RectF(-shape.width / 2f, -shape.height / 2f, shape.width / 2f, shape.height / 2f)
+    private fun mediaRect(layer: Layer): RectF {
+        val hw = (layer.mediaWidth ?: 300f) / 2f; val hh = (layer.mediaHeight ?: 300f) / 2f
+        return RectF(-hw, -hh, hw, hh)
+    }
+
+    /** Shadow drawn behind earlier stages; silhouette follows the stages that precede it in the stack. */
+    private fun drawShadowStage(canvas: Canvas, layer: Layer, shadow: ShadowData, stroke: StrokeData, hasSilhouette: Boolean) {
+        if (!shadow.isEnabled || !hasSilhouette) return
+        val paint = Paint()
+        if (!FillRenderer.configureShadowPaint(paint, shadow)) return
         when (layer.type) {
             LayerType.SHAPE -> {
                 val shape = layer.shapeData ?: ShapeData()
-                val halfW = shape.width / 2f
-                val halfH = shape.height / 2f
-                val rect = RectF(-halfW, -halfH, halfW, halfH)
+                FillRenderer.drawPathShadowWithStroke(canvas, shapePathFor(shape, shapeRect(shape)), stroke, shadow, paint)
+            }
+            LayerType.MEDIA -> {
+                canvas.save(); canvas.translate(shadow.offsetX, shadow.offsetY)
+                canvas.drawRect(mediaRect(layer), paint); canvas.restore()
+            }
+            LayerType.VECTOR -> layer.editablePaths.forEach { data ->
+                FillRenderer.drawPathShadowWithStroke(canvas, buildVectorPath(data), stroke, shadow, paint)
+            }
+            else -> Unit
+        }
+    }
 
-                val shapePath = when (shape.type) {
-                    ShapeType.RECTANGLE -> Path().apply { addRect(rect, Path.Direction.CW) }
-                    ShapeType.ROUNDED_RECTANGLE -> Path().apply { addRoundRect(rect, shape.cornerRadius, shape.cornerRadius, Path.Direction.CW) }
-                    ShapeType.CIRCLE -> Path().apply { addOval(rect, Path.Direction.CW) }
-                    else -> buildVectorPath(shape.toVectorPath())
-                }
-
-                // 1. Draw Drop Shadow if enabled (full visible silhouette: fill plus stroke)
-                if (shadow.isEnabled) {
-                    val shadowPaint = Paint()
-                    if (FillRenderer.configureShadowPaint(shadowPaint, shadow)) {
-                        FillRenderer.drawPathShadowWithStroke(canvas, shapePath, stroke, shadow, shadowPaint)
-                    }
-                }
-
-                // 2. Draw Fill (Solid, Gradient, Media)
+    private fun drawFillStage(canvas: Canvas, layer: Layer, fill: FillData, mediaResolver: ((String) -> Bitmap?)?) {
+        when (layer.type) {
+            LayerType.SHAPE -> {
+                val shape = layer.shapeData ?: ShapeData()
+                val rect = shapeRect(shape)
+                val shapePath = shapePathFor(shape, rect)
                 if (fill.type == FillType.MEDIA && fill.mediaAssetPath != null) {
                     val bmp = mediaResolver?.invoke(fill.mediaAssetPath)
                     if (bmp != null) {
                         canvas.save()
                         canvas.clipPath(shapePath)
-                        FillRenderer.drawMediaFill(canvas,bmp,fill,rect,shapePath)
+                        FillRenderer.drawMediaFill(canvas, bmp, fill, rect, shapePath)
                         canvas.restore()
                     }
                 } else {
                     val fillPaint = Paint()
-                    if (FillRenderer.configureFillPaint(fillPaint, fill, rect)) {
-                        canvas.drawPath(shapePath, fillPaint)
-                    }
+                    if (FillRenderer.configureFillPaint(fillPaint, fill, rect)) canvas.drawPath(shapePath, fillPaint)
                 }
-
-                // 3. Draw Stroke if enabled
-                val strokePaint = Paint()
-                if (FillRenderer.configureStrokePaint(strokePaint, stroke)) {
-                    FillRenderer.drawPathWithStroke(canvas, shapePath, stroke, strokePaint)
-                }
-            }
-            LayerType.TEXT -> {
-                val textData = layer.textData ?: TextLayerData()
-                val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                    textSize = textData.fontSize
-                    isFakeBoldText = textData.isBold
-                    if (textData.isItalic) textSkewX = -0.25f
-                    if (textData.letterSpacing != 0f) letterSpacing = textData.letterSpacing / 1000f
-                }
-                val bounds = RectF(-textData.boxWidth / 2f, -textData.boxHeight / 2f, textData.boxWidth / 2f, textData.boxHeight / 2f)
-
-                var shadowPaint: Paint? = null
-                if (shadow.isEnabled) {
-                    val p = Paint(textPaint)
-                    if (FillRenderer.configureShadowPaint(p, shadow)) {
-                        shadowPaint = p
-                    }
-                }
-
-                FillRenderer.configureFillPaint(textPaint, fill, bounds, mediaResolver)
-
-                var strokePaint: Paint? = null
-                if (stroke.isEnabled) {
-                    val p = Paint(textPaint)
-                    if (FillRenderer.configureStrokePaint(p, stroke)) {
-                        strokePaint = p
-                    }
-                }
-
-                val followPath = if (textData.followPathLayerId != null && document != null) {
-                    document.findLayerById(textData.followPathLayerId)?.let { pathLayer ->
-                        pathLayer.vectorPathData?.let { buildVectorPath(it) }
-                    }
-                } else null
-
-                TextLayoutEngine.drawTextLayout(canvas, textData, textPaint, strokePaint, shadowPaint, followPath)
             }
             LayerType.MEDIA -> {
-                val mw = layer.mediaWidth ?: 300f
-                val mh = layer.mediaHeight ?: 300f
-                val halfW = mw / 2f
-                val halfH = mh / 2f
-                val dst = RectF(-halfW, -halfH, halfW, halfH)
+                val dst = mediaRect(layer)
                 val bmp = if (fill.type == FillType.MEDIA) (fill.mediaAssetPath ?: layer.mediaAssetPath)?.let { mediaResolver?.invoke(it) } else null
-
-                if (shadow.isEnabled) {
-                    val shadowPaint = Paint()
-                    if (FillRenderer.configureShadowPaint(shadowPaint, shadow)) {
-                        canvas.save()
-                        canvas.translate(shadow.offsetX, shadow.offsetY)
-                        canvas.drawRect(dst, shadowPaint)
-                        canvas.restore()
-                    }
-                }
-
                 if (bmp != null) {
-                    val paint = Paint(Paint.ANTI_ALIAS_FLAG)
-                    FillRenderer.drawMediaFill(canvas,bmp,fill,dst)
+                    FillRenderer.drawMediaFill(canvas, bmp, fill, dst)
                 } else {
                     val fillPaint = Paint()
                     if (FillRenderer.configureFillPaint(fillPaint, fill, dst)) {
@@ -316,64 +321,174 @@ object LayerCompositor {
                         canvas.drawRect(dst, Paint().apply { color = 0xFF888888.toInt() })
                     }
                 }
-
-                val strokePaint = Paint()
-                if (FillRenderer.configureStrokePaint(strokePaint, stroke)) {
-                    val mediaPath = Path().apply { addRect(dst, Path.Direction.CW) }
-                    FillRenderer.drawPathWithStroke(canvas, mediaPath, stroke, strokePaint)
-                }
             }
-            LayerType.VECTOR -> {
-                layer.editablePaths.forEach { data ->
-                    val path = buildVectorPath(data)
-                    val bounds = RectF()
-                    path.computeBounds(bounds, true)
-
-                    if (shadow.isEnabled) {
-                        val shadowPaint = Paint()
-                        if (FillRenderer.configureShadowPaint(shadowPaint, shadow)) {
-                            FillRenderer.drawPathShadowWithStroke(canvas, path, stroke, shadow, shadowPaint)
-                        }
-                    }
-
-                    val fillPaint = Paint()
-                    if (FillRenderer.configureFillPaint(fillPaint, fill, bounds, mediaResolver)) {
-                        canvas.drawPath(path, fillPaint)
-                    } else if (layer.fillData == null && data.hasFill) {
-                        fillPaint.color = data.fillColor.toInt()
-                        fillPaint.style = Paint.Style.FILL
-                        canvas.drawPath(path, fillPaint)
-                    }
-
-                    val strokePaint = Paint()
-                    if (FillRenderer.configureStrokePaint(strokePaint, stroke)) {
-                        FillRenderer.drawPathWithStroke(canvas, path, stroke, strokePaint)
-                    } else if (layer.strokeData == null && data.hasStroke && data.strokeWidth > 0) {
-                        val legacyStrokePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                            color = data.strokeColor.toInt()
-                            strokeWidth = data.strokeWidth
-                            style = Paint.Style.STROKE
-                            strokeCap = when (data.strokeCap) {
-                                VectorCap.ROUND -> Paint.Cap.ROUND
-                                VectorCap.SQUARE -> Paint.Cap.SQUARE
-                                else -> Paint.Cap.BUTT
-                            }
-                            strokeJoin = when (data.strokeJoin) {
-                                VectorJoin.ROUND -> Paint.Join.ROUND
-                                VectorJoin.BEVEL -> Paint.Join.BEVEL
-                                else -> Paint.Join.MITER
-                            }
-                        }
-                        canvas.drawPath(path, legacyStrokePaint)
-                    }
+            LayerType.VECTOR -> layer.editablePaths.forEach { data ->
+                val path = buildVectorPath(data)
+                val bounds = RectF(); path.computeBounds(bounds, true)
+                val fillPaint = Paint()
+                if (FillRenderer.configureFillPaint(fillPaint, fill, bounds, mediaResolver)) {
+                    canvas.drawPath(path, fillPaint)
+                } else if (layer.fillData == null && data.hasFill) {
+                    fillPaint.color = data.fillColor.toInt()
+                    fillPaint.style = Paint.Style.FILL
+                    canvas.drawPath(path, fillPaint)
                 }
             }
             else -> Unit
         }
-
-        canvas.restore()
-        return bitmap
     }
+
+    private fun drawBorderStage(canvas: Canvas, layer: Layer, stroke: StrokeData) {
+        when (layer.type) {
+            LayerType.SHAPE -> {
+                val shape = layer.shapeData ?: ShapeData()
+                val strokePaint = Paint()
+                if (FillRenderer.configureStrokePaint(strokePaint, stroke)) {
+                    FillRenderer.drawPathWithStroke(canvas, shapePathFor(shape, shapeRect(shape)), stroke, strokePaint)
+                }
+            }
+            LayerType.MEDIA -> {
+                val strokePaint = Paint()
+                if (FillRenderer.configureStrokePaint(strokePaint, stroke)) {
+                    val mediaPath = Path().apply { addRect(mediaRect(layer), Path.Direction.CW) }
+                    FillRenderer.drawPathWithStroke(canvas, mediaPath, stroke, strokePaint)
+                }
+            }
+            LayerType.VECTOR -> layer.editablePaths.forEach { data ->
+                val path = buildVectorPath(data)
+                val strokePaint = Paint()
+                if (FillRenderer.configureStrokePaint(strokePaint, stroke)) {
+                    FillRenderer.drawPathWithStroke(canvas, path, stroke, strokePaint)
+                } else if (layer.strokeData == null && data.hasStroke && data.strokeWidth > 0) {
+                    val legacy = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                        color = data.strokeColor.toInt()
+                        strokeWidth = data.strokeWidth
+                        style = Paint.Style.STROKE
+                        strokeCap = when (data.strokeCap) {
+                            VectorCap.ROUND -> Paint.Cap.ROUND
+                            VectorCap.SQUARE -> Paint.Cap.SQUARE
+                            else -> Paint.Cap.BUTT
+                        }
+                        strokeJoin = when (data.strokeJoin) {
+                            VectorJoin.ROUND -> Paint.Join.ROUND
+                            VectorJoin.BEVEL -> Paint.Join.BEVEL
+                            else -> Paint.Join.MITER
+                        }
+                    }
+                    canvas.drawPath(path, legacy)
+                }
+            }
+            else -> Unit
+        }
+    }
+
+    /** Text lays out all lines in one pass, so its core stages keep the fixed internal order shadow, fill, outline. */
+    private fun drawTextStages(
+        canvas: Canvas, layer: Layer, fill: FillData, stroke: StrokeData, shadow: ShadowData,
+        fillOn: Boolean, borderOn: Boolean, shadowOn: Boolean, document: ProjectDocument?, mediaResolver: ((String) -> Bitmap?)?
+    ) {
+        val textData = layer.textData ?: TextLayerData()
+        val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            textSize = textData.fontSize
+            isFakeBoldText = textData.isBold
+            if (textData.isItalic) textSkewX = -0.25f
+            if (textData.letterSpacing != 0f) letterSpacing = textData.letterSpacing / 1000f
+        }
+        val bounds = RectF(-textData.boxWidth / 2f, -textData.boxHeight / 2f, textData.boxWidth / 2f, textData.boxHeight / 2f)
+        var shadowPaint: Paint? = null
+        if (shadowOn && shadow.isEnabled) {
+            val p = Paint(textPaint)
+            if (FillRenderer.configureShadowPaint(p, shadow)) shadowPaint = p
+        }
+        FillRenderer.configureFillPaint(textPaint, fill, bounds, mediaResolver)
+        var strokePaint: Paint? = null
+        if (borderOn && stroke.isEnabled) {
+            val p = Paint(textPaint)
+            if (FillRenderer.configureStrokePaint(p, stroke)) strokePaint = p
+        }
+        if (!fillOn) textPaint.alpha = 0
+        val followPath = if (textData.followPathLayerId != null && document != null) {
+            document.findLayerById(textData.followPathLayerId)?.let { pathLayer -> pathLayer.vectorPathData?.let { buildVectorPath(it) } }
+        } else null
+        TextLayoutEngine.drawTextLayout(canvas, textData, textPaint, strokePaint, shadowPaint, followPath)
+    }
+
+    /** Drop shadow from the alpha silhouette of everything drawn so far (used when an effect precedes the Shadow). */
+    private fun applySilhouetteShadow(bitmap: Bitmap, shadow: ShadowData) {
+        if (!shadow.isEnabled || shadow.opacity <= 0f) return
+        val w = bitmap.width; val h = bitmap.height
+        val blurPaint = Paint()
+        if (shadow.blurRadius > 0f) blurPaint.maskFilter = android.graphics.BlurMaskFilter(shadow.blurRadius, android.graphics.BlurMaskFilter.Blur.NORMAL)
+        val off = IntArray(2)
+        val alpha = bitmap.extractAlpha(blurPaint, off)
+        val behind = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+        val c = Canvas(behind)
+        val sp = Paint().apply { color = shadow.effectiveArgb.toInt() }
+        c.drawBitmap(alpha, off[0] + shadow.offsetX, off[1] + shadow.offsetY, sp)
+        c.drawBitmap(bitmap, 0f, 0f, null)
+        val px = IntArray(w * h)
+        behind.getPixels(px, 0, w, 0, 0, w, h)
+        bitmap.setPixels(px, 0, w, 0, 0, w, h)
+        alpha.recycle(); behind.recycle()
+    }
+
+    /** Deep Glow on the finished bitmap: runs the CPU reference at a canvas-relative working size, then adds the glow. */
+    private fun applyDeepGlow(bitmap: Bitmap, e: EffectInstance) {
+        val params = DeepGlowEffect.toParams(e)
+        if (params.intensity <= 0f) return
+        val w = bitmap.width; val h = bitmap.height
+        val scale = WORKING_LONG_SIDE.toFloat() / maxOf(w, h)
+        val sw = maxOf(1, (w * scale).roundToInt()); val sh = maxOf(1, (h * scale).roundToInt())
+        val small = Bitmap.createScaledBitmap(bitmap, sw, sh, true)
+        val spx = IntArray(sw * sh)
+        small.getPixels(spx, 0, sw, 0, 0, sw, sh)
+        if (small !== bitmap) small.recycle()
+        val img = GlowImage(sw, sh)
+        for (i in spx.indices) {
+            val px = spx[i]
+            val a = ((px ushr 24) and 0xFF) / 255f
+            img.setPixel(i % sw, i / sw,
+                ((px ushr 16) and 0xFF) / 255f * a, ((px ushr 8) and 0xFF) / 255f * a, (px and 0xFF) / 255f * a, a)
+        }
+        val glow = DeepGlowReference.render(img, params.copy(glowOnly = true))
+        val gpx = IntArray(sw * sh)
+        for (i in gpx.indices) {
+            val x = i % sw; val y = i / sw
+            val ga = glow.get(x, y, 3).coerceIn(0f, 1f)
+            // premultiplied glow -> straight ARGB for scaling
+            val inv = if (ga > 0f) 1f / ga else 0f
+            val r = (glow.get(x, y, 0) * inv).coerceIn(0f, 1f); val g = (glow.get(x, y, 1) * inv).coerceIn(0f, 1f); val b = (glow.get(x, y, 2) * inv).coerceIn(0f, 1f)
+            gpx[i] = ((ga * 255f).roundToInt() shl 24) or ((r * 255f).roundToInt() shl 16) or ((g * 255f).roundToInt() shl 8) or (b * 255f).roundToInt()
+        }
+        val gSmall = Bitmap.createBitmap(sw, sh, Bitmap.Config.ARGB_8888)
+        gSmall.setPixels(gpx, 0, sw, 0, 0, sw, sh)
+        val gFull = Bitmap.createScaledBitmap(gSmall, w, h, true)
+        if (gFull !== gSmall) gSmall.recycle()
+        val fpx = IntArray(w * h); gFull.getPixels(fpx, 0, w, 0, 0, w, h)
+        if (params.glowOnly) {
+            bitmap.setPixels(fpx, 0, w, 0, 0, w, h)
+        } else {
+            val bpx = IntArray(w * h); bitmap.getPixels(bpx, 0, w, 0, 0, w, h)
+            for (i in bpx.indices) {
+                val b = bpx[i]; val g = fpx[i]
+                val ba = ((b ushr 24) and 0xFF) / 255f; val ga = ((g ushr 24) and 0xFF) / 255f
+                if (ga <= 0f) continue
+                val r = minOf(1f, ((b ushr 16) and 0xFF) / 255f * ba + ((g ushr 16) and 0xFF) / 255f * ga)
+                val gg = minOf(1f, ((b ushr 8) and 0xFF) / 255f * ba + ((g ushr 8) and 0xFF) / 255f * ga)
+                val bb = minOf(1f, (b and 0xFF) / 255f * ba + (g and 0xFF) / 255f * ga)
+                val a = minOf(1f, ba + ga)
+                val inv = if (a > 0f) 1f / a else 0f
+                bpx[i] = ((a * 255f).roundToInt() shl 24) or
+                    ((r * inv).coerceIn(0f, 1f) * 255f).roundToInt().shl(16) or
+                    ((gg * inv).coerceIn(0f, 1f) * 255f).roundToInt().shl(8) or
+                    ((bb * inv).coerceIn(0f, 1f) * 255f).roundToInt()
+            }
+            bitmap.setPixels(bpx, 0, w, 0, 0, w, h)
+        }
+        gFull.recycle()
+    }
+
+    private const val WORKING_LONG_SIDE = 640
 
     /**
      * Composites an entire document into a single Bitmap, executing the complete

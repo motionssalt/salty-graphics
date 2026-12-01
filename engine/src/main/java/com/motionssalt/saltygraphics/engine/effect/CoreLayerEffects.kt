@@ -44,23 +44,23 @@ object CoreLayerEffects {
     fun effectToFill(e: EffectInstance): FillData =
         e.stringParams["fill_json"]?.let { runCatching { json.decodeFromString<FillData>(it) }.getOrNull() } ?: FillData()
 
-    fun strokeToEffect(s: StrokeData) = EffectInstance(BORDER, s.isEnabled,
+    fun strokeToEffect(s: StrokeData) = EffectInstance(BORDER, true,
         floatParams = mapOf("width" to s.width, "opacity" to s.opacity, "dash_length" to s.dashLength, "dash_gap" to s.dashGap),
-        boolParams = mapOf("dashed" to s.isDashed), colorParams = mapOf("color" to s.color),
+        boolParams = mapOf("dashed" to s.isDashed, "data_enabled" to s.isEnabled), colorParams = mapOf("color" to s.color),
         stringParams = mapOf("alignment" to s.alignment.name, "cap" to s.cap.name, "join" to s.join.name))
     fun effectToStroke(e: EffectInstance) = StrokeData(
-        isEnabled = e.isEnabled, color = e.getColor("color", 0xFFFFFFFFL), opacity = e.getFloat("opacity", 1f),
+        isEnabled = e.getBool("data_enabled", e.isEnabled), color = e.getColor("color", 0xFFFFFFFFL), opacity = e.getFloat("opacity", 1f),
         width = e.getFloat("width", 4f),
         alignment = runCatching { StrokeAlignment.valueOf(e.getString("alignment", "CENTER")) }.getOrDefault(StrokeAlignment.CENTER),
         cap = runCatching { VectorCap.valueOf(e.getString("cap", "ROUND")) }.getOrDefault(VectorCap.ROUND),
         join = runCatching { VectorJoin.valueOf(e.getString("join", "ROUND")) }.getOrDefault(VectorJoin.ROUND),
         isDashed = e.getBool("dashed"), dashLength = e.getFloat("dash_length", 12f), dashGap = e.getFloat("dash_gap", 8f))
 
-    fun shadowToEffect(s: ShadowData) = EffectInstance(SHADOW, s.isEnabled,
+    fun shadowToEffect(s: ShadowData) = EffectInstance(SHADOW, true,
         floatParams = mapOf("opacity" to s.opacity, "angle" to s.lightAngleDegrees, "distance" to s.distance, "blur" to s.blurRadius, "spread" to s.spread),
-        colorParams = mapOf("color" to s.color), stringParams = mapOf("blend" to s.blendMode.name))
+        colorParams = mapOf("color" to s.color), boolParams = mapOf("data_enabled" to s.isEnabled), stringParams = mapOf("blend" to s.blendMode.name))
     fun effectToShadow(e: EffectInstance) = ShadowData(
-        isEnabled = e.isEnabled, color = e.getColor("color", 0xFF000000L), opacity = e.getFloat("opacity", 0.5f),
+        isEnabled = e.getBool("data_enabled", e.isEnabled), color = e.getColor("color", 0xFF000000L), opacity = e.getFloat("opacity", 0.5f),
         blendMode = runCatching { BlendMode.valueOf(e.getString("blend", "NORMAL")) }.getOrDefault(BlendMode.NORMAL),
         lightAngleDegrees = e.getFloat("angle", 45f), distance = e.getFloat("distance", 10f),
         blurRadius = e.getFloat("blur", 16f), spread = e.getFloat("spread", 0f))
