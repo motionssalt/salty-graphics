@@ -14,8 +14,8 @@ jobs:
       - uses: actions/checkout@v4
       - run: pip install numpy pillow
       - name: "Download photo (Unsplash licence, free to use)"
-        run: curl -sSL -A "Mozilla/5.0" -o /tmp/photo.jpg "https://unsplash.com/photos/${{ inputs.photo_id }}/download?force=true"; file /tmp/photo.jpg
-      - run: python tools/make_split_thumbnail.py /tmp/photo.jpg docs/thumbnails/light-glow-split-preview.png app/src/main/assets/thumbnails/lighting-preview.jpg
+        run: curl -sSL -A "Mozilla/5.0" -o /tmp/photo.jpg "https://unsplash.com/photos/${{ inputs.photo_id }}/download?force=true"; echo "::notice::$(file /tmp/photo.jpg | cut -c1-200) size=$(stat -c%s /tmp/photo.jpg)"
+      - run: python tools/make_split_thumbnail.py /tmp/photo.jpg docs/thumbnails/light-glow-split-preview.png app/src/main/assets/thumbnails/lighting-preview.jpg 2>&1 | tail -5 | tr '\n' ' ' | sed 's/^/::error::/'; test -f docs/thumbnails/light-glow-split-preview.png
       - name: Commit
         run: |
           git config user.name github-actions; git config user.email actions@users.noreply.github.com
