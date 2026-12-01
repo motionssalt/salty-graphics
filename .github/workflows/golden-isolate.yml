@@ -1,0 +1,42 @@
+name: Golden isolation probe
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  isolate:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        test:
+          - structureTilesAndChipsGoldens
+          - structureRowsAndSwatchesGoldens
+          - structureProgressGoldens
+          - structureEmptyStateGoldens
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Run one test alone (golden update mode, nothing committed)
+        run: ./gradlew :app:testDebugUnitTest --tests '*ScaffoldComponentMatrixGoldenTest.${{ matrix.test }}' --stacktrace
+        env:
+          SALTY_UPDATE_GOLDENS: '1'
+      - name: Surface failures as annotations
+        if: always()
+        run: |
+          python3 - <<'PY'
+          import glob, xml.etree.ElementTree as ET
+          for f in glob.glob('app/build/test-results/**/*.xml', recursive=True):
+              for tc in ET.parse(f).getroot().iter('testcase'):
+                  bad = list(tc.findall('failure')) + list(tc.findall('error'))
+                  print('::%s title=%s::%s' % ('error' if bad else 'notice', tc.get('name'), ('FAILED ' + (bad[0].get('message') or '')[:300]) if bad else 'PASSED'))
+          PY
+      - name: Keep generated goldens
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: goldens-${{ matrix.test }}
+          path: app/src/test/goldens/scaffold/
+          if-no-files-found: ignore
