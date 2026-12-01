@@ -54,3 +54,8 @@ Never delete or rewrite entries; a wrong finding gets a new entry saying so.
 
 ## 2026-12-01 intermediate release
 - Release workflow run produced v1.0.61 (pre-release, 4 APKs). v1.0.60 and older untouched. This is the round's one intermediate release; no more until V37.
+
+## 2026-12-01 (Claude session) E2 started
+- Intent: E2 first (self-contained, CI-verifiable) since V30/V31 are a large cross-cutting refactor. Pushed engine/effect/DeepGlowReference.kt + DeepGlowReferenceTest.kt (commit 0cc1071); awaiting tests.yml result.
+- Decisions: glow alpha is tone-mapped like rgb (1-exp(-a*exposure)); level 1 = 1/2 res via 2x2 box then blur; out-of-range reads are transparent; expandedPadding = ceil(shortSide*(0.05+0.15*radius)) capped by max texture.
+- Env note: sandbox has no Maven access, so Gradle cannot run locally; CI is the only verifier. Git identity must be set per clone.
