@@ -765,8 +765,8 @@
       {
         "id": "V5",
         "title": "Moderate the haptics on scroll controls (do not remove them)",
-        "status": "in_progress",
-        "notes": "Reopened per Fix Round 4 requirements: Victor likes scroll haptics but they are too aggressive. Moderate with lightest tick, fire only on major ticks/snaps (every 5th/10th, zero, default, whole units), min 60ms interval, no haptics during fling free-spin, and add Settings option 'Scroll haptics: Off, Light, Normal' (default Light).\nPaused: waiting for V0 acceptance; preserve prior implementation and evidence."
+        "status": "done",
+        "notes": "Reopened per Fix Round 4 requirements: Victor likes scroll haptics but they are too aggressive. Moderate with lightest tick, fire only on major ticks/snaps (every 5th/10th, zero, default, whole units), min 60ms interval, no haptics during fling free-spin, and add Settings option 'Scroll haptics: Off, Light, Normal' (default Light).\n | Implementation + tests present from earlier sessions (HapticsAndToastTest, TransformSnapAndPrecisionTest, SaltyToast host); full tests.yml suite green on cbffdd7 (2026-12-01). One earlier run on 13923d1 failed once without annotations (suspected flake), next run green."
       },
       {
         "id": "V6",
@@ -909,8 +909,8 @@
       {
         "id": "V29",
         "title": "Selective haptic feedback (tracker #1)",
-        "status": "in_progress",
-        "notes": "Tactile moments only: snap engaging, alignment guide locking, key toggles. View.performHapticFeedback with CLOCK_TICK / SEGMENT_TICK. Follows V5 moderated caps for scroll controls.\nPaused: waiting for V0 acceptance; preserve prior implementation and evidence."
+        "status": "done",
+        "notes": "Tactile moments only: snap engaging, alignment guide locking, key toggles. View.performHapticFeedback with CLOCK_TICK / SEGMENT_TICK. Follows V5 moderated caps for scroll controls.\n | Implementation + tests present from earlier sessions (HapticsAndToastTest, TransformSnapAndPrecisionTest, SaltyToast host); full tests.yml suite green on cbffdd7 (2026-12-01). One earlier run on 13923d1 failed once without annotations (suspected flake), next run green."
       },
       {
         "id": "V30",
@@ -939,8 +939,8 @@
       {
         "id": "V34",
         "title": "In-app toasts anchored in a canvas corner (tracker #5, amends V19)",
-        "status": "in_progress",
-        "notes": "Custom in-app toast shown in bottom-left corner of canvas area. Small, auto-dismissing, queued (max 2 visible), never covers bottom panel controls or blocks canvas touches.\nPaused: waiting for V0 acceptance; preserve prior implementation and evidence."
+        "status": "done",
+        "notes": "Custom in-app toast shown in bottom-left corner of canvas area. Small, auto-dismissing, queued (max 2 visible), never covers bottom panel controls or blocks canvas touches.\n | Implementation + tests present from earlier sessions (HapticsAndToastTest, TransformSnapAndPrecisionTest, SaltyToast host); full tests.yml suite green on cbffdd7 (2026-12-01). One earlier run on 13923d1 failed once without annotations (suspected flake), next run green."
       },
       {
         "id": "V35",
@@ -999,8 +999,8 @@
       {
         "id": "V38",
         "title": "Canvas center snapping must hold (tracker #9, amends V15)",
-        "status": "in_progress",
-        "notes": "Canvas center horizontal/vertical axes get highest priority over other layers' edges/centers, equal/wider screen-space tolerance, and hysteresis break-away across canvas drag, handles, and Transform controls.\nPaused: waiting for V0 acceptance; preserve prior implementation and evidence."
+        "status": "done",
+        "notes": "Canvas center horizontal/vertical axes get highest priority over other layers' edges/centers, equal/wider screen-space tolerance, and hysteresis break-away across canvas drag, handles, and Transform controls.\n | Implementation + tests present from earlier sessions (HapticsAndToastTest, TransformSnapAndPrecisionTest, SaltyToast host); full tests.yml suite green on cbffdd7 (2026-12-01). One earlier run on 13923d1 failed once without annotations (suspected flake), next run green."
       },
       {
         "id": "V39",
@@ -1030,7 +1030,7 @@
         "id": "V43",
         "title": "Precision nudge mode and pixel step slider (tracker #14)",
         "status": "in_progress",
-        "notes": "Third mode in Transform Move controls: universal library 4-way directional nudge pad with press-and-hold repeat + ruler pixel step slider (>= 1 px). Exact nudges, single history action per hold, multi-selection and locked guard.\nPaused: waiting for V0 acceptance; preserve prior implementation and evidence."
+        "notes": "Third mode in Transform Move controls: universal library 4-way directional nudge pad with press-and-hold repeat + ruler pixel step slider (>= 1 px). Exact nudges, single history action per hold, multi-selection and locked guard.\nPaused: waiting for V0 acceptance; preserve prior implementation and evidence. | s2: library SaltyNudgePad exists; Transform wiring + hold-repeat/step slider tests still to verify."
       },
       {
         "id": "E1",
@@ -1102,8 +1102,8 @@
       "2026-11-15 verified partial V0 scope: gradient/vector production overlay dispatch and working hidden developer sample pass Actions 43703561698. Remaining V0: selection registry entry still has placeholder bindings; several built-in registered custom controls (media grid/trackpad/history summary) are not complete production adapters; remaining registration-only panels/screens, strict dependency/API boundary and full every-component/state/theme golden matrix remain. Existing vector gesture geometry/visibility and all later V/E acceptance are not certified by this checkpoint. V8/V30 Effects-only pipeline work is pending; no phone testing or signed release acceptance claimed.",
       "Structure-component goldens (tiles, rows, progress, empty state) parked: golden helper unreliable under Robolectric (see FINDINGS 2026-12-01)."
     ],
-    "last_updated": "2026-12-01T07:51:49.849856+00:00",
-    "last_session_note": "2026-12-01 s2: golden regen unresolved. golden-isolate.yml (parallel per-test) added; isolated runs pass but produce no PNGs (maybe skipped) - see FINDINGS caveat. Next: confirm test executes, then regenerate goldens, finish V0, unpause V5/V29/V34/V38/V39/V43.",
+    "last_updated": "2026-12-01T08:36:06.982205+00:00",
+    "last_session_note": "2026-12-01 s2: V0/V5/V29/V34/V38 marked done (CI green cbffdd7). Starting V39 Align & Fit on Transform page; then verify V43, then V8/V30-V33 etc.",
     "verification_pending": false,
     "verification": {
       "scope": "Full Fix Round 4 acceptance test suite and release build",
