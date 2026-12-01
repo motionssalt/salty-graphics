@@ -130,16 +130,26 @@ fun EditorScreen(
 
     var exitSaveError by remember { mutableStateOf<String?>(null) }
 
+    var isExiting by remember { mutableStateOf(false) }
+
     fun requestSafeExit() {
+        if (isExiting) return
         val currentDoc = projectDocument
         val snapshot = actionTree?.toSnapshot()
         if (currentDoc != null) {
             exitSaveError = null
+            isExiting = true
             coroutineScope.launch {
                 try {
-                    repository.saveProject(currentDoc, snapshot)
+                    // repository.saveProject is NonCancellable, so if it takes longer than the wait it
+                    // keeps running in the background and the project is still saved (V1 stays safe),
+                    // but the Back tap never appears dead.
+                    kotlinx.coroutines.withTimeoutOrNull(EditorBackPolicy.EXIT_SAVE_WAIT_MS) {
+                        repository.saveProject(currentDoc, snapshot)
+                    }
                     onNavigateBack()
                 } catch (e: Exception) {
+                    isExiting = false
                     exitSaveError = e.message ?: e.javaClass.simpleName
                 }
             }
@@ -292,19 +302,23 @@ fun EditorScreen(
         }
     }
 
-    BackHandler {
-        if (exitSaveError != null) {
-            exitSaveError = null
-        } else if (isVectorMenuOpen || isVectorSettingsOpen || isProjectSettingsOpen || isTransformPanelOpen || isEffectsSheetOpen || isShapeSettingsOpen || isTextSettingsOpen || isBlendingOpen || isFillPanelOpen || isBorderShadowPanelOpen || isTemplateExampleOpen) {
-            isVectorMenuOpen = false; isVectorSettingsOpen = false; vectorDraft = null
-            isProjectSettingsOpen = false; isTransformPanelOpen = false; isEffectsSheetOpen = false; isShapeSettingsOpen = false; isTextSettingsOpen = false; isBlendingOpen = false; isFillPanelOpen = false; isBorderShadowPanelOpen = false; isTemplateExampleOpen = false
-        } else if (activeGroupId != null) {
-            val crumbs = groupBreadcrumbs
-            activeGroupId = if (crumbs.size > 1) crumbs[crumbs.size - 2].first else null
-        } else {
-            requestSafeExit()
+    fun handleEditorBack() {
+        val anyPanelOpen = isVectorMenuOpen || isVectorSettingsOpen || isProjectSettingsOpen || isTransformPanelOpen ||
+            isEffectsSheetOpen || isShapeSettingsOpen || isTextSettingsOpen || isBlendingOpen || isFillPanelOpen ||
+            isBorderShadowPanelOpen || isTemplateExampleOpen
+        when (EditorBackPolicy.resolve(exitSaveError != null, anyPanelOpen, activeGroupId, isExiting)) {
+            EditorBackAction.IGNORE_ALREADY_EXITING -> Unit
+            EditorBackAction.DISMISS_SAVE_ERROR -> exitSaveError = null
+            EditorBackAction.CLOSE_OPEN_PANELS -> {
+                isVectorMenuOpen = false; isVectorSettingsOpen = false; vectorDraft = null
+                isProjectSettingsOpen = false; isTransformPanelOpen = false; isEffectsSheetOpen = false; isShapeSettingsOpen = false; isTextSettingsOpen = false; isBlendingOpen = false; isFillPanelOpen = false; isBorderShadowPanelOpen = false; isTemplateExampleOpen = false
+            }
+            EditorBackAction.LEAVE_GROUP -> activeGroupId = EditorBackPolicy.parentGroupId(groupBreadcrumbs)
+            EditorBackAction.EXIT_EDITOR -> requestSafeExit()
         }
     }
+
+    BackHandler { handleEditorBack() }
 
     if (doc == null || tree == null) {
         ProjectLoadingPanel(
@@ -340,13 +354,7 @@ fun EditorScreen(
                 gridSize = doc.editorSettings.gridSize,
                 isCanvasLocked = isCanvasLocked,
                 onToggleCanvasLock = { isCanvasLocked = !isCanvasLocked },
-                onNavigateBack = {
-                    if (activeGroupId != null) {
-                        activeGroupId = null
-                    } else {
-                        requestSafeExit()
-                    }
-                },
+                onNavigateBack = { handleEditorBack() },
                 onToggleLayers = { isLayersPanelOpen = !isLayersPanelOpen },
                 onPreviewQualityClick = {
                     val next = doc.editorSettings.defaultPreviewQuality.next()
