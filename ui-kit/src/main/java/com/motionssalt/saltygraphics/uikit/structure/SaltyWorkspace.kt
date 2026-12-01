@@ -73,15 +73,17 @@ object PanelSizing {
 @Composable
 fun SaltyWorkspace(
     modifier: Modifier = Modifier,
+    keyboardInsets: WindowInsets = WindowInsets.ime,
     preview: @Composable () -> Unit,
     panel: @Composable () -> Unit
 ) {
     val colors = SaltyTokens.colors
     BoxWithConstraints(modifier.fillMaxSize()) {
         val workspaceWidth = maxWidth.value
-        val workspaceHeight = maxHeight.value
-        if (PanelSizing.sideDock(workspaceWidth, workspaceHeight)) {
-            Row(Modifier.fillMaxSize()) {
+        // Decide the dock from the window, not the space left above the keyboard.
+        // Otherwise a portrait editor can remount its panel and lose exact-entry focus.
+        if (PanelSizing.sideDock(workspaceWidth, maxHeight.value)) {
+            Row(Modifier.fillMaxSize().windowInsetsPadding(keyboardInsets)) {
                 Box(Modifier.weight(1f).fillMaxHeight().testTag("preview")) { preview() }
                 Surface(
                     modifier = Modifier
@@ -92,15 +94,15 @@ fun SaltyWorkspace(
                 ) { panel() }
             }
         } else {
-            Column(Modifier.fillMaxSize()) {
-                Box(Modifier.weight(1f).fillMaxWidth().testTag("preview")) { preview() }
-                Surface(
-                    modifier = Modifier
-                        .height(PanelSizing.bottomHeight(workspaceHeight).dp)
-                        .fillMaxWidth()
-                        .testTag("tools"),
-                    color = colors.surface
-                ) { panel() }
+            BoxWithConstraints(Modifier.fillMaxSize().windowInsetsPadding(keyboardInsets)) {
+                val panelHeight = PanelSizing.bottomHeight(maxHeight.value).dp
+                Column(Modifier.fillMaxSize()) {
+                    Box(Modifier.weight(1f).fillMaxWidth().testTag("preview")) { preview() }
+                    Surface(
+                        modifier = Modifier.height(panelHeight).fillMaxWidth().testTag("tools"),
+                        color = colors.surface
+                    ) { panel() }
+                }
             }
         }
     }

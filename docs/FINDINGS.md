@@ -111,3 +111,7 @@ Never delete or rewrite entries; a wrong finding gets a new entry saying so.
 ## 2026-12-01 V24 enforcement checkpoint
 - Root cause of guard gap: it scanned a fixed set of legacy app files and skipped the shared ui-kit behind the production routes. Guard now scans both trees, including imports, and restricts confirmation sites to rasterize and exit-save recovery.
 - Added no-dialog/no-popup and visible-canvas checks where real editor tests enter Fill, Color, and Project Images. Existing V24 dedicated audit goes through Blending only. Full walkthrough and IME canvas re-fit are not verified; V24 stays pending.
+
+## 2026-12-01 V24 keyboard reflow
+- Root cause: the edge-to-edge workspace did not consume keyboard insets; the inner numeric strip tried to apply the inset within a fixed-height tools panel. Workspace now consumes the IME inset before laying out preview and tools, retaining the pre-IME dock orientation to avoid losing input state.
+- Added a synthetic keyboard-insets regression with the real value-entry strip: preview shrinks, portrait dock stays below the preview, and the existing draft can still be submitted. CI is pending; no claim of phone verification or full V24 acceptance.
