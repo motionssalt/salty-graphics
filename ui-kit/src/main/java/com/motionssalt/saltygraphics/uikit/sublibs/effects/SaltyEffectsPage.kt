@@ -1,6 +1,8 @@
 package com.motionssalt.saltygraphics.uikit.sublibs.effects
 
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowDownward
+import androidx.compose.material.icons.filled.ArrowUpward
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.runtime.*
@@ -48,7 +50,10 @@ fun SaltyEffectsPage(
     onRemoveEffect: (String) -> Unit,
     onUpdateEffect: (ActionIdentity, EffectInstance) -> Unit,
     onClose: () -> Unit,
-    wrapInPanelPage: Boolean = false
+    wrapInPanelPage: Boolean = false,
+    onMoveEffect: ((effectId: String, delta: Int) -> Unit)? = null,
+    onToggleEffect: ((effectId: String, enabled: Boolean) -> Unit)? = null,
+    onOpenCoreEffect: ((effectId: String) -> Unit)? = null
 ) {
     val availableEffects = remember(includeDebugEffects) {
         EffectRegistry.getAvailableEffects(includeDebug = includeDebugEffects)
@@ -143,7 +148,7 @@ fun SaltyEffectsPage(
                             spacing = SaltySpace.XS,
                             scrollable = true
                         ) {
-                            availableEffects.forEach { def ->
+                            availableEffects.filter { d -> targetLayer.effects.none { it.effectId == d.id } }.forEach { def ->
                                 SaltyChip(
                                     label = "+ ${def.name}",
                                     selected = false,
@@ -170,15 +175,45 @@ fun SaltyEffectsPage(
                                             style = SaltyTextStyle.TITLE_MEDIUM,
                                             tone = SaltyTextTone.ACCENT
                                         )
-                                        SaltyIconButton(
-                                            icon = Icons.Default.Close,
-                                            contentDescription = "Remove Effect",
-                                            tone = SaltyTextTone.ERROR,
-                                            onClick = { onRemoveEffect(effectInstance.effectId) }
-                                        )
+                                        SaltyRow(spacing = SaltySpace.XS, verticalAlignment = Alignment.CenterVertically) {
+                                            if (onToggleEffect != null) {
+                                                SaltySwitch(
+                                                    checked = effectInstance.isEnabled,
+                                                    onCheckedChange = { onToggleEffect(effectInstance.effectId, it) }
+                                                )
+                                            }
+                                            if (onMoveEffect != null) {
+                                                SaltyIconButton(
+                                                    icon = Icons.Default.ArrowUpward,
+                                                    contentDescription = "Move effect earlier",
+                                                    tone = SaltyTextTone.SECONDARY,
+                                                    onClick = { onMoveEffect(effectInstance.effectId, -1) }
+                                                )
+                                                SaltyIconButton(
+                                                    icon = Icons.Default.ArrowDownward,
+                                                    contentDescription = "Move effect later",
+                                                    tone = SaltyTextTone.SECONDARY,
+                                                    onClick = { onMoveEffect(effectInstance.effectId, 1) }
+                                                )
+                                            }
+                                            SaltyIconButton(
+                                                icon = Icons.Default.Close,
+                                                contentDescription = "Remove Effect",
+                                                tone = SaltyTextTone.ERROR,
+                                                onClick = { onRemoveEffect(effectInstance.effectId) }
+                                            )
+                                        }
                                     }
 
-                                    definition.controls.forEach { control ->
+                                    val isCore = CoreLayerEffects.isCore(effectInstance)
+                                    if (isCore && onOpenCoreEffect != null) {
+                                        SaltyChip(
+                                            label = "Edit ${definition.name}",
+                                            selected = false,
+                                            onClick = { onOpenCoreEffect(effectInstance.effectId) }
+                                        )
+                                    }
+                                    if (!isCore) definition.controls.forEach { control ->
                                         SaltyEffectControlRow(
                                             control = control,
                                             instance = effectInstance,

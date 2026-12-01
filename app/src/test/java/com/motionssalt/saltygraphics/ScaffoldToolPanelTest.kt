@@ -47,16 +47,17 @@ class ScaffoldToolPanelTest {
         try {
             compose.onNodeWithTag("scaffold_tool_panel").assertIsDisplayed()
             compose.onNodeWithText("Media").performClick()
-            compose.onNodeWithText("Fill").assertDoesNotExist()
+            compose.onNodeWithText("Rasterize").assertDoesNotExist()
             compose.runOnIdle { selected = Layer(id = "shape", type = LayerType.SHAPE, shapeData = ShapeData()) }
-            compose.onNodeWithText("Fill").performClick()
-            compose.onNodeWithText("Border & Shadow").performClick()
+            // V30: Fill and Border & Shadow are effects, not tool-grid buttons.
+            compose.onNodeWithText("Fill").assertDoesNotExist()
+            compose.onNodeWithText("Border & Shadow").assertDoesNotExist()
+            compose.onNodeWithText("Effects").assertIsDisplayed()
             compose.onNodeWithText("Rasterize").performClick()
             compose.onNodeWithText("Media").assertDoesNotExist()
             compose.runOnIdle { selected = Layer(id = "adjust", type = LayerType.ADJUSTMENT) }
-            compose.onNodeWithText("Fill").assertDoesNotExist()
             compose.onNodeWithText("Rasterize").assertDoesNotExist()
-            compose.runOnIdle { assertEquals(listOf("media", "fill", "border", "rasterize"), clicks) }
+            compose.runOnIdle { assertEquals(listOf("media", "rasterize"), clicks) }
         } finally { host.pause().stop().destroy() }
     }
 
@@ -113,9 +114,10 @@ class ScaffoldToolPanelTest {
         val adjustment = Layer(id = "adjustment", type = LayerType.ADJUSTMENT)
         val doc = ProjectDocument(layers = listOf(shape, adjustment))
         val catalog = EditorToolFeatures.catalog
-        assertFalse(catalog.queryTools(doc, setOf("missing")).any { it.id == "fill" })
-        assertFalse(catalog.queryTools(doc, setOf(shape.id, adjustment.id)).any { it.id == "fill" })
-        assertTrue(catalog.queryTools(doc, setOf(shape.id)).any { it.id == "fill" })
+        assertFalse(catalog.queryTools(doc, setOf("missing")).any { it.id == "rasterize" })
+        assertFalse(catalog.queryTools(doc, setOf(shape.id, adjustment.id)).any { it.id == "rasterize" })
+        assertTrue(catalog.queryTools(doc, setOf(shape.id)).any { it.id == "rasterize" })
+        assertTrue(catalog.queryTools(doc, setOf(shape.id)).none { it.id == "fill" || it.id == "border_shadow" })
         assertTrue(catalog.queryTools(doc, emptySet()).any { it.id == "media" })
     }
 

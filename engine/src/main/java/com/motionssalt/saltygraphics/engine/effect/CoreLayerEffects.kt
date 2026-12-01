@@ -84,4 +84,16 @@ object CoreLayerEffects {
 
     /** Renderer order for the three core stages (their relative position in the stack). */
     fun coreOrder(l: Layer): List<String> = l.effects.filter(::isCore).map { it.effectId }
+
+    /** Moves one effect by [delta] places in processing order (clamped). Returns the list unchanged if not found. */
+    fun move(effects: List<EffectInstance>, effectId: String, delta: Int): List<EffectInstance> {
+        val from = effects.indexOfFirst { it.effectId == effectId }
+        if (from < 0) return effects
+        val to = (from + delta).coerceIn(0, effects.size - 1)
+        if (to == from) return effects
+        val out = effects.toMutableList()
+        val item = out.removeAt(from)
+        out.add(to, item)
+        return out
+    }
 }

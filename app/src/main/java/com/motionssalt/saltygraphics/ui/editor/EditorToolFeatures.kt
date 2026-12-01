@@ -37,8 +37,6 @@ object EditorToolFeatures {
             tool("vector", "Vector", Icons.Default.Draw, ToolPlacement.NO_SELECTION),
             tool("edit", "Edit", Icons.Default.Edit, ToolPlacement.LAYER_SELECTED),
             tool("transform", "Transform", Icons.Default.OpenWith, ToolPlacement.LAYER_SELECTED),
-            tool("fill", "Fill", Icons.Default.FormatColorFill, ToolPlacement.LAYER_SELECTED, visual),
-            tool("border_shadow", "Border & Shadow", Icons.Default.BorderStyle, ToolPlacement.LAYER_SELECTED, visual),
             tool("effects", "Effects", Icons.Default.AutoAwesome, ToolPlacement.LAYER_SELECTED),
             tool("blending", "Blending & Mask", Icons.Default.Layers, ToolPlacement.LAYER_SELECTED),
             tool("duplicate", "Duplicate", Icons.Default.ControlPointDuplicate, ToolPlacement.LAYER_SELECTED),

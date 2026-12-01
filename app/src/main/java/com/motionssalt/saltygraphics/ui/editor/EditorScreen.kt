@@ -14,6 +14,7 @@ import com.motionssalt.saltygraphics.data.ProjectRepository
 import com.motionssalt.saltygraphics.engine.action.ActionIdentity
 import com.motionssalt.saltygraphics.engine.action.ActionTree
 import com.motionssalt.saltygraphics.engine.action.GlobalClipboard
+import com.motionssalt.saltygraphics.engine.effect.CoreLayerEffects
 import com.motionssalt.saltygraphics.engine.effect.EffectRegistry
 import com.motionssalt.saltygraphics.engine.file.ProjectLoadState
 import com.motionssalt.saltygraphics.engine.model.*
@@ -677,7 +678,7 @@ fun EditorScreen(
                             }
                         },
                         onImport = { fillImportTargetId = targetId; fillMediaPicker.launch("image/*") },
-                        onBack = { isFillPanelOpen = false }
+                        onBack = { isFillPanelOpen = false; isEffectsSheetOpen = true }
                     )
                 } else if (isBorderShadowPanelOpen && currentSelectedLayer != null) {
                     BorderShadowPanelPage(
@@ -691,7 +692,7 @@ fun EditorScreen(
                             val live = tree.currentDocument
                             projectDocument = change?.apply(live) ?: live
                         },
-                        onBack = { isBorderShadowPanelOpen = false; isTemplateExampleOpen = false }
+                        onBack = { isBorderShadowPanelOpen = false; isEffectsSheetOpen = !isTemplateExampleOpen; isTemplateExampleOpen = false }
                     )
                 } else if (isShapeSettingsOpen && currentSelectedLayer?.shapeData != null) {
                     ShapeSettingsDialog(
@@ -988,7 +989,7 @@ fun EditorScreen(
 
                 if (isEffectsSheetOpen && currentSelectedLayer != null) {
                     EffectSettingsSheet(
-                        targetLayer = currentSelectedLayer,
+                        targetLayer = CoreLayerEffects.migrate(currentSelectedLayer),
                         allLayers = doc.activeLayers,
                         includeDebugEffects = debugEffectsEnabled,
                         onAddEffect = { effect ->
@@ -996,7 +997,8 @@ fun EditorScreen(
                             val identity = ActionIdentity("Add", def?.name ?: "Effect")
                             recordCommandAndAutoSave(identity) { latestDoc ->
                                 latestDoc.updateLayer(currentSelectedLayer.id) {
-                                    it.copy(effects = it.effects + effect)
+                                    val m = CoreLayerEffects.migrate(it)
+                                    if (m.effects.any { e -> e.effectId == effect.effectId }) m else m.copy(effects = m.effects + effect)
                                 }
                             }
                         },
@@ -1005,16 +1007,42 @@ fun EditorScreen(
                             val identity = ActionIdentity("Remove", def?.name ?: "Effect")
                             recordCommandAndAutoSave(identity) { latestDoc ->
                                 latestDoc.updateLayer(currentSelectedLayer.id) {
-                                    it.copy(effects = it.effects.filter { e -> e.effectId != effectId })
+                                    val m = CoreLayerEffects.migrate(it)
+                                    m.copy(effects = m.effects.filter { e -> e.effectId != effectId })
                                 }
                             }
                         },
                         onUpdateEffect = { identity, updatedEffect ->
                             recordCommandAndAutoSave(identity) { latestDoc ->
                                 latestDoc.updateLayer(currentSelectedLayer.id) {
-                                    it.copy(effects = it.effects.map { e -> if (e.effectId == updatedEffect.effectId) updatedEffect else e })
+                                    val m = CoreLayerEffects.migrate(it)
+                                    m.copy(effects = m.effects.map { e -> if (e.effectId == updatedEffect.effectId) updatedEffect else e })
                                 }
                             }
+                        },
+                        onMoveEffect = { effectId, delta ->
+                            val def = EffectRegistry.getEffectDefinition(effectId)
+                            val identity = ActionIdentity(if (delta < 0) "Move earlier" else "Move later", def?.name ?: "Effect")
+                            recordCommandAndAutoSave(identity) { latestDoc ->
+                                latestDoc.updateLayer(currentSelectedLayer.id) {
+                                    val m = CoreLayerEffects.migrate(it)
+                                    m.copy(effects = CoreLayerEffects.move(m.effects, effectId, delta))
+                                }
+                            }
+                        },
+                        onToggleEffect = { effectId, enabled ->
+                            val def = EffectRegistry.getEffectDefinition(effectId)
+                            val identity = ActionIdentity(if (enabled) "Turn on" else "Turn off", def?.name ?: "Effect")
+                            recordCommandAndAutoSave(identity) { latestDoc ->
+                                latestDoc.updateLayer(currentSelectedLayer.id) {
+                                    val m = CoreLayerEffects.migrate(it)
+                                    m.copy(effects = m.effects.map { e -> if (e.effectId == effectId) e.copy(isEnabled = enabled) else e })
+                                }
+                            }
+                        },
+                        onOpenCoreEffect = { effectId ->
+                            isEffectsSheetOpen = false
+                            if (effectId == CoreLayerEffects.FILL) isFillPanelOpen = true else isBorderShadowPanelOpen = true
                         },
                         onClose = { isEffectsSheetOpen = false },
                         wrapInPanelPage = true

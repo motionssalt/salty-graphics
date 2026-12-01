@@ -17,7 +17,10 @@ fun EffectSettingsSheet(
     onUpdateEffect: (ActionIdentity, EffectInstance) -> Unit,
     onClose: () -> Unit,
     includeDebugEffects: Boolean = false,
-    wrapInPanelPage: Boolean = false
+    wrapInPanelPage: Boolean = false,
+    onMoveEffect: ((String, Int) -> Unit)? = null,
+    onToggleEffect: ((String, Boolean) -> Unit)? = null,
+    onOpenCoreEffect: ((String) -> Unit)? = null
 ) {
     SaltyEffectsPage(
         targetLayer = targetLayer,
@@ -27,7 +30,10 @@ fun EffectSettingsSheet(
         onRemoveEffect = onRemoveEffect,
         onUpdateEffect = onUpdateEffect,
         onClose = onClose,
-        wrapInPanelPage = wrapInPanelPage
+        wrapInPanelPage = wrapInPanelPage,
+        onMoveEffect = onMoveEffect,
+        onToggleEffect = onToggleEffect,
+        onOpenCoreEffect = onOpenCoreEffect
     )
 }
 
