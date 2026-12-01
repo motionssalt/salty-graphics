@@ -146,3 +146,5 @@ Never delete or rewrite entries; a wrong finding gets a new entry saying so.
 ## 2026-12-01T22:31:00Z — V0 acceptance reopened
 - The prior time-boxed V0 status did not resolve the binding audit, full golden matrix or production vector toolbar registry integration. V33 is paused.
 - Intent: move the production vector mode selector through the existing library registry without changing chip layout, hints or editor callbacks. Guard the production route in architecture and editor tests.
+
+- 2026-12-01T22:31:28Z: The registered toolbar already renders the same full-width chip group. The production Vector Shape tab now resolves that registration; the existing real-editor ADD-mode gesture test clicks a chip beneath the registry host. CI pending.
