@@ -26,8 +26,8 @@ class RegisteredGradientBarEditorTest : FillEditorFixture() {
             compose.onNodeWithContentDescription("Layers").performClick()
             compose.onNodeWithText(layer.name).performClick()
             compose.onNodeWithContentDescription("Close Layers").performClick()
-            compose.onNodeWithText("Fill").performClick()
-            compose.onNodeWithText("Edit Gradient").performClick()
+            compose.onNodeWithText("Effects").performClick()
+            compose.onNodeWithText("Edit Fill").performClick()
             val rail = compose.onNodeWithTag("gradient_stop_rail").performScrollTo()
             compose.onNodeWithTag("registered_component_gradient_bar").assertIsDisplayed()
             rail.performTouchInput {

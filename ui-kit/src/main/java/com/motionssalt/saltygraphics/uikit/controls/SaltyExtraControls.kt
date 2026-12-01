@@ -97,7 +97,7 @@ fun SaltyFillPanelPage(
 
     fun back() {
         page = when (page) {
-            "stopColor", "pointColor" -> "gradient"
+            "stopColor", "pointColor" -> "fill" // V32: a gradient fill's "fill" page IS the gradient editor
             else -> "fill"
         }
     }
@@ -133,7 +133,9 @@ fun SaltyFillPanelPage(
         if (save) commit("Change freeform point color", updated) else preview(updated)
     }
 
-    when (page) {
+    // V32: opening a gradient fill goes straight into the gradient editor (no extra button).
+    val shownPage = if (page == "fill" && fill.type == FillType.GRADIENT) "gradient" else page
+    when (shownPage) {
         "solidColor" -> SaltyColorPickerPage(
             title = "Fill Color",
             colorArgb = fill.effectiveSolidArgb,
@@ -170,8 +172,16 @@ fun SaltyFillPanelPage(
             presets = SaltyRecentColorsRegistry.recentColors,
             applyLabel = "Set hex"
         )
-        "gradient" -> SaltyPanelPage(title = "Gradient Settings", onBack = { page = "fill" }) {
+        "gradient" -> SaltyPanelPage(title = "Gradient Settings", onBack = onBack) {
             val g = fill.gradient
+            SaltySegmentedChips(
+                options = FillType.entries.map { it.displayName },
+                selectedOption = fill.type.displayName,
+                onOptionSelected = { label ->
+                    commit("Change fill type", live.copy(type = FillType.entries.first { it.displayName == label }))
+                },
+                label = "Fill type"
+            )
             SaltySegmentedChips(
                 options = GradientType.entries.map { it.displayName },
                 selectedOption = g.type.displayName,
@@ -325,7 +335,7 @@ fun SaltyFillPanelPage(
                         onCommit = { commit("Change fill opacity", live.copy(solidOpacity = it / 100f)) }
                     )
                 }
-                FillType.GRADIENT -> SaltyButton(text = "Edit Gradient", onClick = { page = "gradient" })
+                FillType.GRADIENT -> Unit // shown as the gradient editor page above (V32)
                 FillType.MEDIA -> {
                     SaltyButton(
                         text = if (fill.mediaAssetPath == null) "Choose Media Image" else "Replace",
