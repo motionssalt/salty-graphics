@@ -2,7 +2,7 @@ name: Golden isolation probe
 on:
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
 jobs:
   isolate:
     runs-on: ubuntu-latest
@@ -40,3 +40,23 @@ jobs:
           name: goldens-${{ matrix.test }}
           path: app/src/test/goldens/scaffold/
           if-no-files-found: ignore
+  collect:
+    needs: isolate
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: goldens-*
+          path: /tmp/golden-parts
+          merge-multiple: true
+      - name: Commit goldens
+        run: |
+          mkdir -p app/src/test/goldens/scaffold
+          cp -n /tmp/golden-parts/*.png app/src/test/goldens/scaffold/ 2>/dev/null || true
+          cp /tmp/golden-parts/components_structure_*.png app/src/test/goldens/scaffold/ 2>/dev/null || true
+          git config user.name github-actions
+          git config user.email actions@users.noreply.github.com
+          git add app/src/test/goldens
+          git diff --cached --quiet && echo "no golden changes" || (git commit -m "test(goldens): add isolated structure goldens [skip ci]" && git push)
