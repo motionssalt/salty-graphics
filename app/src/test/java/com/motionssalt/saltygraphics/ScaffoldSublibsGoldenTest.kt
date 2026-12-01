@@ -130,6 +130,12 @@ abstract class ScaffoldSublibsGoldenFixture(private val dark: Boolean) {
                 .outputStream().use { actual.compress(Bitmap.CompressFormat.PNG, 100, it) }
             val expected = File("src/test/goldens/scaffold", name)
             val opposite = File("src/test/goldens/scaffold", "components_sublibs_${if (dark) "light" else "dark"}.png")
+            val updating = System.getenv("SALTY_UPDATE_GOLDENS") == "1"
+            if (updating) {
+                expected.parentFile.mkdirs()
+                expected.outputStream().use { actual.compress(Bitmap.CompressFormat.PNG, 100, it) }
+                return
+            }
             assertTrue("Missing reviewed golden: $name", expected.isFile)
             assertTrue("Missing reviewed opposite-theme golden: ${opposite.name}", opposite.isFile)
             val baseline = BitmapFactory.decodeFile(expected.absolutePath)

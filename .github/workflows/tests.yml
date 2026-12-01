@@ -53,7 +53,7 @@ jobs:
 
       - name: Regenerate goldens (manual dispatch only)
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.update_goldens }}
-        run: ./gradlew :app:testDebugUnitTest --tests '*ScaffoldComponentMatrixGoldenTest*' --stacktrace
+        run: ./gradlew :app:testDebugUnitTest --tests '*ScaffoldComponentMatrixGoldenTest*' --tests '*ScaffoldSublibsGolden*' --stacktrace
         env:
           SALTY_UPDATE_GOLDENS: '1'
 
