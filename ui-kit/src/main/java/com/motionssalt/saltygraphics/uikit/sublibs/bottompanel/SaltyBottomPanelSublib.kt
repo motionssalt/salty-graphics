@@ -9,6 +9,7 @@ import com.motionssalt.saltygraphics.uikit.registry.SaltyBuiltInLibraryRegistry
 import com.motionssalt.saltygraphics.uikit.structure.SaltyBox
 import com.motionssalt.saltygraphics.uikit.structure.SaltySpace
 import com.motionssalt.saltygraphics.uikit.structure.SaltyToastHost
+import com.motionssalt.saltygraphics.uikit.structure.saltyImePadding
 import com.motionssalt.saltygraphics.uikit.structure.saltyPadding
 import com.motionssalt.saltygraphics.uikit.structure.SaltyWorkspace
 import com.motionssalt.saltygraphics.uikit.structure.ScaffoldToolPanel
@@ -74,7 +75,7 @@ fun SaltyEditorWorkspaceContainer(
 ) {
     SaltyBuiltInLibraryRegistry.ensureRegistered()
     SaltyWorkspace(
-        modifier = modifier,
+        modifier = modifier.saltyImePadding(),
         preview = {
             SaltyBox(modifier = Modifier.saltyFillMaxSize()) {
                 canvasContent()
