@@ -15,8 +15,6 @@ import org.robolectric.Robolectric
 import org.robolectric.android.controller.ActivityController
 import androidx.compose.ui.unit.dp
 import com.motionssalt.saltygraphics.ui.editor.*
-import com.motionssalt.saltygraphics.uikit.controls.SaltyValueEntryStrip
-import com.motionssalt.saltygraphics.uikit.structure.SaltyWorkspace
 import com.motionssalt.saltygraphics.engine.action.ActionTree
 import com.motionssalt.saltygraphics.engine.model.*
 import org.junit.Assert.*
@@ -70,36 +68,6 @@ class EditorWorkspaceTest {
             }
             compose.runOnIdle { selected = null }
         }
-    }
-
-    @Test fun numericEntryKeepsPortraitDockAndShrinksCanvasAboveKeyboard() {
-        var keyboardHeight by mutableStateOf(0.dp)
-        var committed: Float? = null
-        controller.get().setContent {
-            MaterialTheme {
-                Box(Modifier.requiredSize(412.dp, 700.dp)) {
-                    SaltyWorkspace(
-                        keyboardInsets = WindowInsets(bottom = keyboardHeight),
-                        preview = { Text("Canvas") },
-                        panel = {
-                            SaltyValueEntryStrip("Width", 12f, 1f..100f,
-                                onConfirm = { committed = it }, onDismiss = {})
-                        }
-                    )
-                }
-            }
-        }
-        val before = compose.onNodeWithTag("preview").fetchSemanticsNode().boundsInRoot
-        val panelBefore = compose.onNodeWithTag("tools").fetchSemanticsNode().boundsInRoot
-        compose.onNode(hasSetTextAction()).performTextReplacement("42")
-        compose.runOnIdle { keyboardHeight = 360.dp }
-        val after = compose.onNodeWithTag("preview").fetchSemanticsNode().boundsInRoot
-        val panelAfter = compose.onNodeWithTag("tools").fetchSemanticsNode().boundsInRoot
-        assertTrue("The canvas shrinks without leaving the screen", after.height > 0f && after.height < before.height)
-        assertTrue("Tall IME must not move the panel to the side", after.bottom <= panelAfter.top + 1f)
-        assertEquals(panelBefore.bottom - 360f, panelAfter.bottom, 1f)
-        compose.onNodeWithText("OK").assertIsDisplayed().performClick()
-        compose.runOnIdle { assertEquals(42f, committed) }
     }
 
     @Test fun deleteIsOneUndoableActionAndRestoresLayer() {

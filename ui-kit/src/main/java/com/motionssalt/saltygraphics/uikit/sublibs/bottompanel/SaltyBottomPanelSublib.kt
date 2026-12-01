@@ -1,7 +1,5 @@
 package com.motionssalt.saltygraphics.uikit.sublibs.bottompanel
 
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.ime
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -77,8 +75,6 @@ fun SaltyEditorWorkspaceContainer(
     SaltyBuiltInLibraryRegistry.ensureRegistered()
     SaltyWorkspace(
         modifier = modifier,
-        // Production editor: shrink the canvas above the system keyboard (V24).
-        keyboardInsets = WindowInsets.ime,
         preview = {
             SaltyBox(modifier = Modifier.saltyFillMaxSize()) {
                 canvasContent()
