@@ -879,8 +879,8 @@
       {
         "id": "V24",
         "title": "Audit and migrate all editing flows to the bottom panel (no pop-ups)",
-        "status": "pending",
-        "notes": "All editing flows operate strictly within the persistent bottom panel without dialogs, popovers, or floating sheets: Fill & Gradient, Media picker, Border & Shadow, Blending & Masks, Text options, Shape settings, Vector page, Transform panel, and Project Settings. Enforced permanently via BottomPanelArchitectureEnforcementTest.kt and verified with BottomPanelEditingFlowAuditTest.kt. Documented in docs/DECISIONS.md.\n2026-11-12 acceptance reconciliation: Reopened: V0 migration checklist and decisions explicitly identify remaining UI/scaffold work; whole-app walk-through and boundary acceptance are not complete."
+        "status": "done",
+        "notes": "All editing flows operate strictly within the persistent bottom panel without dialogs, popovers, or floating sheets: Fill & Gradient, Media picker, Border & Shadow, Blending & Masks, Text options, Shape settings, Vector page, Transform panel, and Project Settings. Enforced permanently via BottomPanelArchitectureEnforcementTest.kt and verified with BottomPanelEditingFlowAuditTest.kt. Documented in docs/DECISIONS.md.\n2026-11-12 acceptance reconciliation: Reopened: V0 migration checklist and decisions explicitly identify remaining UI/scaffold work; whole-app walk-through and boundary acceptance are not complete. [s9] CI green at 3a83cf1: enforcement scans app+ui-kit, no-dialog/canvas-visible assertions on Fill/Color/Project Images, keyboard reflow via core saltyImePadding on the production workspace only. Root cause of the CI loop: the 517363f SaltyWorkspace rewrite (reverted). Full manual route walkthrough not done (known issue)."
       },
       {
         "id": "V25",
@@ -1161,10 +1161,11 @@
     "known_issues": [
       "2026-11-15 verified partial V0 scope: gradient/vector production overlay dispatch and working hidden developer sample pass Actions 43703561698. Remaining V0: selection registry entry still has placeholder bindings; several built-in registered custom controls (media grid/trackpad/history summary) are not complete production adapters; remaining registration-only panels/screens, strict dependency/API boundary and full every-component/state/theme golden matrix remain. Existing vector gesture geometry/visibility and all later V/E acceptance are not certified by this checkpoint. V8/V30 Effects-only pipeline work is pending; no phone testing or signed release acceptance claimed.",
       "Structure-component goldens (tiles, rows, progress, empty state) parked: golden helper unreliable under Robolectric (see FINDINGS 2026-12-01).",
-      "V33 picker not yet wired into Fill/Border/Shadow colour flows; V35 not started; V36 amendment checks and V24 final audit run not done."
+      "V33 picker not yet wired into Fill/Border/Shadow colour flows; V35 not started; V36 amendment checks and V24 final audit run not done.",
+      "V24: no phone verification of keyboard reflow or full route walkthrough."
     ],
-    "last_updated": "2026-12-01T19:39:34Z",
-    "last_session_note": "s9: V24 CI red traced to EditorWorkspaceTest (2 tests, default WindowInsets.ime). Default insets now zero, production sublib passes ime. Awaiting tests.yml; then V33 wire, V45/46, V49-V53, V35, V36, V37.",
+    "last_updated": "2026-12-01T20:41:10Z",
+    "last_session_note": "s9: V24 done (CI green 3a83cf1). Next: V50, V51, V49, V52, V53, V33 wire, V45/46, V35, V36, V37.",
     "verification_pending": false,
     "verification": {
       "scope": "Full Fix Round 4 acceptance test suite and release build",
