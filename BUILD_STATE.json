@@ -1101,8 +1101,8 @@
     "known_issues": [
       "2026-11-15 verified partial V0 scope: gradient/vector production overlay dispatch and working hidden developer sample pass Actions 43703561698. Remaining V0: selection registry entry still has placeholder bindings; several built-in registered custom controls (media grid/trackpad/history summary) are not complete production adapters; remaining registration-only panels/screens, strict dependency/API boundary and full every-component/state/theme golden matrix remain. Existing vector gesture geometry/visibility and all later V/E acceptance are not certified by this checkpoint. V8/V30 Effects-only pipeline work is pending; no phone testing or signed release acceptance claimed."
     ],
-    "last_updated": "2026-12-01T07:30:22.586301Z",
-    "last_session_note": "2026-12-01 session 2: golden regeneration (update_goldens dispatch) still failing with intermittent AppNotIdleException in structure goldens; structure matrix split into 4 tests; JUnit failures now surface as CI annotations. See docs/FINDINGS.md \"golden hang bisect\". Next: make golden helper deterministic (shared host / autoAdvance=false), regenerate goldens, then finish V0 checklist and unpause V5/V29/V34/V38/V39/V43.",
+    "last_updated": "2026-12-01T07:51:49.849856+00:00",
+    "last_session_note": "2026-12-01 s2: golden regen unresolved. golden-isolate.yml (parallel per-test) added; isolated runs pass but produce no PNGs (maybe skipped) - see FINDINGS caveat. Next: confirm test executes, then regenerate goldens, finish V0, unpause V5/V29/V34/V38/V39/V43.",
     "verification_pending": false,
     "verification": {
       "scope": "Full Fix Round 4 acceptance test suite and release build",

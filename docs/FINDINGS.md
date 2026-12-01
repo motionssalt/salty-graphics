@@ -40,3 +40,7 @@ Never delete or rewrite entries; a wrong finding gets a new entry saying so.
 ## 2026-12-01 golden hang = test-order state, proven by isolation (run via golden-isolate.yml)
 - Running each structure golden test alone in its own parallel Actions job: ALL FOUR PASS. So the AppNotIdleException only occurs when several of these tests run in one JVM/class (shared Robolectric+Compose state), not because of any component. TabRow was innocent (still omitted from the golden; give it its own test later).
 - Workaround in use: .github/workflows/golden-isolate.yml (matrix of single tests, then a collect job commits goldens). TODO: make the class order-independent so the normal testDebugUnitTest passes (candidate: one test class per structure golden, or fix host teardown); verify with a normal full tests.yml run.
+
+## 2026-12-01 isolation run caveat (run via golden-isolate.yml, commit 6dacd8b)
+- Each isolated job reports tests="1" and PASSED, BUT app/build/outputs/scaffold-screenshots does not exist and no components_structure_* PNG was produced. So the "all four pass alone" result is NOT proof of rendering: the test may be skipped or may not reach the render loop (check the XML for <skipped/>, and the cwd Gradle uses for File("build/outputs/...")). The earlier hang conclusion ("order/state only") is therefore UNCONFIRMED; treat as open.
+- Next: print skipped count and cwd from the test; run with --info to see the test body executes; only then trust the isolation approach. golden-isolate.yml collect job committed nothing (no new files).
