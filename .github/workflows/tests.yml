@@ -57,6 +57,17 @@ jobs:
         env:
           SALTY_UPDATE_GOLDENS: '1'
 
+      - name: Commit regenerated goldens
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.update_goldens }}
+        run: |
+          git config user.name "github-actions"
+          git config user.email "actions@users.noreply.github.com"
+          git add app/src/test/goldens
+          git diff --cached --quiet || (git commit -m "test(goldens): regenerate library goldens [skip ci]" && git push)
+
+      - name: Run Engine and JVM Compose Tests (including scaffold acceptance)
+        run: ./gradlew testDebugUnitTest --stacktrace
+
       - name: Surface test failures as annotations
         if: always()
         run: |
@@ -73,17 +84,6 @@ jobs:
                       n += 1
                       if n >= 10: raise SystemExit
           PY
-
-      - name: Commit regenerated goldens
-        if: ${{ github.event_name == 'workflow_dispatch' && inputs.update_goldens }}
-        run: |
-          git config user.name "github-actions"
-          git config user.email "actions@users.noreply.github.com"
-          git add app/src/test/goldens
-          git diff --cached --quiet || (git commit -m "test(goldens): regenerate library goldens [skip ci]" && git push)
-
-      - name: Run Engine and JVM Compose Tests (including scaffold acceptance)
-        run: ./gradlew testDebugUnitTest --stacktrace
 
       - name: Upload Test Reports
         if: always()
