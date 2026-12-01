@@ -10,6 +10,7 @@ import com.motionssalt.saltygraphics.uikit.controls.SaltyInlineDropdown
 import com.motionssalt.saltygraphics.uikit.controls.SaltyNumberControl
 import com.motionssalt.saltygraphics.uikit.controls.SaltyProgressNumberControl
 import com.motionssalt.saltygraphics.uikit.controls.SaltyRecentColorsRegistry
+import com.motionssalt.saltygraphics.uikit.controls.SaltySegmentedChips
 import com.motionssalt.saltygraphics.uikit.controls.SaltyToggleRow
 import com.motionssalt.saltygraphics.uikit.controls.SaltyTransformPanel
 import com.motionssalt.saltygraphics.uikit.overlays.SaltyVectorToolMode
@@ -22,7 +23,6 @@ import com.motionssalt.saltygraphics.uikit.structure.SaltySpace
 import com.motionssalt.saltygraphics.uikit.structure.SaltyTabRow
 import com.motionssalt.saltygraphics.uikit.structure.SaltyText
 import com.motionssalt.saltygraphics.uikit.structure.SaltyTextStyle
-import com.motionssalt.saltygraphics.uikit.structure.SaltyTonalButton
 import com.motionssalt.saltygraphics.uikit.structure.saltyFillMaxWidth
 
 @Composable
@@ -105,17 +105,14 @@ fun SaltyVectorPage(
             }
             when (tab) {
                 "Shape" -> {
-                    SaltyVectorToolMode.entries.chunked(2).forEach { row ->
-                        SaltyRow(modifier = Modifier.saltyFillMaxWidth(), spacing = SaltySpace.XS) {
-                            row.forEach { item ->
-                                SaltyTonalButton(
-                                    text = item.label,
-                                    onClick = { onTool(item) },
-                                    modifier = Modifier.weight(1f)
-                                )
-                            }
-                        }
-                    }
+                    SaltySegmentedChips(
+                        options = SaltyVectorToolMode.entries.map { it.label },
+                        selectedOption = tool.label,
+                        onOptionSelected = { label ->
+                            SaltyVectorToolMode.entries.firstOrNull { it.label == label }?.let(onTool)
+                        },
+                        modifier = Modifier.saltyFillMaxWidth()
+                    )
                     SaltyText(tool.hint, style = SaltyTextStyle.BODY_SMALL)
                     SaltyOutlinedButton(
                         text = if (path.isClosed) "Open path" else "Close path",

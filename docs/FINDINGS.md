@@ -9,3 +9,6 @@ Never delete or rewrite entries; a wrong finding gets a new entry saying so.
 - Pending: V8, V24, V30-V33, V35, V36 (+sub), V40-V42, E1-E7, V37.
 - Sandbox: cannot run Gradle/emulator; use GitHub Actions (tests.yml, release.yml). Network allows github.com and api.github.com.
 - Security: the GitHub PAT was pasted in plain text in the prompt/chat; Victor should rotate it. Never commit it.
+
+## 2026-12-01 V0 vector toolbar
+- SaltyVectorPage "Shape" tab hand-chunked SaltyTonalButton rows (chunked(2)). Replaced with shared SaltySegmentedChips over SaltyVectorToolMode (labels map back to enum). Behaviour unchanged (onTool callback). Verification pending via tests.yml run.
