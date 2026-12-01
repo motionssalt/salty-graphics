@@ -46,6 +46,13 @@ import com.motionssalt.saltygraphics.uikit.structure.SaltyText
 import com.motionssalt.saltygraphics.uikit.structure.SaltyToast
 import com.motionssalt.saltygraphics.uikit.structure.SaltyTonalButton
 import com.motionssalt.saltygraphics.uikit.structure.saltyPadding
+import com.motionssalt.saltygraphics.uikit.controls.SaltyToggleRow
+import com.motionssalt.saltygraphics.uikit.structure.SaltyChip
+import com.motionssalt.saltygraphics.uikit.structure.SaltyColorSwatch
+import com.motionssalt.saltygraphics.uikit.structure.SaltyEmptyState
+import com.motionssalt.saltygraphics.uikit.structure.SaltyProgressBar
+import com.motionssalt.saltygraphics.uikit.structure.SaltyTabRow
+import com.motionssalt.saltygraphics.uikit.structure.SaltyTile
 import org.junit.Assert.*
 import org.junit.Rule
 import org.junit.Test
@@ -94,6 +101,11 @@ class ScaffoldComponentMatrixGoldenTest {
             File("build/outputs/scaffold-screenshots", name).apply { parentFile.mkdirs() }
                 .outputStream().use { actual.compress(Bitmap.CompressFormat.PNG, 100, it) }
             val expected = File("src/test/goldens/scaffold", name)
+            if (System.getenv("SALTY_UPDATE_GOLDENS") == "1") {
+                expected.parentFile.mkdirs()
+                expected.outputStream().use { actual.compress(Bitmap.CompressFormat.PNG, 100, it) }
+                continue
+            }
             if (!expected.isFile) {
                 failures += "Missing reviewed golden: $name"
                 continue
@@ -186,6 +198,57 @@ class ScaffoldComponentMatrixGoldenTest {
             // Expand the inline dropdown so both collapsed & expanded geometry are exercised
             compose.onNodeWithText("Fit").performClick()
             renderAndCheckGolden("components_controls", host) { dark = it }
+        } finally {
+            host.pause().stop().destroy()
+        }
+    }
+
+
+    @Test fun structureMatrixHasReviewedLightAndDarkGoldens() {
+        val host = Robolectric.buildActivity(ComponentActivity::class.java).setup()
+        var dark by mutableStateOf(true)
+        host.get().setContent {
+            SaltyGraphicsTheme(darkTheme = dark, dynamicColor = false) {
+                Surface(Modifier.requiredSize(412.dp, 700.dp).testTag("matrix_root")) {
+                    Column(Modifier.fillMaxSize().saltyPadding(SaltySpace.MD)) {
+                        SaltySectionCard(title = "Tiles & Chips") {
+                            Row(Modifier.fillMaxWidth()) {
+                                SaltyTile("Selected", Icons.Default.Star, onClick = {}, isSelected = true)
+                                SaltySpacer(SaltySpace.XS, horizontal = true)
+                                SaltyTile("Normal", Icons.Default.Star, onClick = {})
+                                SaltySpacer(SaltySpace.XS, horizontal = true)
+                                SaltyTile("Disabled", Icons.Default.Star, onClick = {}, isEnabled = false)
+                            }
+                            Row(Modifier.fillMaxWidth()) {
+                                SaltyChip("On", selected = true, onClick = {})
+                                SaltySpacer(SaltySpace.XS, horizontal = true)
+                                SaltyChip("Off", selected = false, onClick = {})
+                            }
+                            SaltyTabRow(tabs = listOf("Shape", "Fill", "Border"), selectedTab = "Fill", onSelectTab = {})
+                        }
+                        SaltySpacer(SaltySpace.SM)
+                        SaltySectionCard(title = "Rows & Swatches") {
+                            SaltyToggleRow("Solid fill", checked = true, onCheckedChange = {})
+                            SaltyToggleRow("Border", checked = false, onCheckedChange = {})
+                            Row(Modifier.fillMaxWidth()) {
+                                SaltyColorSwatch(0xFFE53935L)
+                                SaltySpacer(SaltySpace.XS, horizontal = true)
+                                SaltyColorSwatch(0x8000F0FFL, circular = true)
+                                SaltySpacer(SaltySpace.XS, horizontal = true)
+                                SaltyColorSwatch(0x00000000L)
+                            }
+                        }
+                        SaltySpacer(SaltySpace.SM)
+                        SaltySectionCard(title = "Progress & Empty") {
+                            SaltyProgressBar(progress = 0.4f)
+                            SaltyEmptyState(message = "Nothing here yet", icon = Icons.Default.Star, actionText = "Create", onAction = {})
+                        }
+                    }
+                }
+            }
+        }
+        try {
+            renderAndCheckGolden("components_structure", host) { dark = it }
         } finally {
             host.pause().stop().destroy()
         }

@@ -15,3 +15,6 @@ Never delete or rewrite entries; a wrong finding gets a new entry saying so.
 
 ## 2026-12-01 CI result
 - Actions run 46591411515 (tests.yml, commit a442726): success. Vector toolbar migration verified. Polling tip: single bash calls cap at 300 s, so poll in loops of <=4 min; use the PAT in the Authorization header to avoid the unauthenticated API rate limit.
+
+## 2026-12-01 V0 goldens
+- Intent: golden matrix covered only 14 components. Added structureMatrixHasReviewedLightAndDarkGoldens (tiles, chips, tabs, toggle rows, swatches, progress bar, empty state). Added SALTY_UPDATE_GOLDENS=1 env mode in the test helper plus a tests.yml workflow_dispatch input `update_goldens` that regenerates and commits PNGs (needs contents: write). Normal pushes will fail on the missing new goldens until the dispatch has been run once. Spinner skipped (animated, not deterministic).

@@ -24,9 +24,14 @@ on:
       - 'gradlew*'
       - '.github/workflows/tests.yml'
   workflow_dispatch:
+    inputs:
+      update_goldens:
+        description: 'Regenerate library golden PNGs and commit them to main'
+        type: boolean
+        default: false
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   test:
@@ -45,6 +50,20 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
         with:
           cache-read-only: false
+
+      - name: Regenerate goldens (manual dispatch only)
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.update_goldens }}
+        run: ./gradlew :app:testDebugUnitTest --tests '*ScaffoldComponentMatrixGoldenTest*' --stacktrace
+        env:
+          SALTY_UPDATE_GOLDENS: '1'
+
+      - name: Commit regenerated goldens
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.update_goldens }}
+        run: |
+          git config user.name "github-actions"
+          git config user.email "actions@users.noreply.github.com"
+          git add app/src/test/goldens
+          git diff --cached --quiet || (git commit -m "test(goldens): regenerate library goldens [skip ci]" && git push)
 
       - name: Run Engine and JVM Compose Tests (including scaffold acceptance)
         run: ./gradlew testDebugUnitTest --stacktrace
