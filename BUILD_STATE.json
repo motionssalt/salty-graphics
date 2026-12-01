@@ -1113,14 +1113,14 @@
       {
         "id": "V50",
         "title": "Icon-only rasterize/merge button in the layers panel (tracker #7, bug)",
-        "status": "pending",
-        "notes": "Appended from the newer round 4 prompt (session s5). See prompt section 4."
+        "status": "done",
+        "notes": "Rasterize/Merge is now SaltyIconButton (icon only, contentDescription, tag rasterize_merge_layers); IconButtonTooltipTest. Assumption: 'Layout Panel' = layers panel."
       },
       {
         "id": "V51",
         "title": "Long-press tooltips on every icon button (tracker #8)",
-        "status": "pending",
-        "notes": "Appended from the newer round 4 prompt (session s5). See prompt section 4."
+        "status": "done",
+        "notes": "SaltyTooltipIconButton (Material TooltipBox) is the only IconButton creator; all ~33 call sites migrated; lint IconButtonSharedComponentTest; tooltips allow-listed in BottomPanelArchitectureEnforcementTest (SaltyPrimitives.kt only)."
       },
       {
         "id": "V52",
@@ -1164,8 +1164,8 @@
       "V33 picker not yet wired into Fill/Border/Shadow colour flows; V35 not started; V36 amendment checks and V24 final audit run not done.",
       "V24: no phone verification of keyboard reflow or full route walkthrough."
     ],
-    "last_updated": "2026-12-01T20:41:10Z",
-    "last_session_note": "s9: V24 done (CI green 3a83cf1). Next: V50, V51, V49, V52, V53, V33 wire, V45/46, V35, V36, V37.",
+    "last_updated": "2026-12-01T21:04:59Z",
+    "last_session_note": "s9: V50/V51 done pending final CI (only lint import issue seen in bb97b83, fixed). Next: V49, V52, V53, V33 wire, V45/46, V35, V36, V37.",
     "verification_pending": false,
     "verification": {
       "scope": "Full Fix Round 4 acceptance test suite and release build",
