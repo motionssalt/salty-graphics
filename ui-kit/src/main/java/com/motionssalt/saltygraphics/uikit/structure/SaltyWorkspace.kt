@@ -652,19 +652,13 @@ fun SaltyLayersPanel(
                                 selectedLayers.first().type in setOf(LayerType.TEXT, LayerType.VECTOR, LayerType.SHAPE, LayerType.GROUP, LayerType.MEDIA)
                             )
                         if (onRasterizeSelected != null && canRasterizeSelected) {
-                            TextButton(
+                            SaltyIconButton(
+                                icon = Icons.Default.PhotoFilter,
+                                contentDescription = "Rasterize / Merge",
                                 onClick = { onRasterizeSelected(selectedLayerIds) },
+                                tone = SaltyTextTone.ACCENT,
                                 modifier = Modifier.testTag("rasterize_merge_layers")
-                            ) {
-                                Icon(
-                                    Icons.Default.PhotoFilter,
-                                    contentDescription = "Rasterize / Merge",
-                                    tint = colors.primary,
-                                    modifier = Modifier.size(18.dp)
-                                )
-                                Spacer(Modifier.width(SaltyTokens.spacing.xs))
-                                Text("Rasterize / Merge", color = colors.primary, style = SaltyTokens.typography.labelSmall)
-                            }
+                            )
                         }
 
                         IconButton(

@@ -554,6 +554,12 @@ fun SaltyTextButton(
     }
 }
 
+/**
+ * The shared icon button. V51: long-pressing shows a transient tooltip with [contentDescription]
+ * (Material TooltipBox handles the touch long-press); a normal tap still runs [onClick].
+ * A transient label is an allowed exception to the bottom-panel rule.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SaltyIconButton(
     icon: ImageVector,
@@ -572,17 +578,23 @@ fun SaltyIconButton(
         tone == SaltyTextTone.ERROR -> colors.error
         else -> colors.textPrimary
     }
-    IconButton(
-        onClick = onClick,
-        enabled = enabled,
-        modifier = if (compact) modifier.size(SaltyTokens.spacing.toolbar36) else modifier
+    TooltipBox(
+        positionProvider = TooltipDefaults.rememberPlainTooltipPositionProvider(),
+        tooltip = { PlainTooltip { Text(contentDescription) } },
+        state = rememberTooltipState()
     ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = contentDescription,
-            tint = tint,
-            modifier = if (compact) Modifier.size(SaltyTokens.spacing.toolbar20) else Modifier
-        )
+        IconButton(
+            onClick = onClick,
+            enabled = enabled,
+            modifier = if (compact) modifier.size(SaltyTokens.spacing.toolbar36) else modifier
+        ) {
+            Icon(
+                imageVector = icon,
+                contentDescription = contentDescription,
+                tint = tint,
+                modifier = if (compact) Modifier.size(SaltyTokens.spacing.toolbar20) else Modifier
+            )
+        }
     }
 }
 
