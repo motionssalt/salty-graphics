@@ -227,24 +227,31 @@ fun EditorScreen(
         contract = ActivityResultContracts.GetMultipleContents()
     ) { uris ->
         val currentDoc = projectDocument ?: return@rememberLauncherForActivityResult
-        if (uris.isNotEmpty()) {
-            SaltyToastManager.show("Optimizing ${uris.size} image(s)...")
-            val result = MediaImporter.importMediaFromUris(
-                context = context,
-                projectId = currentDoc.id,
-                uris = uris,
-                canvasWidth = currentDoc.canvasSize.width,
-                canvasHeight = currentDoc.canvasSize.height
-            )
+        if (uris.isNotEmpty()) coroutineScope.launch {
+            // V47: root cause was running the import synchronously inside the picker callback on the
+            // main thread, so the toast state could not render until decoding had finished.
+            // Now the loading toast shows first, decoding runs on IO, and the same toast morphs.
+            val result = SaltyToastManager.withLoading(
+                loadingText = "Optimizing media",
+                completeText = { r: com.motionssalt.saltygraphics.media.MediaImportResult -> if (r.importedLayers.isNotEmpty()) "Import complete" else null }
+            ) {
+                withContext(Dispatchers.IO) {
+                    MediaImporter.importMediaFromUris(
+                        context = context,
+                        projectId = currentDoc.id,
+                        uris = uris,
+                        canvasWidth = currentDoc.canvasSize.width,
+                        canvasHeight = currentDoc.canvasSize.height
+                    )
+                }
+            }
             if (result.importedLayers.isNotEmpty()) {
-                var updatedDoc = currentDoc
+                var updatedDoc = projectDocument ?: currentDoc
                 for (layer in result.importedLayers) {
                     updatedDoc = updatedDoc.addLayer(layer, activeGroupId)
                 }
                 recordAndAutoSave("Import Media (${result.importedLayers.size})", updatedDoc)
                 selectedLayerIds = setOf(result.importedLayers.last().id)
-                val count = result.importedLayers.size
-                SaltyToastManager.show("Image${if (count > 1) "s" else ""} optimized and imported")
             }
             if (result.failureReasons.isNotEmpty()) {
                 SaltyToastManager.show(result.failureReasons.first())
@@ -259,9 +266,13 @@ fun EditorScreen(
         fillImportTargetId = null
         if (uri != null && targetId != null) coroutineScope.launch {
             val current = projectDocument ?: return@launch
-            SaltyToastManager.show("Optimizing image…")
-            val result = withContext(Dispatchers.IO) {
-                MediaImporter.importMediaFromUris(context, current.id, listOf(uri), current.canvasSize.width, current.canvasSize.height)
+            val result = SaltyToastManager.withLoading(
+                loadingText = "Optimizing media",
+                completeText = { r: com.motionssalt.saltygraphics.media.MediaImportResult -> if (r.importedLayers.isNotEmpty()) "Import complete" else null }
+            ) {
+                withContext(Dispatchers.IO) {
+                    MediaImporter.importMediaFromUris(context, current.id, listOf(uri), current.canvasSize.width, current.canvasSize.height)
+                }
             }
             val asset = result.importedLayers.firstOrNull()?.mediaAssetPath
             if (asset != null) {
@@ -269,7 +280,6 @@ fun EditorScreen(
                     live.updateLayer(targetId) { layer -> layer.copy(fillData = layer.effectiveFill.copy(type = FillType.MEDIA, mediaAssetPath = asset)) }
                 }
                 fillMediaRevision++
-                SaltyToastManager.show("Image optimized and imported")
             } else SaltyToastManager.show(result.failureReasons.firstOrNull() ?: "Could not import image")
         }
     }
