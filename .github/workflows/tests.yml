@@ -57,6 +57,23 @@ jobs:
         env:
           SALTY_UPDATE_GOLDENS: '1'
 
+      - name: Surface test failures as annotations
+        if: always()
+        run: |
+          python3 - <<'PY'
+          import glob, xml.etree.ElementTree as ET
+          n = 0
+          for f in glob.glob('app/build/test-results/**/*.xml', recursive=True) + glob.glob('engine/build/test-results/**/*.xml', recursive=True):
+              try: root = ET.parse(f).getroot()
+              except Exception: continue
+              for tc in root.iter('testcase'):
+                  for bad in list(tc.findall('failure')) + list(tc.findall('error')):
+                      msg = ((bad.get('message') or '') + ' ' + (bad.text or '')).replace('\n', ' | ').replace('\r', '')[:600]
+                      print('::error title=%s.%s::%s' % (tc.get('classname', '').split('.')[-1], tc.get('name'), msg))
+                      n += 1
+                      if n >= 10: raise SystemExit
+          PY
+
       - name: Commit regenerated goldens
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.update_goldens }}
         run: |

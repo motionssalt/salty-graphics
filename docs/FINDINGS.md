@@ -18,3 +18,7 @@ Never delete or rewrite entries; a wrong finding gets a new entry saying so.
 
 ## 2026-12-01 V0 goldens
 - Intent: golden matrix covered only 14 components. Added structureMatrixHasReviewedLightAndDarkGoldens (tiles, chips, tabs, toggle rows, swatches, progress bar, empty state). Added SALTY_UPDATE_GOLDENS=1 env mode in the test helper plus a tests.yml workflow_dispatch input `update_goldens` that regenerates and commits PNGs (needs contents: write). Normal pushes will fail on the missing new goldens until the dispatch has been run once. Spinner skipped (animated, not deterministic).
+
+## 2026-12-01 CI log access (session 2)
+- Dispatch runs 46594449276 and 46594458316 (commit 3b5ea5f) failed at step "Regenerate goldens", exit code 1. Job logs are NOT downloadable from the sandbox: the API 303-redirects to productionresultssa13.blob.core.windows.net, which is not in the egress allow-list. Check-run annotations (GET /check-runs/<job_id>/annotations) ARE reachable but only show "exit code 1".
+- Intent: add a workflow step that prints failing testcases from the JUnit XML as ::error:: annotations (they show up in the annotations API), then re-dispatch update_goldens to read the real failure.
