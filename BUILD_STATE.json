@@ -303,7 +303,7 @@
         "id": "R10",
         "title": "Text options (reference: Keyflaw's Text options)",
         "status": "done",
-        "notes": "Implemented Text Options in-panel page inside fixed bottom panel with live text preview, Font selector row leading to Font sub-page, RulerSlider for size, color picker swatch, Left/Center/Right/Justify alignment chips, Free/Paragraph/Fixed/Shrink-fit box mode chips, line spacing (%), letter spacing (\u2030 em) with reset button, outline stroke toggle/swatch/width slider, and shape/vector path selector with offset slider. Updated CanvasView with native text rendering, outline drawing, and path-following. Verified in FontManagerTest and TextOptionsUITest."
+        "notes": "Implemented Text Options in-panel page inside fixed bottom panel with live text preview, Font selector row leading to Font sub-page, RulerSlider for size, color picker swatch, Left/Center/Right/Justify alignment chips, Free/Paragraph/Fixed/Shrink-fit box mode chips, line spacing (%), letter spacing (‰ em) with reset button, outline stroke toggle/swatch/width slider, and shape/vector path selector with offset slider. Updated CanvasView with native text rendering, outline drawing, and path-following. Verified in FontManagerTest and TextOptionsUITest."
       },
       {
         "id": "R11",
@@ -332,7 +332,7 @@
     ],
     "decisions": [
       "Publish releases only on new v* tags; main pushes build and upload artifacts without replacing existing versioned release assets.",
-      "R6: usable portrait workspace gets 40% height clamped 260\u2013340dp and capped at 45%; landscape (width > height) or width >=840dp docks tools right, 40% width clamped 280\u2013360dp and capped at 45%. Insets excluded before sizing. No drag handle or resize."
+      "R6: usable portrait workspace gets 40% height clamped 260–340dp and capped at 45%; landscape (width > height) or width >=840dp docks tools right, 40% width clamped 280–360dp and capped at 45%. Insets excluded before sizing. No drag handle or resize."
     ],
     "known_issues": [
       "R13 and R14 remain pending. Existing .sg repository saves do not yet preserve complete media/font/action-tree portability or expose all requested Save project actions. No new release published.",
@@ -1077,8 +1077,8 @@
       {
         "id": "V44",
         "title": "Top-left back button unresponsive (tracker #1, bug)",
-        "status": "pending",
-        "notes": "Appended from the newer round 4 prompt (session s5). See prompt section 4."
+        "status": "done",
+        "notes": "System and top-left Back share one navigation decision with a bounded save wait and re-entrancy guard. Commit 31077ac; Actions 46698595945 succeeded."
       },
       {
         "id": "V45",
@@ -1095,14 +1095,14 @@
       {
         "id": "V47",
         "title": "'Optimizing media' toast must show during processing (tracker #4, bug)",
-        "status": "pending",
-        "notes": "Appended from the newer round 4 prompt (session s5). See prompt section 4."
+        "status": "done",
+        "notes": "Media import processing was on the main thread. Show progress before dispatching work off main, then resolve the toast in place. Commit 1593b7e; Actions 46700641596 succeeded."
       },
       {
         "id": "V48",
         "title": "Smooth animated toasts (tracker #5)",
-        "status": "pending",
-        "notes": "Appended from the newer round 4 prompt (session s5). See prompt section 4."
+        "status": "done",
+        "notes": "Shared canvas toast now animates in and out and morphs progress into the result in place. Commit 1593b7e; Actions 46700641596 succeeded."
       },
       {
         "id": "V49",
@@ -1163,8 +1163,8 @@
       "Structure-component goldens (tiles, rows, progress, empty state) parked: golden helper unreliable under Robolectric (see FINDINGS 2026-12-01).",
       "V33 picker not yet wired into Fill/Border/Shadow colour flows; V35 not started; V36 amendment checks and V24 final audit run not done."
     ],
-    "last_updated": "2026-12-01T14:55:43.179800+00:00",
-    "last_session_note": "2026-12-01 s5: appended V44-V53 as pending. Order of work: V33 wire, V44, V47-V51, V52, V53, V45/V46, V35, V24, V36, V37.",
+    "last_updated": "2026-12-01",
+    "last_session_note": "Reconciled green runs for V44, V47, V48. Audit V24 before remaining UI acceptance.",
     "verification_pending": false,
     "verification": {
       "scope": "Full Fix Round 4 acceptance test suite and release build",
@@ -1210,7 +1210,7 @@
         }
       },
       "total_test_executions": 426,
-      "goldens": "6 native production tool-grid PNGs, exact pixel comparison, dark/light \u00d7 empty/selected/group",
+      "goldens": "6 native production tool-grid PNGs, exact pixel comparison, dark/light × empty/selected/group",
       "apks": "universal + arm64-v8a + armeabi-v7a + x86_64 built as CI artifacts; all four signatures match existing stable certificate",
       "release_published": false
     },
