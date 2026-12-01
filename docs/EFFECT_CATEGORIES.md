@@ -20,3 +20,6 @@ Every effect has a `category`. Categories are NOT applied in the UI yet (Victor'
 Rules for choosing: decide from the **parameter set**, first match wins in this order: (1) any `threshold`+`intensity` that adds brightness → Light & Glow; (2) displacement, center or frequency → Geometric Distortion; (3) hue/saturation/curves → Color Adjustment; (4) radius or sharpness only → Blur and Sharpen; (5) seed/amount/size grain → Noise and Texture; (6) per-channel offsets → Channel and Glitch; (7) count/rows/columns/mirror → Pattern and Repetition; (8) count/speed/gravity → Particle and Simulation; otherwise Stylize. Add the category to the effect definition and register its `ThumbnailRef(template, preset)` (see `EffectThumbnails.kt`). Until a template is implemented the category falls back to `generic`.
 
 Currently implemented templates: `generic`, `lighting-preview`. Deep Glow is the first effect (Light & Glow, Cyberpunk look as thumbnail preset).
+
+## Photo credits
+- Light & Glow (`lighting-preview`): "City street at night with neon lights and people" by Jay Lee (Sydney), Unsplash License (free to use, attribution optional). Source: unsplash.com/photos/VlgYkk-CgwM. Rebuild with the "Thumbnail preview" workflow (`tools/make_split_thumbnail.py`).
