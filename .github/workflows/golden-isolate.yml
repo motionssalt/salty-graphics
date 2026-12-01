@@ -33,6 +33,12 @@ jobs:
                   bad = list(tc.findall('failure')) + list(tc.findall('error'))
                   print('::%s title=%s::%s' % ('error' if bad else 'notice', tc.get('name'), ('FAILED ' + (bad[0].get('message') or '')[:300]) if bad else 'PASSED'))
           PY
+      - name: Report generated files
+        if: always()
+        run: |
+          echo "::notice title=goldens-${{ matrix.test }}::$(ls -1 app/src/test/goldens/scaffold | tr '\n' ' ' | cut -c1-900)"
+          echo "::notice title=outputs-${{ matrix.test }}::$(ls -1 app/build/outputs/scaffold-screenshots 2>&1 | tr '\n' ' ' | cut -c1-600)"
+          echo "::notice title=tests-${{ matrix.test }}::$(grep -ho 'tests="[0-9]*"' app/build/test-results/testDebugUnitTest/*.xml | tr '\n' ' ')"
       - name: Keep generated goldens
         if: always()
         uses: actions/upload-artifact@v4
