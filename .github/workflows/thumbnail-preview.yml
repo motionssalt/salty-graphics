@@ -13,7 +13,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: pip install numpy pillow
-      - name: Download photo (Unsplash licence: free to use)
+      - name: "Download photo (Unsplash licence, free to use)"
         run: curl -sSL -A "Mozilla/5.0" -o /tmp/photo.jpg "https://unsplash.com/photos/${{ inputs.photo_id }}/download?force=true"; file /tmp/photo.jpg
       - run: python tools/make_split_thumbnail.py /tmp/photo.jpg docs/thumbnails/light-glow-split-preview.png app/src/main/assets/thumbnails/lighting-preview.jpg
       - name: Commit
