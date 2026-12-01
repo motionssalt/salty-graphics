@@ -224,7 +224,7 @@ class ScaffoldComponentMatrixGoldenTest {
                                 SaltySpacer(SaltySpace.XS, horizontal = true)
                                 SaltyChip("Off", selected = false, onClick = {})
                             }
-                            SaltyTabRow(tabs = listOf("Shape", "Fill", "Border"), selectedTab = "Fill", onSelectTab = {})
+                            // SaltyTabRow omitted: ScrollableTabRow animations keep Compose non-idle under Robolectric (see FINDINGS 2026-12-01).
                         }
                         SaltySpacer(SaltySpace.SM)
                         SaltySectionCard(title = "Rows & Swatches") {

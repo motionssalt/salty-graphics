@@ -22,3 +22,7 @@ Never delete or rewrite entries; a wrong finding gets a new entry saying so.
 ## 2026-12-01 CI log access (session 2)
 - Dispatch runs 46594449276 and 46594458316 (commit 3b5ea5f) failed at step "Regenerate goldens", exit code 1. Job logs are NOT downloadable from the sandbox: the API 303-redirects to productionresultssa13.blob.core.windows.net, which is not in the egress allow-list. Check-run annotations (GET /check-runs/<job_id>/annotations) ARE reachable but only show "exit code 1".
 - Intent: add a workflow step that prints failing testcases from the JUnit XML as ::error:: annotations (they show up in the annotations API), then re-dispatch update_goldens to read the real failure.
+
+## 2026-12-01 golden regeneration failure root cause (suspected)
+- Run 46596225869 annotation: structureMatrixHasReviewedLightAndDarkGoldens -> AppNotIdleException "Compose did not get idle after 9461012 attempts in 60 SECONDS". No infiniteRepeatable/LaunchedEffect loops in the structure components; the only new component vs the passing controls matrix that animates is SaltyTabRow (Material3 ScrollableTabRow: indicator offset + scroll-to-selected animation).
+- Intent: remove SaltyTabRow from the structure golden matrix and re-dispatch update_goldens. If it still fails, bisect next suspects: determinate LinearProgressIndicator, SaltyEmptyState, SaltyColorSwatch checkerboard. SaltyTabRow then needs its own non-golden behaviour test (still TODO).
