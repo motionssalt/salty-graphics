@@ -26,3 +26,6 @@ Never delete or rewrite entries; a wrong finding gets a new entry saying so.
 ## 2026-12-01 golden regeneration failure root cause (suspected)
 - Run 46596225869 annotation: structureMatrixHasReviewedLightAndDarkGoldens -> AppNotIdleException "Compose did not get idle after 9461012 attempts in 60 SECONDS". No infiniteRepeatable/LaunchedEffect loops in the structure components; the only new component vs the passing controls matrix that animates is SaltyTabRow (Material3 ScrollableTabRow: indicator offset + scroll-to-selected animation).
 - Intent: remove SaltyTabRow from the structure golden matrix and re-dispatch update_goldens. If it still fails, bisect next suspects: determinate LinearProgressIndicator, SaltyEmptyState, SaltyColorSwatch checkerboard. SaltyTabRow then needs its own non-golden behaviour test (still TODO).
+
+## 2026-12-01 tab row was NOT the cause
+- Run 46596717164 (tab row removed) still hit AppNotIdleException in the structure matrix. Intent: split the structure matrix into 4 section tests (tiles/chips, rows/swatches, progress, empty state) so the failing one is named in the annotation; goldens are now components_structure_{tiles,rows,progress,empty}_{dark,light}.png. The old single components_structure_* golden names (if any exist) are obsolete.

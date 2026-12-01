@@ -204,54 +204,62 @@ class ScaffoldComponentMatrixGoldenTest {
     }
 
 
-    @Test fun structureMatrixHasReviewedLightAndDarkGoldens() {
+    private fun structureSection(name: String, content: @androidx.compose.runtime.Composable () -> Unit) {
         val host = Robolectric.buildActivity(ComponentActivity::class.java).setup()
         var dark by mutableStateOf(true)
         host.get().setContent {
             SaltyGraphicsTheme(darkTheme = dark, dynamicColor = false) {
-                Surface(Modifier.requiredSize(412.dp, 700.dp).testTag("matrix_root")) {
-                    Column(Modifier.fillMaxSize().saltyPadding(SaltySpace.MD)) {
-                        SaltySectionCard(title = "Tiles & Chips") {
-                            Row(Modifier.fillMaxWidth()) {
-                                SaltyTile("Selected", Icons.Default.Star, onClick = {}, isSelected = true)
-                                SaltySpacer(SaltySpace.XS, horizontal = true)
-                                SaltyTile("Normal", Icons.Default.Star, onClick = {})
-                                SaltySpacer(SaltySpace.XS, horizontal = true)
-                                SaltyTile("Disabled", Icons.Default.Star, onClick = {}, isEnabled = false)
-                            }
-                            Row(Modifier.fillMaxWidth()) {
-                                SaltyChip("On", selected = true, onClick = {})
-                                SaltySpacer(SaltySpace.XS, horizontal = true)
-                                SaltyChip("Off", selected = false, onClick = {})
-                            }
-                            // SaltyTabRow omitted: ScrollableTabRow animations keep Compose non-idle under Robolectric (see FINDINGS 2026-12-01).
-                        }
-                        SaltySpacer(SaltySpace.SM)
-                        SaltySectionCard(title = "Rows & Swatches") {
-                            SaltyToggleRow("Solid fill", checked = true, onCheckedChange = {})
-                            SaltyToggleRow("Border", checked = false, onCheckedChange = {})
-                            Row(Modifier.fillMaxWidth()) {
-                                SaltyColorSwatch(0xFFE53935L)
-                                SaltySpacer(SaltySpace.XS, horizontal = true)
-                                SaltyColorSwatch(0x8000F0FFL, circular = true)
-                                SaltySpacer(SaltySpace.XS, horizontal = true)
-                                SaltyColorSwatch(0x00000000L)
-                            }
-                        }
-                        SaltySpacer(SaltySpace.SM)
-                        SaltySectionCard(title = "Progress & Empty") {
-                            SaltyProgressBar(progress = 0.4f)
-                            SaltyEmptyState(message = "Nothing here yet", icon = Icons.Default.Star, actionText = "Create", onAction = {})
-                        }
-                    }
+                Surface(Modifier.requiredSize(412.dp, 300.dp).testTag("matrix_root")) {
+                    Column(Modifier.fillMaxSize().saltyPadding(SaltySpace.MD)) { content() }
                 }
             }
         }
         try {
-            renderAndCheckGolden("components_structure", host) { dark = it }
+            renderAndCheckGolden(name, host) { dark = it }
         } finally {
             host.pause().stop().destroy()
         }
     }
 
+    // Split per section (2026-12-01) so a non-idle component is identified by test name.
+    @Test fun structureTilesAndChipsGoldens() = structureSection("components_structure_tiles") {
+        SaltySectionCard(title = "Tiles & Chips") {
+            Row(Modifier.fillMaxWidth()) {
+                SaltyTile("Selected", Icons.Default.Star, onClick = {}, isSelected = true)
+                SaltySpacer(SaltySpace.XS, horizontal = true)
+                SaltyTile("Normal", Icons.Default.Star, onClick = {})
+                SaltySpacer(SaltySpace.XS, horizontal = true)
+                SaltyTile("Disabled", Icons.Default.Star, onClick = {}, isEnabled = false)
+            }
+            Row(Modifier.fillMaxWidth()) {
+                SaltyChip("On", selected = true, onClick = {})
+                SaltySpacer(SaltySpace.XS, horizontal = true)
+                SaltyChip("Off", selected = false, onClick = {})
+            }
+        }
+    }
+
+    @Test fun structureRowsAndSwatchesGoldens() = structureSection("components_structure_rows") {
+        SaltySectionCard(title = "Rows & Swatches") {
+            SaltyToggleRow("Solid fill", checked = true, onCheckedChange = {})
+            SaltyToggleRow("Border", checked = false, onCheckedChange = {})
+            Row(Modifier.fillMaxWidth()) {
+                SaltyColorSwatch(0xFFE53935L)
+                SaltySpacer(SaltySpace.XS, horizontal = true)
+                SaltyColorSwatch(0x8000F0FFL, circular = true)
+                SaltySpacer(SaltySpace.XS, horizontal = true)
+                SaltyColorSwatch(0x00000000L)
+            }
+        }
+    }
+
+    @Test fun structureProgressGoldens() = structureSection("components_structure_progress") {
+        SaltySectionCard(title = "Progress") { SaltyProgressBar(progress = 0.4f) }
+    }
+
+    @Test fun structureEmptyStateGoldens() = structureSection("components_structure_empty") {
+        SaltySectionCard(title = "Empty") {
+            SaltyEmptyState(message = "Nothing here yet", icon = Icons.Default.Star, actionText = "Create", onAction = {})
+        }
+    }
 }
