@@ -12,6 +12,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.LocalContext
 import com.motionssalt.saltygraphics.data.ProjectRepository
 import com.motionssalt.saltygraphics.engine.action.ActionIdentity
+import com.motionssalt.saltygraphics.engine.action.ActionToastPolicy
 import com.motionssalt.saltygraphics.engine.action.ActionTree
 import com.motionssalt.saltygraphics.engine.action.GlobalClipboard
 import com.motionssalt.saltygraphics.engine.effect.CoreLayerEffects
@@ -182,6 +183,7 @@ fun EditorScreen(
     fun recordCommandAndAutoSave(identity: ActionIdentity, mutation: (ProjectDocument) -> ProjectDocument) {
         val treeRef = actionTree ?: return
         treeRef.recordCommand(identity, mutation)
+        ActionToastPolicy.messageFor(identity)?.let { SaltyToastManager.show(it) }
         historyVersion++
         projectDocument = treeRef.currentDocument
         val snapshot = treeRef.toSnapshot()
@@ -195,6 +197,7 @@ fun EditorScreen(
     fun recordAndAutoSave(description: String, newDoc: ProjectDocument) {
         val treeRef = actionTree ?: return
         treeRef.recordAction(description, newDoc)
+        ActionToastPolicy.messageFor(description)?.let { SaltyToastManager.show(it) }
         historyVersion++
         projectDocument = treeRef.currentDocument
         val snapshot = treeRef.toSnapshot()
@@ -559,6 +562,7 @@ fun EditorScreen(
                                 },
                                 onCopyLayer = { layer ->
                                     GlobalClipboard.copy(layer)
+                                    SaltyToastManager.show("Copied layer")
                                 },
                                 onPasteProperties = { mode ->
                                     val currentDoc = doc

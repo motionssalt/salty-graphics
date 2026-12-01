@@ -824,3 +824,8 @@ An effect declares `ThumbnailRef(template, preset)`; the renderer runs the real 
 1. Write an `EffectDefinition` (id, name, category, controls from the universal library, thumbnail ref) and register it in `EffectRegistry`; no UI code.
 2. Add a CPU reference and tests, then the render hook in `LayerCompositor` (or the pass graph for a GPU port).
 3. History labels come from `ActionIdentity` automatically.
+
+## 2026-12-01 V49: toast policy (replaces the V19 "ordinary actions do not toast" limit)
+- Single source: engine `ActionToastPolicy` (next to ActionIdentity). Discrete verbs toast with their history label; CONTINUOUS verbs (Move, Resize, Scale, Rotate, Transform, Increase, Decrease, Change, Set, Edit) never toast; Delete and Import keep their own count-aware/loading toasts; undo/redo keep "Undid/Redid <label>"; Copy toasts at its call site (no history entry).
+- Hooked in EditorScreen `recordCommandAndAutoSave` and `recordAndAutoSave`, so new actions get the right behaviour from their verb alone.
+- Known gap: lock/hide/align/fit/reset/rasterize use whatever verb their call sites record; any that record "Change"/"Set" stay silent until relabelled with a discrete verb. Not yet audited site by site.
