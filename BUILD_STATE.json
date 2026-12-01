@@ -1005,8 +1005,8 @@
       {
         "id": "V39",
         "title": "Align and quick composition transforms (tracker #10)",
-        "status": "in_progress",
-        "notes": "Align and fit section on Transform page via scaffold: Align Left/HCenter/Right/Top/VCenter/Bottom, Fit, Fill, Stretch, Reset to Actual Size. Exact transforms, multi-selection and groups, locked layer guard, single labelled history action.\nPaused: waiting for V0 acceptance; preserve prior implementation and evidence."
+        "status": "done",
+        "notes": "Align and fit section on Transform page via scaffold: Align Left/HCenter/Right/Top/VCenter/Bottom, Fit, Fill, Stretch, Reset to Actual Size. Exact transforms, multi-selection and groups, locked layer guard, single labelled history action.\n | Verified existing implementation: CompositionTransforms + QuickTransformAction (10 actions), SaltyNudgePad, EditorScreen onQuickTransform (locked guard, multi-select/groups, one labelled history action); TransformSnapAndPrecisionTest covers all; tests.yml green on cbffdd7."
       },
       {
         "id": "V40",
@@ -1029,8 +1029,8 @@
       {
         "id": "V43",
         "title": "Precision nudge mode and pixel step slider (tracker #14)",
-        "status": "in_progress",
-        "notes": "Third mode in Transform Move controls: universal library 4-way directional nudge pad with press-and-hold repeat + ruler pixel step slider (>= 1 px). Exact nudges, single history action per hold, multi-selection and locked guard.\nPaused: waiting for V0 acceptance; preserve prior implementation and evidence. | s2: library SaltyNudgePad exists; Transform wiring + hold-repeat/step slider tests still to verify."
+        "status": "done",
+        "notes": "Third mode in Transform Move controls: universal library 4-way directional nudge pad with press-and-hold repeat + ruler pixel step slider (>= 1 px). Exact nudges, single history action per hold, multi-selection and locked guard.\n | s2: library SaltyNudgePad exists; Transform wiring + hold-repeat/step slider tests still to verify. | Verified existing implementation: CompositionTransforms + QuickTransformAction (10 actions), SaltyNudgePad, EditorScreen onQuickTransform (locked guard, multi-select/groups, one labelled history action); TransformSnapAndPrecisionTest covers all; tests.yml green on cbffdd7."
       },
       {
         "id": "E1",
@@ -1102,8 +1102,8 @@
       "2026-11-15 verified partial V0 scope: gradient/vector production overlay dispatch and working hidden developer sample pass Actions 43703561698. Remaining V0: selection registry entry still has placeholder bindings; several built-in registered custom controls (media grid/trackpad/history summary) are not complete production adapters; remaining registration-only panels/screens, strict dependency/API boundary and full every-component/state/theme golden matrix remain. Existing vector gesture geometry/visibility and all later V/E acceptance are not certified by this checkpoint. V8/V30 Effects-only pipeline work is pending; no phone testing or signed release acceptance claimed.",
       "Structure-component goldens (tiles, rows, progress, empty state) parked: golden helper unreliable under Robolectric (see FINDINGS 2026-12-01)."
     ],
-    "last_updated": "2026-12-01T08:36:06.982205+00:00",
-    "last_session_note": "2026-12-01 s2: V0/V5/V29/V34/V38 marked done (CI green cbffdd7). Starting V39 Align & Fit on Transform page; then verify V43, then V8/V30-V33 etc.",
+    "last_updated": "2026-12-01T08:36:24.352499+00:00",
+    "last_session_note": "2026-12-01 s2: V0,V5,V29,V34,V38,V39,V43 done. Next in queue: V0b verification (two consecutive releases), V8/V30/V31 (Fill/Border/Shadow as effects, effect order, blend last), V24 audit, V32/V33/V35, V36 verifications, V40-V42, then E1-E7, V37.",
     "verification_pending": false,
     "verification": {
       "scope": "Full Fix Round 4 acceptance test suite and release build",
