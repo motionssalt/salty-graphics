@@ -115,3 +115,8 @@ Never delete or rewrite entries; a wrong finding gets a new entry saying so.
 ## 2026-12-01 V24 keyboard reflow
 - Root cause: the edge-to-edge workspace did not consume keyboard insets; the inner numeric strip tried to apply the inset within a fixed-height tools panel. Workspace now consumes the IME inset before laying out preview and tools, retaining the pre-IME dock orientation to avoid losing input state.
 - Added a synthetic keyboard-insets regression with the real value-entry strip: preview shrinks, portrait dock stays below the preview, and the existing draft can still be submitted. CI is pending; no claim of phone verification or full V24 acceptance.
+
+## 2026-12-01 (Claude session 8) V24 CI red on 331e929 and 517363f
+- Run 46707518340 (331e929): annotation "performMeasureAndLayout called during measure layout" (test name not exposed by annotations; stack truncated). Run 46707693377 (517363f): "Compose did not get idle ... infinite composition loop" (60 s).
+- HYPOTHESIS for the second: nested BoxWithConstraints inside SaltyWorkspace's portrait branch plus windowInsetsPadding(ime) re-measured forever when the keyboard inset changed. Removed the inner BoxWithConstraints; panel height is now computed from outer maxHeight minus the IME bottom inset. First failure still unexplained: if it persists after this push, bisect the tests added in 331e929 (Fill/Color/Project Images no-dialog assertions).
+- Env: git over one-off http.extraheader works; sandbox has no Maven, CI is the only verifier.

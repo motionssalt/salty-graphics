@@ -94,15 +94,17 @@ fun SaltyWorkspace(
                 ) { panel() }
             }
         } else {
-            BoxWithConstraints(Modifier.fillMaxSize().windowInsetsPadding(keyboardInsets)) {
-                val panelHeight = PanelSizing.bottomHeight(maxHeight.value).dp
-                Column(Modifier.fillMaxSize()) {
-                    Box(Modifier.weight(1f).fillMaxWidth().testTag("preview")) { preview() }
-                    Surface(
-                        modifier = Modifier.height(panelHeight).fillMaxWidth().testTag("tools"),
-                        color = colors.surface
-                    ) { panel() }
-                }
+            // No nested BoxWithConstraints (a second subcompose pass inside the first looped the
+            // layout under IME changes): subtract the keyboard inset from the outer constraint.
+            val imeBottom = with(LocalDensity.current) { keyboardInsets.getBottom(this).toDp() }
+            val usableHeight = (maxHeight - imeBottom).coerceAtLeast(0.dp)
+            val panelHeight = PanelSizing.bottomHeight(usableHeight.value).dp
+            Column(Modifier.fillMaxSize().windowInsetsPadding(keyboardInsets)) {
+                Box(Modifier.weight(1f).fillMaxWidth().testTag("preview")) { preview() }
+                Surface(
+                    modifier = Modifier.height(panelHeight).fillMaxWidth().testTag("tools"),
+                    color = colors.surface
+                ) { panel() }
             }
         }
     }
