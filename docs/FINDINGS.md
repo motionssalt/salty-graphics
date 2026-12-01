@@ -1,0 +1,11 @@
+# FINDINGS (append-only lab notebook)
+
+Never delete or rewrite entries; a wrong finding gets a new entry saying so.
+
+## 2026-12-01 session start (fix_round_4 resume)
+- State read: fix_round_4 exists; V0 in_progress; last verified checkpoint 308 tests green (Actions run 43748110040, commit 8904c44, 2026-11-15).
+- V0 remaining: wire production vector toolbar (SaltyVectorPage) through registered library bindings; audit remaining definition/property bindings; complete every-component/state/theme goldens; finish migration checklist in docs/SCAFFOLD.md.
+- Paused waiting for V0: V5, V29, V34, V38, V39, V43. V0b workflow fix present but two-consecutive-release verification not done.
+- Pending: V8, V24, V30-V33, V35, V36 (+sub), V40-V42, E1-E7, V37.
+- Sandbox: cannot run Gradle/emulator; use GitHub Actions (tests.yml, release.yml). Network allows github.com and api.github.com.
+- Security: the GitHub PAT was pasted in plain text in the prompt/chat; Victor should rotate it. Never commit it.
