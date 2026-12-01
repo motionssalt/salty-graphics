@@ -20,7 +20,7 @@ class EffectThumbnailsTest {
         // dark background just outside the big disc is brighter (cyan-tinted) than the source
         val x = 32 + 12; val y = 32
         assertTrue(out.get(x, y, 2) > src.get(x, y, 2) + 0.01f)
-        assertTrue(out.get(x, y, 2) > out.get(x, y, 0))   // cyan tint: blue > red
+        assertEquals(out.get(x, y, 2), out.get(x, y, 0), 0.02f)   // neutral glow: photo colors survive
     }
     @Test fun cachedAndIndependent() {
         val r = EffectThumbnailRenderer(32)

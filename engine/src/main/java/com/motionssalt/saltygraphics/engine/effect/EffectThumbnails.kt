@@ -67,6 +67,10 @@ class EffectThumbnailRenderer(private val size: Int = 64) {
             if (def.id == DeepGlowEffect.ID) {
                 var inst = EffectInstance(def.id)
                 ref?.preset?.get("look")?.let { inst = DeepGlowEffect.applyLook(inst, it as String) }
+                ref?.preset?.forEach { (k, v) -> when (v) {
+                    is Float -> inst = inst.copy(floatParams = inst.floatParams + (k to v))
+                    is Boolean -> inst = inst.copy(boolParams = inst.boolParams + (k to v))
+                    is Long -> inst = inst.copy(colorParams = inst.colorParams + (k to v)) } }
                 DeepGlowReference.render(src, DeepGlowEffect.toParams(inst))
             } else src
         }

@@ -82,7 +82,7 @@ void main() {
             setOf("intensity", "radius", "exposure", "tint", "tint_color", "output"))
     ))
 
-    val THUMBNAIL = ThumbnailRef(template = ThumbnailTemplates.LIGHTING, preset = mapOf("look" to "Cyberpunk"))
+    val THUMBNAIL = ThumbnailRef(template = ThumbnailTemplates.LIGHTING, preset = mapOf("threshold" to 0.62f, "intensity" to 1.7f, "radius" to 1.0f, "exposure" to 1.2f, "tint" to false))
 
     val LOOKS = listOf("Custom", "Cyberpunk", "Solar Flare", "Deep Violet", "Quantum Core", "Off")
 
