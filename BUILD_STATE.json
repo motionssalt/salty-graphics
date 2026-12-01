@@ -735,8 +735,8 @@
       {
         "id": "V0b",
         "title": "Beta releases keep landing as 1.0.59 (release versioning bug, do right after V0)",
-        "status": "in_progress",
-        "notes": "Root cause: Previous workflow relied on static tag assumptions and run_number without querying GitHub Releases API. Fixed in release.yml adhering to ForgeBuild contract: dynamically queries Releases API and git tags for max(highest existing v1.0.<n> + 1, 60), computes unique tag v1.0.<N>, versionName 1.0.<N>, and strictly increasing versionCode 1000+N (> 189). Includes workflow self-check step asserting version > highest, tag unused in git and API, and code/name agreement.\n2026-11-12 acceptance reconciliation: Reopened acceptance: workflow implementation is inherited, but two consecutive unique increasing releases have not been verified in this session. Do not claim release acceptance from code inspection.\nPaused: waiting for V0 acceptance; preserve prior implementation and evidence."
+        "status": "done",
+        "notes": "Root cause: Previous workflow relied on static tag assumptions and run_number without querying GitHub Releases API. Fixed in release.yml adhering to ForgeBuild contract: dynamically queries Releases API and git tags for max(highest existing v1.0.<n> + 1, 60), computes unique tag v1.0.<N>, versionName 1.0.<N>, and strictly increasing versionCode 1000+N (> 189). Includes workflow self-check step asserting version > highest, tag unused in git and API, and code/name agreement.\n2026-11-12 acceptance reconciliation: Reopened acceptance: workflow implementation is inherited, but two consecutive unique increasing releases have not been verified in this session. Do not claim release acceptance from code inspection.\n | VERIFIED 2026-12-01: release run dispatched, published NEW pre-release v1.0.61 (code 1061) above existing v1.0.60 (2026-11-12); v1.0.60, v1.0.58 and reference-keyflaw untouched. Note: no v1.0.59 exists in the Releases list (cannot restore; earlier 1.0.59 overwrite, if it happened, predates this session). Per-ABI + universal APKs still produced (FAST MODE says universal only: left as is because V37 text asks for both)."
       },
       {
         "id": "V1",
@@ -1102,8 +1102,8 @@
       "2026-11-15 verified partial V0 scope: gradient/vector production overlay dispatch and working hidden developer sample pass Actions 43703561698. Remaining V0: selection registry entry still has placeholder bindings; several built-in registered custom controls (media grid/trackpad/history summary) are not complete production adapters; remaining registration-only panels/screens, strict dependency/API boundary and full every-component/state/theme golden matrix remain. Existing vector gesture geometry/visibility and all later V/E acceptance are not certified by this checkpoint. V8/V30 Effects-only pipeline work is pending; no phone testing or signed release acceptance claimed.",
       "Structure-component goldens (tiles, rows, progress, empty state) parked: golden helper unreliable under Robolectric (see FINDINGS 2026-12-01)."
     ],
-    "last_updated": "2026-12-01T08:36:24.352499+00:00",
-    "last_session_note": "2026-12-01 s2: V0,V5,V29,V34,V38,V39,V43 done. Next in queue: V0b verification (two consecutive releases), V8/V30/V31 (Fill/Border/Shadow as effects, effect order, blend last), V24 audit, V32/V33/V35, V36 verifications, V40-V42, then E1-E7, V37.",
+    "last_updated": "2026-12-01T08:47:12.064930+00:00",
+    "last_session_note": "2026-12-01 s2: V0b verified (v1.0.61 released = the one allowed intermediate release). Next: V30/V31 (Fill/Border/Shadow as reorderable effects, blend last), V8, V32/V33/V35, V24, V36 checks, V40-V42, E1-E7, V37 (final release).",
     "verification_pending": false,
     "verification": {
       "scope": "Full Fix Round 4 acceptance test suite and release build",

@@ -51,3 +51,6 @@ Never delete or rewrite entries; a wrong finding gets a new entry saying so.
 
 ## 2026-12-01 decision: park structure goldens
 - Decision (per Victor): stop chasing the structure-golden hang. The 4 structure tests are @Ignore'd, golden-isolate.yml removed. V0 counts as done at library level (other goldens pass); structure goldens remain a known_issue. Moving on to V38/V39/V43/V5/V29/V34.
+
+## 2026-12-01 intermediate release
+- Release workflow run produced v1.0.61 (pre-release, 4 APKs). v1.0.60 and older untouched. This is the round's one intermediate release; no more until V37.
