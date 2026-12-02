@@ -45,6 +45,7 @@ object SaltySpacing {
     val toolbar38: Dp = 38.dp
     val toolbar36: Dp = 36.dp
     val toolbar20: Dp = 20.dp
+    val glyph: Dp = 24.dp
     val toolbar14: Dp = 14.dp
     val toolbar6: Dp = 6.dp
     val toolbar4: Dp = 4.dp

@@ -59,8 +59,10 @@ class BottomPanelEditingFlowAuditTest {
             compose.onNodeWithText("Blend Mode Categories").assertIsDisplayed()
             compose.onNodeWithText("Opacity").assertIsDisplayed()
 
-            // Main blend mode items must be visible in grid
+            // V35: blend modes live in collapsible category accordions; Normal is open, Darken opens on tap.
             compose.onNodeWithContentDescription("Normal").assertIsDisplayed()
+            compose.onNodeWithContentDescription("Expand Darken").performClick()
+            compose.waitForIdle()
             compose.onNodeWithContentDescription("Multiply").assertIsDisplayed()
 
             // No modal dialogs/popovers shown

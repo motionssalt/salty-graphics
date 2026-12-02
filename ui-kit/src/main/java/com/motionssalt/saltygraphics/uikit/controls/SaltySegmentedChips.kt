@@ -13,12 +13,18 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.motionssalt.saltygraphics.uikit.structure.SaltyStrokeGlyph
+import com.motionssalt.saltygraphics.uikit.structure.SaltyStrokeGlyphIcon
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import com.motionssalt.saltygraphics.uikit.tokens.SaltyTokens
 
 data class SegmentChipItem<T>(
     val value: T,
     val label: String,
-    val icon: ImageVector? = null
+    val icon: ImageVector? = null,
+    /** V35: diagram glyph (stroke cap or join); when set, it replaces the text label visually. */
+    val glyph: SaltyStrokeGlyph? = null
 )
 
 /**
@@ -79,12 +85,18 @@ fun <T> SaltySegmentedChips(
                                 modifier = Modifier.size(16.dp)
                             )
                         }
-                        Text(
-                            text = option.label,
-                            style = SaltyTokens.typography.labelMedium,
-                            color = if (isSelected) colors.onPrimary else colors.textPrimary,
-                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal
-                        )
+                        if (option.glyph != null) {
+                            Box(modifier = Modifier.semantics { contentDescription = option.label }) {
+                                SaltyStrokeGlyphIcon(option.glyph, if (isSelected) colors.onPrimary else colors.textPrimary)
+                            }
+                        } else {
+                            Text(
+                                text = option.label,
+                                style = SaltyTokens.typography.labelMedium,
+                                color = if (isSelected) colors.onPrimary else colors.textPrimary,
+                                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal
+                            )
+                        }
                     }
                 }
             }

@@ -5,6 +5,7 @@ import androidx.compose.material.icons.filled.BorderStyle
 import com.motionssalt.saltygraphics.engine.model.*
 import com.motionssalt.saltygraphics.uikit.controls.SegmentChipItem
 import com.motionssalt.saltygraphics.uikit.registry.*
+import com.motionssalt.saltygraphics.uikit.structure.SaltyStrokeGlyph
 
 /** Appearance declarations only. Every event writes one property of the live layer. */
 object BorderShadowFeature {
@@ -79,9 +80,9 @@ object BorderShadowFeature {
     val alignment = strokeChoice("stroke_alignment", "Alignment", "alignment", StrokeAlignment.CENTER,
         StrokeAlignment.entries.map { SegmentChipItem(it, it.displayName) }, { it.alignment }, { s, v -> s.copy(alignment = v) })
     val cap = strokeChoice("stroke_cap", "Line Cap", "cap", VectorCap.ROUND,
-        VectorCap.entries.map { SegmentChipItem(it, it.name) }, { it.cap }, { s, v -> s.copy(cap = v) })
+        VectorCap.entries.map { SegmentChipItem(it, it.name, glyph = SaltyStrokeGlyph.valueOf("CAP_" + it.name)) }, { it.cap }, { s, v -> s.copy(cap = v) })
     val join = strokeChoice("stroke_join", "Line Join", "join", VectorJoin.ROUND,
-        VectorJoin.entries.map { SegmentChipItem(it, it.name) }, { it.join }, { s, v -> s.copy(join = v) })
+        VectorJoin.entries.map { SegmentChipItem(it, it.name, glyph = SaltyStrokeGlyph.valueOf("JOIN_" + it.name)) }, { it.join }, { s, v -> s.copy(join = v) })
     private fun dashedVisible(doc: ProjectDocument, id: String?) = strokeVisible(doc, id) &&
         doc.findLayerById(id.orEmpty())?.effectiveStroke?.isDashed == true
     val dashLength = strokeNumber("stroke_dash_length", "Dash Length", "dashLength", 1f..100f, 12f,

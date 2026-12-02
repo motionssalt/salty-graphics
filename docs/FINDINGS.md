@@ -190,3 +190,7 @@ Never delete or rewrite entries; a wrong finding gets a new entry saying so.
 
 ## 2026-12-02 (s12) checkpoint release
 - Release workflow run 46852407361 succeeded: v1.0.63 (arm64, armv7, x86_64, universal). Round not complete: V35, V36, V0 acceptance, V37 outstanding.
+
+## 2026-12-02 (s13) V35 start
+- Intent: V35 inside the library. Ruler = [label pill][scrub track + accent line][value box] (tags ruler_label_pill, ruler_track, ruler_value_box); new structure/SaltyControlDesignLanguage.kt (SaltyAccordion, SaltyChoiceRow, SaltyIconRail, SaltyStrokeGlyph); SegmentChipItem.glyph drives cap/join diagram chips (BorderShadowFeature maps VectorCap/VectorJoin names); blend panel category chips+grid replaced by accordions (cutout modes inside, check on active). Goldens (ruler appears in settings/tools/controls/library goldens) WILL change: regenerate by copying build/outputs/scaffold-screenshots/*.png after a CI run (tests write actuals before asserting). BottomPanelEditingFlowAuditTest updated (Darken must be expanded). Expect CI to need one fix pass.
+- Gap logged: persistent left Back button + wiring SaltyIconRail into ScaffoldFeaturePage sections is NOT done (component + test exist; header back arrow remains).

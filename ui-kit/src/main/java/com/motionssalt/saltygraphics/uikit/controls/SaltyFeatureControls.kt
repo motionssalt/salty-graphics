@@ -278,7 +278,7 @@ fun SaltyBlendAndMaskPanel(
     modifier: Modifier = Modifier
 ) {
     val colors = SaltyTokens.colors
-    var selectedCategory by remember { mutableStateOf<BlendCategory?>(null) }
+    var expandedCategories by remember { mutableStateOf(setOf(currentBlendMode.category)) }
     var activeBlendMode by remember(currentBlendMode) { mutableStateOf(currentBlendMode) }
     var activeOpacity by remember(currentOpacity) { mutableFloatStateOf(currentOpacity) }
     var activeMaskType by remember(currentMaskType) { mutableStateOf(currentMaskType) }
@@ -288,9 +288,6 @@ fun SaltyBlendAndMaskPanel(
     var activeInverted by remember(isMaskInverted) { mutableStateOf(isMaskInverted) }
     var isSourceDropdownOpen by remember { mutableStateOf(false) }
 
-    val displayedModes = remember(selectedCategory) {
-        if (selectedCategory == null) BlendMode.entries else BlendMode.byCategory(selectedCategory!!)
-    }
     val selectedSourceLayer = remember(activeSourceId, allAvailableLayers) {
         allAvailableLayers.find { it.id == activeSourceId }
     }
@@ -311,62 +308,39 @@ fun SaltyBlendAndMaskPanel(
         SaltyDivider()
 
         SaltyText("Blend Mode Categories", style = SaltyTextStyle.LABEL_MEDIUM, tone = SaltyTextTone.SECONDARY)
-        LazyRow(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(SaltyTokens.spacing.xs)
-        ) {
-            val categories = listOf(null) + BlendCategory.entries
-            items(categories) { cat ->
-                SaltyChip(
-                    label = cat?.displayName ?: "All",
-                    selected = selectedCategory == cat,
-                    onClick = { selectedCategory = cat }
-                )
-            }
-        }
-
-        LazyVerticalGrid(
-            columns = GridCells.Adaptive(85.dp),
-            modifier = Modifier
-                .fillMaxWidth()
-                .heightIn(max = 240.dp),
-            horizontalArrangement = Arrangement.spacedBy(SaltyTokens.spacing.sm),
-            verticalArrangement = Arrangement.spacedBy(SaltyTokens.spacing.sm)
-        ) {
-            items(displayedModes, key = { it.name }) { mode ->
-                val isSelected = activeBlendMode == mode
-                val thumb = remember(mode) { SaltyBlendThumbnailCache.getThumbnail(mode) }
-                Surface(
-                    shape = SaltyTokens.shapes.tile,
-                    color = if (isSelected) colors.primary.copy(alpha = 0.15f) else colors.surface,
-                    border = BorderStroke(if (isSelected) 1.5.dp else 1.dp, if (isSelected) colors.primary else colors.outlineVariant),
-                    modifier = Modifier
-                        .clip(SaltyTokens.shapes.tile)
-                        .clickable {
-                            activeBlendMode = mode
-                            onBlendChange(mode, activeOpacity)
-                        }
+        // V35: collapsible accordions per category; thumbnails (cutout modes included) live inside them,
+        // with a right-aligned checkmark on the active mode.
+        BlendCategory.entries.forEach { cat ->
+            val modes = BlendMode.byCategory(cat)
+            if (modes.isNotEmpty()) {
+                SaltyAccordion(
+                    title = cat.displayName,
+                    expanded = cat in expandedCategories,
+                    onToggle = {
+                        expandedCategories = if (cat in expandedCategories) expandedCategories - cat else expandedCategories + cat
+                    },
+                    containsActive = activeBlendMode.category == cat,
+                    tag = "blend_category_${cat.name}"
                 ) {
-                    Column(
-                        modifier = Modifier.padding(SaltyTokens.spacing.xs),
-                        horizontalAlignment = Alignment.CenterHorizontally
-                    ) {
-                        Image(
-                            bitmap = thumb.asImageBitmap(),
-                            contentDescription = mode.displayName,
-                            modifier = Modifier
-                                .size(48.dp)
-                                .clip(SaltyTokens.shapes.sm)
-                        )
-                        Spacer(Modifier.height(SaltyTokens.spacing.xs))
-                        SaltyText(
-                            text = mode.displayName,
-                            style = SaltyTextStyle.LABEL_SMALL,
-                            tone = if (isSelected) SaltyTextTone.ACCENT else SaltyTextTone.PRIMARY,
-                            weight = if (isSelected) SaltyTextWeight.BOLD else SaltyTextWeight.NORMAL,
-                            maxLines = 1,
-                            ellipsis = true,
-                            textAlign = TextAlign.Center
+                    modes.forEach { mode ->
+                        val thumb = remember(mode) { SaltyBlendThumbnailCache.getThumbnail(mode) }
+                        SaltyChoiceRow(
+                            title = mode.displayName,
+                            selected = activeBlendMode == mode,
+                            tag = "blend_mode_${mode.name}",
+                            onClick = {
+                                activeBlendMode = mode
+                                onBlendChange(mode, activeOpacity)
+                            },
+                            leading = {
+                                Image(
+                                    bitmap = thumb.asImageBitmap(),
+                                    contentDescription = mode.displayName,
+                                    modifier = Modifier
+                                        .size(40.dp)
+                                        .clip(SaltyTokens.shapes.sm)
+                                )
+                            }
                         )
                     }
                 }

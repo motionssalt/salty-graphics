@@ -4,6 +4,7 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.exponentialDecay
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.detectDragGestures
@@ -73,40 +74,25 @@ fun SaltyRulerSlider(
     val pxPerUnit = tickSpacingPx / stepsPerTick
 
 
-    Column(
+    // V35 control design language: [label pill] [scrub ruler with fixed accent line] [value box].
+    Row(
         modifier = modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(SaltyTokens.spacing.xs)
+        horizontalArrangement = Arrangement.spacedBy(SaltyTokens.spacing.xs),
+        verticalAlignment = Alignment.CenterVertically
     ) {
-        // Label and clickable value pill
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            if (label.isNotEmpty()) {
-                Text(
-                    text = label,
-                    style = SaltyTokens.typography.labelMedium,
-                    color = colors.textSecondary
-                )
-            }
-
-            // Clickable value pill
+        if (label.isNotEmpty()) {
             Box(
                 modifier = Modifier
                     .background(colors.surfaceVariant, shape = shapes.pill)
-                    .clickable { onValueClick?.invoke() }
-                    .padding(horizontal = SaltyTokens.spacing.sm, vertical = SaltyTokens.spacing.xxs)
+                    .padding(horizontal = SaltyTokens.spacing.sm, vertical = SaltyTokens.spacing.xs)
+                    .testTag("ruler_label_pill"),
+                contentAlignment = Alignment.Center
             ) {
-                val formatted = if (step >= 1f) {
-                    internalValue.roundToInt().toString()
-                } else {
-                    String.format("%.1f", internalValue)
-                }
                 Text(
-                    text = if (unit.isNotEmpty()) "$formatted $unit" else formatted,
-                    style = SaltyTokens.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
-                    color = colors.primary
+                    text = label,
+                    style = SaltyTokens.typography.labelMedium,
+                    color = colors.textSecondary,
+                    maxLines = 1
                 )
             }
         }
@@ -114,7 +100,7 @@ fun SaltyRulerSlider(
         // The ruler track
         Box(
             modifier = Modifier
-                .fillMaxWidth()
+                .weight(1f)
                 .height(SaltyTokens.spacing.rulerHeight)
                 .background(colors.surfaceVariant.copy(alpha = 0.5f), shape = shapes.sm)
                 .testTag("ruler_track")
@@ -202,6 +188,25 @@ fun SaltyRulerSlider(
                     cap = StrokeCap.Round
                 )
             }
+        }
+
+        // Rounded value box on the right; tapping it opens exact value entry.
+        Box(
+            modifier = Modifier
+                .background(colors.surfaceVariant, shape = shapes.sm)
+                .border(1.dp, colors.outlineVariant, shapes.sm)
+                .clickable { onValueClick?.invoke() }
+                .padding(horizontal = SaltyTokens.spacing.sm, vertical = SaltyTokens.spacing.xs)
+                .testTag("ruler_value_box"),
+            contentAlignment = Alignment.Center
+        ) {
+            val formatted = if (step >= 1f) internalValue.roundToInt().toString() else String.format("%.1f", internalValue)
+            Text(
+                text = if (unit.isNotEmpty()) "$formatted $unit" else formatted,
+                style = SaltyTokens.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
+                color = colors.primary,
+                maxLines = 1
+            )
         }
     }
 }
