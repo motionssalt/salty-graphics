@@ -20,4 +20,8 @@ enum class PreviewQuality(val displayName: String, val scaleFactor: Float) {
         TWO_THIRDS, THREE_QUARTERS -> FULL
         FULL, HIGH -> QUARTER
     }
+
+    /** The one place the preview render-target size is computed (canvas drawing and the settings diagnostic share it). */
+    fun proxySize(canvasW: Int, canvasH: Int): Pair<Int, Int> =
+        maxOf(1, Math.round(canvasW * scaleFactor)) to maxOf(1, Math.round(canvasH * scaleFactor))
 }

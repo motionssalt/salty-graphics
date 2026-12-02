@@ -911,8 +911,7 @@ fun CanvasView(
                     // Render layers into an off-screen proxy bitmap sized according to scaleFactor,
                     // then draw proxy bitmap scaled back up to canvas bounds with nearest/low filtering
                     // so pixel detail visibly drops at lower proxy resolutions.
-                    val proxyW = maxOf(1, (canvasW * qScale).roundToInt())
-                    val proxyH = maxOf(1, (canvasH * qScale).roundToInt())
+                    val (proxyW, proxyH) = previewQuality.proxySize(canvasW.roundToInt(), canvasH.roundToInt())
                     var proxyBmp: Bitmap? = null
                     try {
                         proxyBmp = Bitmap.createBitmap(proxyW, proxyH, Bitmap.Config.ARGB_8888)
@@ -983,10 +982,7 @@ fun CanvasView(
 
                         // Draw proxy bitmap onto main canvas over [topLeft, topLeft + (scaledW, scaledH)]
                         val destRect = RectF(topLeft.x, topLeft.y, topLeft.x + scaledW, topLeft.y + scaledH)
-                        val blitPaint = NativePaint().apply {
-                            isFilterBitmap = false // Preserves downsampled pixel resolution without blurry smoothing
-                        }
-                        nativeCanvas.drawBitmap(proxyBmp, null, destRect, blitPaint)
+                        PreviewProxy.blit(nativeCanvas, proxyBmp, destRect)
                     } catch (oom: OutOfMemoryError) {
                         // Fallback gracefully to direct active layers if proxy allocation fails
                         drawActiveLayers(nativeCanvas, alphaMult = 1.0f)

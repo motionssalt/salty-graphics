@@ -71,7 +71,7 @@ object ProjectSettingsFeature {
             readouts = listOf(
                 FeatureReadoutDef("preview_dimensions") { doc, _ ->
                     val quality = doc.editorSettings.defaultPreviewQuality
-                    "Preview render: ${(doc.canvasSize.width * quality.scaleFactor).toInt()} × ${(doc.canvasSize.height * quality.scaleFactor).toInt()} px (${quality.displayName})"
+                    quality.proxySize(doc.canvasSize.width, doc.canvasSize.height).let { (w, h) -> "Preview render: $w × $h px (${quality.displayName})" }
                 },
                 FeatureReadoutDef("canvas_dimensions") { doc, _ -> "Canvas: ${doc.canvasSize.width} × ${doc.canvasSize.height} px" },
                 FeatureReadoutDef("aspect_ratio") { doc, _ ->
