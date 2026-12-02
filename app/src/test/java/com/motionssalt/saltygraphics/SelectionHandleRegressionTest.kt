@@ -115,7 +115,9 @@ class SelectionHandleRegressionTest {
         val doc=ProjectDocument(layers=listOf(text,group))
         val b=layerSelectionBounds(context,doc,text)
         assertEquals(selectionTextPaint(context,text.textData!!).measureText("WWW iii"),b.width,.01f)
-        assertEquals(-200f,b.left,.01f)
+        // V52: FREE mode renders the block at -width/2 (TextLayoutEngine.drawTextLayout uses boxW = totalWidth),
+        // so the box starts there, not at the unused default 400 px box edge the old bounds assumed.
+        assertEquals(-b.width/2f,b.left,.01f)
         val g=layerSelectionBounds(context,doc,group)
         assertEquals(280f,g.left,.01f);assertEquals(320f,g.right,.01f)
         assertEquals(-50f,g.top,.01f);assertEquals(50f,g.bottom,.01f)
