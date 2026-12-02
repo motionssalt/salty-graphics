@@ -26,6 +26,7 @@ import com.motionssalt.saltygraphics.uikit.structure.SaltyAccordion
 import com.motionssalt.saltygraphics.uikit.structure.SaltyChoiceRow
 import com.motionssalt.saltygraphics.uikit.structure.SaltyIconRail
 import com.motionssalt.saltygraphics.uikit.structure.SaltyRailItem
+import com.motionssalt.saltygraphics.uikit.structure.SaltyXYReadout
 import com.motionssalt.saltygraphics.uikit.structure.SaltyStrokeGlyph
 import org.junit.Assert.*
 import org.junit.Rule
@@ -150,6 +151,18 @@ class ControlDesignLanguageTest {
             compose.onNodeWithTag("blend_mode_ALPHA_CUTOUT_INWARD").performClick()
             compose.runOnIdle { assertEquals(BlendMode.ALPHA_CUTOUT_INWARD, mode) }
             compose.onNodeWithTag("blend_mode_ALPHA_CUTOUT_INWARD_check", useUnmergedTree = true).assertExists()
+        } finally { host.pause().stop().destroy() }
+    }
+
+    @Test fun xyReadoutStacksXAboveY() {
+        val host = Robolectric.buildActivity(ComponentActivity::class.java).setup()
+        host.get().setContent { MaterialTheme { Box(Modifier.requiredSize(200.dp, 100.dp)) { SaltyXYReadout("12", "-4") } } }
+        try {
+            compose.onNodeWithText("X: 12").assertIsDisplayed()
+            compose.onNodeWithText("Y: -4").assertIsDisplayed()
+            val x = compose.onNodeWithTag("xy_readout_x").fetchSemanticsNode().boundsInRoot
+            val y = compose.onNodeWithTag("xy_readout_y").fetchSemanticsNode().boundsInRoot
+            assertTrue(y.top >= x.bottom - 1f)
         } finally { host.pause().stop().destroy() }
     }
 }

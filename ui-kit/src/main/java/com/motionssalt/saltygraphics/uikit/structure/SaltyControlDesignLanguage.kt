@@ -216,3 +216,19 @@ internal fun DrawScope.drawStrokeGlyph(glyph: SaltyStrokeGlyph, tint: Color) {
         }
     }
 }
+
+/** Compact stacked `X:` / `Y:` readout for 2D position and offset controls. */
+@Composable
+fun SaltyXYReadout(x: String, y: String, modifier: Modifier = Modifier) {
+    val colors = SaltyTokens.colors
+    Column(
+        modifier = modifier
+            .background(colors.surfaceVariant, SaltyTokens.shapes.sm)
+            .border(1.dp, colors.outlineVariant, SaltyTokens.shapes.sm)
+            .padding(horizontal = SaltyTokens.spacing.sm, vertical = SaltyTokens.spacing.xs)
+            .testTag("xy_readout")
+    ) {
+        Text("X: $x", style = SaltyTokens.typography.labelSmall, color = colors.primary, modifier = Modifier.testTag("xy_readout_x"))
+        Text("Y: $y", style = SaltyTokens.typography.labelSmall, color = colors.primary, modifier = Modifier.testTag("xy_readout_y"))
+    }
+}
