@@ -904,7 +904,7 @@
         "id": "V28",
         "title": "Eyedropper in the color picker (library component)",
         "status": "done",
-        "notes": "EyedropperLoupeOverlay added for live canvas color sampling with magnified loupe reticle. Verified in EyedropperSamplingTest."
+        "notes": "EyedropperLoupeOverlay added for live canvas color sampling with magnified loupe reticle. Verified in EyedropperSamplingTest.\n2026-12-02 s12 reopened finding: loupe existed but nothing sampled the canvas. Wired SaltyEyedropperHost + CanvasView sampling (EyedropperSampler). Host/sampler unit-tested; real canvas drag not device-verified."
       },
       {
         "id": "V29",
@@ -933,8 +933,8 @@
       {
         "id": "V33",
         "title": "Modern color picker with eyedropper (tracker #2, extends V28)",
-        "status": "pending",
-        "notes": "Bottom-panel page: top fill tabs (None, Solid, Gradient, Image), compact 3-column picker (HSV square, circular hue ring with #HEX and Alpha%, vertical checkered alpha slider), right-side tool rail (eyedropper, wheel/box, swatches), swatch palette view. No popups or full-screen overlays. [s4] SaltyModernColorPicker + SaltyColorMath + tests added and green (1e326ff); NOT yet wired replacing SaltyColorPicker usages.\nPaused: waiting for V0 acceptance."
+        "status": "done",
+        "notes": "Bottom-panel page: top fill tabs (None, Solid, Gradient, Image), compact 3-column picker (HSV square, circular hue ring with #HEX and Alpha%, vertical checkered alpha slider), right-side tool rail (eyedropper, wheel/box, swatches), swatch palette view. No popups or full-screen overlays. [s4] SaltyModernColorPicker + SaltyColorMath + tests added and green (1e326ff); NOT yet wired replacing SaltyColorPicker usages.\nPaused: waiting for V0 acceptance.\n2026-12-02 s12: SaltyColorPickerPage now hosts SaltyModernColorPicker (no fill tabs on plain colour pages), one commit per gesture, hex+Set hex, Transparent, SaltySwatchStore, rail eyedropper. ColorPickerPageTest found+fixed a collapsed alpha rail (rail height from measured SV square). CI d3ebd2b green."
       },
       {
         "id": "V34",
@@ -1167,8 +1167,8 @@
       "V52: no device check of the multi-line text selection box.",
       "V53: plainTapOnTheHandleDoesNotReorder was merged into the flow test because it hit an order-dependent Compose idle leak in the shared Robolectric JVM (passes isolated)."
     ],
-    "last_updated": "2026-12-02T08:19:07Z",
-    "last_session_note": "s12: V45/V46/V53 done and CI green. Next: V33 wire picker, V35, V36, V0 acceptance, V37 release.",
+    "last_updated": "2026-12-02T09:34:39Z",
+    "last_session_note": "s12: V33+eyedropper green (d3ebd2b). Remaining: V35, V36, V0 acceptance, V37 release.",
     "verification_pending": false,
     "verification": {
       "scope": "Full Fix Round 4 acceptance test suite and release build",
