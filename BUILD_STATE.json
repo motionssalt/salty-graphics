@@ -1157,7 +1157,8 @@
       "2026-11-12: Follow V0-first order. Preserve inherited implementation notes, reopen unsupported whole-item acceptance, track amended checks explicitly under V36. Use existing test workflow and no emulator/build-screenshot iteration.",
       "Verified 973c342 with Actions 43209833401 before handoff; check off only Shape & Shape Settings migration. Keep V0 in_progress and publish no premature release for a partial scaffold checkpoint.",
       "2026-11-15: Keep V0 open despite green 286-test partial checkpoint. Accept only the production gradient/vector registered overlay wiring and hidden strict developer sample with actual UI/history evidence; remaining migrations/adapters/dependency boundary/goldens remain explicit. Do not publish a premature round release.",
-      "V46: .sg project export keeps the remembered-folder / SAF route; only image export uses direct MediaStore saving. The old Save Location card moved into the .sg card."
+      "V46: .sg project export keeps the remembered-folder / SAF route; only image export uses direct MediaStore saving. The old Save Location card moved into the .sg card.",
+      "Intermediate checkpoint release v1.0.63 (built from d3ebd2b + state) published with V45/V46/V53/V33/eyedropper; V35, V36, V0 acceptance and the final V37 release remain."
     ],
     "known_issues": [
       "2026-11-15 verified partial V0 scope: gradient/vector production overlay dispatch and working hidden developer sample pass Actions 43703561698. Remaining V0: selection registry entry still has placeholder bindings; several built-in registered custom controls (media grid/trackpad/history summary) are not complete production adapters; remaining registration-only panels/screens, strict dependency/API boundary and full every-component/state/theme golden matrix remain. Existing vector gesture geometry/visibility and all later V/E acceptance are not certified by this checkpoint. V8/V30 Effects-only pipeline work is pending; no phone testing or signed release acceptance claimed.",
@@ -1167,8 +1168,8 @@
       "V52: no device check of the multi-line text selection box.",
       "V53: plainTapOnTheHandleDoesNotReorder was merged into the flow test because it hit an order-dependent Compose idle leak in the shared Robolectric JVM (passes isolated)."
     ],
-    "last_updated": "2026-12-02T09:34:39Z",
-    "last_session_note": "s12: V33+eyedropper green (d3ebd2b). Remaining: V35, V36, V0 acceptance, V37 release.",
+    "last_updated": "2026-12-02T09:39:24Z",
+    "last_session_note": "s12: published checkpoint release v1.0.63. Remaining: V35, V36, V0 acceptance, final V37 release + report.",
     "verification_pending": false,
     "verification": {
       "scope": "Full Fix Round 4 acceptance test suite and release build",

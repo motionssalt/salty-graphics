@@ -187,3 +187,6 @@ Never delete or rewrite entries; a wrong finding gets a new entry saying so.
 - Isolated dispatch 46835415764 (filter on the single plainTapOnTheHandleDoesNotReorder test) PASSED => the AppNotIdleException in the full run is an order-dependent leak from an earlier test in the same Robolectric JVM, not a V53 defect.
 - Decision (FAST MODE rule: tooling failing twice -> simplest workaround): the plain-tap-does-not-reorder assertion is now step 4b inside addToggleExpandReorderAndDeleteThroughTheRealFlow; the separate test is removed. Behaviour coverage is unchanged. Logged in known_issues.
 - Intent: push, run full CI, then finish V53 and move on to V45/V46/V33/V35/V36/V37.
+
+## 2026-12-02 (s12) checkpoint release
+- Release workflow run 46852407361 succeeded: v1.0.63 (arm64, armv7, x86_64, universal). Round not complete: V35, V36, V0 acceptance, V37 outstanding.
