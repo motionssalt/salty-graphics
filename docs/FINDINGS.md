@@ -182,3 +182,8 @@ Never delete or rewrite entries; a wrong finding gets a new entry saying so.
 ## 2026-12-02T08:20:00Z (s11) V53 triage result
 - Full run 46834081502 (96cf779): 388 passed, 1 failed. The earlier HoldToSelect "multithreaded SnapshotStateObserver" failure did NOT reproduce (flake, not V53). The thumbnail finder fix works (flow test passes, including drag reorder, enable switch and delete).
 - Remaining: EffectStackFlowTest.plainTapOnTheHandleDoesNotReorder, deterministic AppNotIdleException at EffectStackFlowTest.kt:93 (`Close Layers` click, i.e. BEFORE any effect code; same steps pass in the flow test). Hypothesis: order-dependent leak from the first test in the same JVM. Experiment: isolated run of this one test (first isolated dispatch 46834751130 died on a Maven fetch of robolectric android-all = infra flake, no information).
+
+## 2026-12-02 (Claude session 12) V53 handle-tap test
+- Isolated dispatch 46835415764 (filter on the single plainTapOnTheHandleDoesNotReorder test) PASSED => the AppNotIdleException in the full run is an order-dependent leak from an earlier test in the same Robolectric JVM, not a V53 defect.
+- Decision (FAST MODE rule: tooling failing twice -> simplest workaround): the plain-tap-does-not-reorder assertion is now step 4b inside addToggleExpandReorderAndDeleteThroughTheRealFlow; the separate test is removed. Behaviour coverage is unchanged. Logged in known_issues.
+- Intent: push, run full CI, then finish V53 and move on to V45/V46/V33/V35/V36/V37.

@@ -66,6 +66,13 @@ class EffectStackFlowTest : FillEditorFixture() {
             compose.onNodeWithTag("effect_switch_$glow").performClick()
             compose.waitUntil(10000) { saved().first { it.effectId == glow }.isEnabled }
 
+            // 4b. A plain tap on the handle must not reorder (folded in here: as a separate test it hit an
+            // order-dependent AppNotIdleException in the shared Robolectric JVM, see docs/FINDINGS.md).
+            val before = saved().map { it.effectId }
+            compose.onNodeWithTag("effect_handle_$glow", useUnmergedTree = true).performScrollTo().performTouchInput { click() }
+            compose.waitForIdle()
+            assertEquals(before, saved().map { it.effectId })
+
             // 5. Long-press and drag the handle to the top: one reorder commit, stack order follows.
             val handle = compose.onNodeWithTag("effect_handle_$glow", useUnmergedTree = true)
             handle.performScrollTo()
@@ -82,23 +89,6 @@ class EffectStackFlowTest : FillEditorFixture() {
             compose.onNodeWithContentDescription("Remove Deep Glow").performScrollTo().performClick()
             compose.waitUntil(10000) { saved().none { it.effectId == glow } }
             noWindows()
-        }
-    }
-
-    @Test fun plainTapOnTheHandleDoesNotReorder() {
-        val layer = Layer(id = "fx", name = "Tap target", type = LayerType.SHAPE, shapeData = ShapeData(width = 80f, height = 80f))
-        withEditorFixture(listOf(layer)) { id, repo ->
-            compose.onNodeWithContentDescription("Layers").performClick()
-            compose.onNodeWithText(layer.name).performClick()
-            compose.onNodeWithContentDescription("Close Layers").performClick()
-            compose.onNodeWithText("Effects").performClick()
-            compose.onNodeWithTag("add_effect_button").performClick()
-            compose.onNodeWithTag("effect_library_tile_$glow").performClick()
-            compose.waitUntil(10000) { runBlocking { repo.getProject(id)!!.findLayerById("fx")!!.effects.any { it.effectId == glow } } }
-            val before = runBlocking { repo.getProject(id)!!.findLayerById("fx")!!.effects.map { it.effectId } }
-            compose.onNodeWithTag("effect_handle_$glow", useUnmergedTree = true).performScrollTo().performTouchInput { click() }
-            compose.waitForIdle()
-            assertEquals(before, runBlocking { repo.getProject(id)!!.findLayerById("fx")!!.effects.map { it.effectId } })
         }
     }
 }
