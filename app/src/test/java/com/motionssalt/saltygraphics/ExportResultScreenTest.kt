@@ -3,6 +3,7 @@ package com.motionssalt.saltygraphics
 import android.graphics.Bitmap
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.*
@@ -47,7 +48,7 @@ class ExportResultScreenTest {
         val session = ExportSaveSession(sink, "Poster", "png", "image/png") { byteArrayOf(1, 2, 3) }
         compose.setContent {
             MaterialTheme {
-                var state by mutableStateOf<ExportSaveState>(ExportSaveState.NotSaved)
+                var state by remember { mutableStateOf<ExportSaveState>(ExportSaveState.NotSaved) }
                 SaltyExportResultScreen(
                     preview = bmp,
                     outputWidth = 64,
