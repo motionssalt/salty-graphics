@@ -205,3 +205,7 @@ Never delete or rewrite entries; a wrong finding gets a new entry saying so.
 - V35 gap closed: FeatureSectionDef.railIcon. When 2+ sections of a page declare an icon, ScaffoldFeaturePage shows SaltyIconRail on the right (tag scaffold_icon_rail) and one section at a time; pages without icons are unchanged. Test: ScaffoldIconRailTest. Persistent left Back = the SaltyPanelPage header back arrow, which is already on the left edge of every drilled page including the colour and numeric pages; no separate button added (decision).
 - Tooling: sandbox can clone/push with a one-off http.extraheader (token never in remote URL or config); a single tool call is limited to 300 s, so poll runs in slices of under 240 s.
 - Intent: CI on e122b13 (run 46896385623); if green, dispatch the release workflow (V37).
+
+## 2026-12-02 (Claude session 15) V0 binding audit
+- State on resume: CI green on e122b13 (run 46896385623); release v1.0.64 already published from d917325 (run 46898304922). Remaining: V0 acceptance, V37 bookkeeping.
+- Intent: add ProductionFeatureBindingAuditTest (audits all 6 production FeatureCatalogs: title, icon, unique ids, typed binding path on every control, no feature renderer, no CUSTOM type, slider default in range). Push, read CI. Sandbox has no Android SDK, CI is the compiler.
