@@ -24,6 +24,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -87,6 +88,8 @@ fun SaltyModernColorPicker(
     }
     val current = SaltyColorMath.hsvToArgb(hue, sat, value, alpha)
     fun commit() { latestCommit(lastEmitted) }
+    var squareHeightPx by remember { mutableIntStateOf(0) }
+    val density = androidx.compose.ui.platform.LocalDensity.current
 
     Column(modifier.fillMaxWidth().testTag("modern_color_picker"), verticalArrangement = Arrangement.spacedBy(spacing.md)) {
         if (showFillTabs) {
@@ -140,10 +143,10 @@ fun SaltyModernColorPicker(
                     }
                 } else {
                     // IntrinsicSize.Min: inside the vertically scrolling panel the rail must still get the row height.
-                    Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(spacing.sm)) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(spacing.sm)) {
                         // Column 1: saturation / brightness square with reticle
                         Box(
-                            Modifier.weight(1f).aspectRatio(1f).clip(shapes.sm).testTag("sv_square")
+                            Modifier.weight(1f).aspectRatio(1f).onSizeChanged { squareHeightPx = it.height }.clip(shapes.sm).testTag("sv_square")
                                 .pointerInput(Unit) {
                                     fun at(p: Offset) {
                                         sat = (p.x / size.width).coerceIn(0f, 1f)
@@ -205,7 +208,7 @@ fun SaltyModernColorPicker(
                         }
                         // Column 3: vertical checkered alpha slider
                         Box(
-                            Modifier.width(SaltyTokens.spacing.xl).fillMaxHeight().clip(shapes.sm).testTag("alpha_rail")
+                            Modifier.width(SaltyTokens.spacing.xl).height(with(density) { squareHeightPx.toDp() }).clip(shapes.sm).testTag("alpha_rail")
                                 .pointerInput(Unit) {
                                     detectTapGestures {
                                         alpha = 1f - (it.y / size.height).coerceIn(0f, 1f); emit(); commit()

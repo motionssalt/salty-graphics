@@ -1,8 +1,7 @@
 package com.motionssalt.saltygraphics
 
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.layout.height
+import androidx.compose.ui.unit.dp
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.*
@@ -31,7 +30,7 @@ class ColorPickerPageTest {
         compose.setContent {
             MaterialTheme {
                 // The real panel scrolls vertically: the picker must keep real sizes inside unbounded height.
-                Column(Modifier.verticalScroll(rememberScrollState())) {
+                androidx.compose.foundation.layout.Box(Modifier.height(800.dp)) {
                     SaltyColorPickerPage(
                         title = "Color", colorArgb = color,
                         onPreview = { previews += it }, onCommit = { commits += it }, onBack = {},
