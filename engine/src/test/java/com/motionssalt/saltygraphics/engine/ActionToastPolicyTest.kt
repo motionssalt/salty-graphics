@@ -28,6 +28,17 @@ class ActionToastPolicyTest {
         )
         for (id in discrete) assertEquals(id.toLabel(), ActionToastPolicy.messageFor(id))
         assertNotNull(ActionToastPolicy.messageFor("Duplicate Layer"))
+        // Recorded-by-description paths in EditorScreen (unknown verbs must still toast).
+        for (d in listOf("Rasterize Layers", "Rasterize Group", "Duplicate and rasterize layers", "Toggle Lock", "Toggle Visibility",
+            "Paste Properties (All)", "Add Text Layer", "Ungroup Layers", "Rename Layer")) {
+            assertEquals(d, ActionToastPolicy.messageFor(d))
+        }
+        // Quick align / fit / reset actions (QuickTransformAction labels) toast.
+        for (a in listOf("Align Left", "Align Vertical Center", "Fit to Composition", "Fill Composition", "Stretch to Composition", "Reset to Actual Size")) {
+            assertNotNull(a, ActionToastPolicy.messageFor(ActionIdentity(a.substringBefore(' '), "Logo")))
+        }
+        // Effect stack operations.
+        for (v in listOf("Add", "Remove", "Turn on", "Turn off", "Move earlier", "Move later")) assertNotNull(v, ActionToastPolicy.messageFor(ActionIdentity(v, "Blur")))
     }
 
     @Test fun continuousAdjustmentsNeverToast() {
@@ -45,6 +56,12 @@ class ActionToastPolicyTest {
         )
         for (id in continuous) assertNull(id.toLabel(), ActionToastPolicy.messageFor(id))
         assertNull(ActionToastPolicy.messageFor("Move Layer"))
+        // Description-recorded continuous commits and repeated precision nudges.
+        for (d in listOf("Transform Layer", "Resize Text Box", "Edit vector points", "Update Blending", "Update Mask", "Update Text Settings", "Nudge Logo")) {
+            assertNull(d, ActionToastPolicy.messageFor(d))
+        }
+        assertNull(ActionToastPolicy.messageFor(ActionIdentity("Nudge", "Logo")))
+        assertNull(ActionToastPolicy.messageFor(ActionIdentity("Transform", "Logo")))
     }
 
     @Test fun deleteAndImportKeepTheirOwnToasts() {

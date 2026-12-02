@@ -1125,8 +1125,8 @@
       {
         "id": "V52",
         "title": "Text layer bounding box must fit edited multiline text (tracker #9, bug, reopened)",
-        "status": "pending",
-        "notes": "Appended from the newer round 4 prompt (session s5). See prompt section 4. [s9] Cause: non-editing TEXT selection bounds measured the whole string as one line. Fix: engine TextBlockGeometry from the laid-out block; TextBlockGeometryTest. Not marked done: awaiting CI, no device check."
+        "status": "done",
+        "notes": "Appended from the newer round 4 prompt (session s5). See prompt section 4. [s9] Cause: non-editing TEXT selection bounds measured the whole string as one line. Fix: engine TextBlockGeometry from the laid-out block; TextBlockGeometryTest. Not marked done: awaiting CI, no device check. [s9] CI green c89d2a7. Not verified on a device (known issue)."
       },
       {
         "id": "V53",
@@ -1162,7 +1162,8 @@
       "2026-11-15 verified partial V0 scope: gradient/vector production overlay dispatch and working hidden developer sample pass Actions 43703561698. Remaining V0: selection registry entry still has placeholder bindings; several built-in registered custom controls (media grid/trackpad/history summary) are not complete production adapters; remaining registration-only panels/screens, strict dependency/API boundary and full every-component/state/theme golden matrix remain. Existing vector gesture geometry/visibility and all later V/E acceptance are not certified by this checkpoint. V8/V30 Effects-only pipeline work is pending; no phone testing or signed release acceptance claimed.",
       "Structure-component goldens (tiles, rows, progress, empty state) parked: golden helper unreliable under Robolectric (see FINDINGS 2026-12-01).",
       "V33 picker not yet wired into Fill/Border/Shadow colour flows; V35 not started; V36 amendment checks and V24 final audit run not done.",
-      "V24: no phone verification of keyboard reflow or full route walkthrough."
+      "V24: no phone verification of keyboard reflow or full route walkthrough.",
+      "V52: no device check of the multi-line text selection box."
     ],
     "last_updated": "2026-12-02T05:08:30Z",
     "last_session_note": "V0 remains open. Inherited red CI isolated to locked Transform feedback after routine action toasts filled the shared queue. Added immediate feedback for locked Transform actions and a production saturated-queue regression. Await the replacement main run before continuing the V0 binding and golden audits. No release. || s9 (Claude, after genspark_dev): rebased on 1415f6d; V50/V51 done, V49/V52 implemented pending CI on 3d6b7d8. Two builders push to this repo; always fetch before pushing.",
