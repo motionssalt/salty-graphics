@@ -58,7 +58,9 @@ data class FeatureControlDef<T>(
 data class FeatureSectionDef(
     val id: String,
     val title: String? = null,
-    val controls: List<FeatureControlDef<*>>
+    val controls: List<FeatureControlDef<*>>,
+    /** V35: when two or more sections of a page declare an icon, the scaffold shows a vertical icon rail and one section at a time. */
+    val railIcon: ImageVector? = null
 )
 
 data class FeatureReadoutDef(val id: String, val text: (ProjectDocument, String?) -> String)

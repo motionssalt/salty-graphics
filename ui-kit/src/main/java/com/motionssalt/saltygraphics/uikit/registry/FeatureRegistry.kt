@@ -161,33 +161,52 @@ fun ScaffoldFeaturePage(
                 onDismiss = { numericControlId = null })
         }
     }) {
-        page.sections.forEach { section ->
-            SaltySection(title = section.title) {
-                section.controls.forEach { control ->
-                    if (control.isVisible?.invoke(document, layerId) != false) {
-                        key(feature.id, pageId, layerId, control.id) {
-                            val enabled = feature.enabledCondition(document, setOfNotNull(layerId)) &&
-                                control.isEnabled(document, layerId) &&
-                                (control.binding.path?.exists?.invoke(document, layerId) ?: true)
-                            // Consume pointer input above disabled children and expose disabled semantics.
-                            val stateModifier = if (enabled) Modifier else Modifier.alpha(.38f)
-                                .semantics { disabled() }.pointerInput(Unit) {
-                                    awaitPointerEventScope { while (true) {
-                                        awaitPointerEvent(PointerEventPass.Initial).changes.forEach { it.consume() }
-                                    } }
+        val railSections = page.sections.filter { it.railIcon != null }
+        val useRail = railSections.size >= 2
+        var railSelected by remember(feature.id, pageId, layerId) { mutableStateOf(railSections.firstOrNull()?.id) }
+        val visibleSections = if (useRail) page.sections.filter { it.railIcon == null || it.id == railSelected } else page.sections
+        @Composable fun SectionsBody() {
+                visibleSections.forEach { section ->
+                    SaltySection(title = section.title) {
+                        section.controls.forEach { control ->
+                            if (control.isVisible?.invoke(document, layerId) != false) {
+                                key(feature.id, pageId, layerId, control.id) {
+                                    val enabled = feature.enabledCondition(document, setOfNotNull(layerId)) &&
+                                        control.isEnabled(document, layerId) &&
+                                        (control.binding.path?.exists?.invoke(document, layerId) ?: true)
+                                    // Consume pointer input above disabled children and expose disabled semantics.
+                                    val stateModifier = if (enabled) Modifier else Modifier.alpha(.38f)
+                                        .semantics { disabled() }.pointerInput(Unit) {
+                                            awaitPointerEventScope { while (true) {
+                                                awaitPointerEvent(PointerEventPass.Initial).changes.forEach { it.consume() }
+                                            } }
+                                        }
+                                    Box(Modifier.testTag("control_${control.id}").then(stateModifier)) {
+                                        RenderBoundControl(control, document, layerId,
+                                            onCommit = { if (enabled) commit(it) },
+                                            onPreview = { if (enabled) update(it) },
+                                            onCancel = { cancel() },
+                                            onOpenColor = { if (enabled) colorControlId = control.id },
+                                            onOpenValue = { if (enabled) { cancel(); numericControlId = control.id } })
+                                    }
                                 }
-                            Box(Modifier.testTag("control_${control.id}").then(stateModifier)) {
-                                RenderBoundControl(control, document, layerId,
-                                    onCommit = { if (enabled) commit(it) },
-                                    onPreview = { if (enabled) update(it) },
-                                    onCancel = { cancel() },
-                                    onOpenColor = { if (enabled) colorControlId = control.id },
-                                    onOpenValue = { if (enabled) { cancel(); numericControlId = control.id } })
                             }
                         }
                     }
                 }
+        }
+        if (useRail) {
+            Row(Modifier.fillMaxWidth()) {
+                Column(Modifier.weight(1f)) { SectionsBody() }
+                SaltyIconRail(
+                    items = railSections.map { SaltyRailItem(it.id, it.title ?: it.id, it.railIcon!!) },
+                    selectedId = railSelected,
+                    onSelect = { railSelected = it },
+                    modifier = Modifier.testTag("scaffold_icon_rail")
+                )
             }
+        } else {
+            SectionsBody()
         }
         page.readouts.forEach { readout ->
             Text(readout.text(document, layerId), style = SaltyTokens.typography.bodySmall,
