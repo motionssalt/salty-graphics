@@ -28,6 +28,7 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import com.motionssalt.saltygraphics.uikit.controls.SaltyHaptics
+import com.motionssalt.saltygraphics.uikit.controls.SaltyEyedropperHost
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.semantics
@@ -166,6 +167,34 @@ fun CanvasView(
                     val effZoom = currentFit * currentZoom
                     if (!effZoom.isFinite() || effZoom <= 0f) return@saltyAwaitEachGesture
                     val screenCenter = Offset(size.width/2f+currentPan.x,size.height/2f+currentPan.y)
+                    // V28/V33 eyedropper: while the colour page asked for it, a touch samples the composite instead of editing.
+                    val eyeRequest = SaltyEyedropperHost.request
+                    if (eyeRequest != null) {
+                        val w = activeDoc.canvasSize.width
+                        val h = activeDoc.canvasSize.height
+                        val scale = minOf(1f, 1024f / maxOf(w, h))
+                        val sw = maxOf(1, (w * scale).toInt()); val sh = maxOf(1, (h * scale).toInt())
+                        val composite = EyedropperSampler.composite(context, activeDoc, sw, sh)
+                        fun sampleAt(p: Offset): Long {
+                            val dx = (p.x - screenCenter.x) / effZoom + w / 2f
+                            val dy = (p.y - screenCenter.y) / effZoom + h / 2f
+                            return EyedropperSampler.pixel(composite, (dx * scale).toInt(), (dy * scale).toInt())
+                        }
+                        down.consume()
+                        var last = sampleAt(down.position)
+                        eyeRequest.onSample(last, false)
+                        while (true) {
+                            val ev = awaitPointerEvent()
+                            val ch = ev.changes.firstOrNull { it.id == down.id } ?: break
+                            ch.consume()
+                            last = sampleAt(ch.position)
+                            if (ch.changedToUpIgnoreConsumed()) break
+                            eyeRequest.onSample(last, false)
+                        }
+                        eyeRequest.onSample(last, true)
+                        SaltyEyedropperHost.finish()
+                        return@saltyAwaitEachGesture
+                    }
                     fun documentPoint(p: Offset) = SelectionPoint((p.x-screenCenter.x)/effZoom,(p.y-screenCenter.y)/effZoom)
                     val downPoint = documentPoint(down.position)
                     var target = selectionProxy(context,activeDoc,currentSelectedIds)

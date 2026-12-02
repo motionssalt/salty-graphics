@@ -7,6 +7,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createComposeRule
 import com.motionssalt.saltygraphics.uikit.controls.SaltyColorPickerPage
+import com.motionssalt.saltygraphics.uikit.controls.SaltyEyedropperHost
 import org.junit.Assert.*
 import org.junit.Rule
 import org.junit.Test
@@ -92,5 +93,34 @@ class ColorPickerPageTest {
         compose.onAllNodesWithTag("transparent_color").assertCountEquals(0)
         compose.onNodeWithTag("rail_eyedropper").performClick()
         compose.runOnIdle { assertEquals(1, eyedropper) }
+    }
+
+    @Test fun railEyedropperStartsTheCanvasHostAndSamplesPreviewThenCommitOnce() {
+        compose.setContent {
+            MaterialTheme {
+                androidx.compose.foundation.layout.Box(Modifier.height(800.dp)) {
+                    SaltyColorPickerPage(title = "Color", colorArgb = 0xFF000000L,
+                        onPreview = { previews += it }, onCommit = { commits += it }, onBack = {})
+                }
+            }
+        }
+        assertNull(SaltyEyedropperHost.request)
+        compose.onNodeWithTag("rail_eyedropper").performClick()
+        val req = SaltyEyedropperHost.request
+        assertNotNull(req)
+        compose.runOnIdle {
+            req!!.onSample(0xFF2979FFL, false)
+            assertTrue(commits.isEmpty())
+            req.onSample(0xFF2979FFL, true)
+            assertEquals(listOf(0xFF2979FFL), commits)
+            assertEquals(0xFF2979FFL, previews.last())
+        }
+    }
+
+    @Test fun samplerClampsToTheCanvasEdges() {
+        val bmp = android.graphics.Bitmap.createBitmap(4, 4, android.graphics.Bitmap.Config.ARGB_8888)
+        bmp.setPixel(3, 3, 0xFF112233.toInt())
+        assertEquals(0xFF112233L, com.motionssalt.saltygraphics.ui.editor.EyedropperSampler.pixel(bmp, 99, 99))
+        assertEquals(0L, com.motionssalt.saltygraphics.ui.editor.EyedropperSampler.pixel(bmp, -5, -5))
     }
 }

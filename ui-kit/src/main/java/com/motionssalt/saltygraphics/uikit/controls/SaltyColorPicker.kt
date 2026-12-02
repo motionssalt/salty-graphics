@@ -381,10 +381,19 @@ fun SaltyColorPickerPage(
     supportsAlpha: Boolean = true,
     supportsTransparent: Boolean = true,
     applyLabel: String = "Set hex",
-    onEyedropper: () -> Unit = {},
+    onEyedropper: (() -> Unit)? = null,
     onCancel: () -> Unit = {}
 ) {
     val colors = SaltyTokens.colors
+    // Leaving the page (or the colour changing target) always ends a pending canvas eyedropper.
+    DisposableEffect(Unit) { onDispose { SaltyEyedropperHost.cancel() } }
+    val startEyedropper: () -> Unit = onEyedropper ?: {
+        SaltyEyedropperHost.start { c, final ->
+            val v = if (supportsAlpha) c else c or 0xFF000000L
+            onPreview(v)
+            if (final) onCommit(v)
+        }
+    }
     var hexInput by remember(colorArgb) { mutableStateOf(String.format(java.util.Locale.US, "%08X", colorArgb)) }
     val cleanHex = hexInput.removePrefix("#").trim()
     val parsedHex = cleanHex.takeIf { (it.length == 6 || it.length == 8) && it.all { c -> c in "0123456789abcdefABCDEF" } }
@@ -398,7 +407,7 @@ fun SaltyColorPickerPage(
             showFillTabs = false,
             swatches = SaltySwatchStore.swatches,
             onSwatchesChange = { SaltySwatchStore.swatches = it },
-            onEyedropper = onEyedropper
+            onEyedropper = startEyedropper
         )
         SaltyTextField(
             value = hexInput,
