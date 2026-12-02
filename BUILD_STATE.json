@@ -303,7 +303,7 @@
         "id": "R10",
         "title": "Text options (reference: Keyflaw's Text options)",
         "status": "done",
-        "notes": "Implemented Text Options in-panel page inside fixed bottom panel with live text preview, Font selector row leading to Font sub-page, RulerSlider for size, color picker swatch, Left/Center/Right/Justify alignment chips, Free/Paragraph/Fixed/Shrink-fit box mode chips, line spacing (%), letter spacing (‰ em) with reset button, outline stroke toggle/swatch/width slider, and shape/vector path selector with offset slider. Updated CanvasView with native text rendering, outline drawing, and path-following. Verified in FontManagerTest and TextOptionsUITest."
+        "notes": "Implemented Text Options in-panel page inside fixed bottom panel with live text preview, Font selector row leading to Font sub-page, RulerSlider for size, color picker swatch, Left/Center/Right/Justify alignment chips, Free/Paragraph/Fixed/Shrink-fit box mode chips, line spacing (%), letter spacing (\u2030 em) with reset button, outline stroke toggle/swatch/width slider, and shape/vector path selector with offset slider. Updated CanvasView with native text rendering, outline drawing, and path-following. Verified in FontManagerTest and TextOptionsUITest."
       },
       {
         "id": "R11",
@@ -332,7 +332,7 @@
     ],
     "decisions": [
       "Publish releases only on new v* tags; main pushes build and upload artifacts without replacing existing versioned release assets.",
-      "R6: usable portrait workspace gets 40% height clamped 260–340dp and capped at 45%; landscape (width > height) or width >=840dp docks tools right, 40% width clamped 280–360dp and capped at 45%. Insets excluded before sizing. No drag handle or resize."
+      "R6: usable portrait workspace gets 40% height clamped 260\u2013340dp and capped at 45%; landscape (width > height) or width >=840dp docks tools right, 40% width clamped 280\u2013360dp and capped at 45%. Insets excluded before sizing. No drag handle or resize."
     ],
     "known_issues": [
       "R13 and R14 remain pending. Existing .sg repository saves do not yet preserve complete media/font/action-tree portability or expose all requested Save project actions. No new release published.",
@@ -1216,7 +1216,7 @@
         }
       },
       "total_test_executions": 426,
-      "goldens": "6 native production tool-grid PNGs, exact pixel comparison, dark/light × empty/selected/group",
+      "goldens": "6 native production tool-grid PNGs, exact pixel comparison, dark/light \u00d7 empty/selected/group",
       "apks": "universal + arm64-v8a + armeabi-v7a + x86_64 built as CI artifacts; all four signatures match existing stable certificate",
       "release_published": false
     },
@@ -1283,5 +1283,86 @@
       "scope": "V0 partial: typed Border/Shadow page and registration/golden baseline repairs; NOT whole V0 or Round 4 acceptance",
       "release_created": false
     }
+  },
+  "fix_round_5": {
+    "status": "in_progress",
+    "queue": [
+      {
+        "id": "W1",
+        "title": "Nothing pre-injected into effects stack; removed effects stay removed",
+        "status": "pending",
+        "notes": ""
+      },
+      {
+        "id": "W2",
+        "title": "Unlimited duplicates of the same effect (instance ids)",
+        "status": "pending",
+        "notes": ""
+      },
+      {
+        "id": "W3",
+        "title": "Effects actually render on canvas and in export",
+        "status": "pending",
+        "notes": ""
+      },
+      {
+        "id": "W4",
+        "title": "Alpha-aware border, shadow and blending for transparent images",
+        "status": "pending",
+        "notes": ""
+      },
+      {
+        "id": "W5",
+        "title": "All effect controls render inline in the expanded card",
+        "status": "pending",
+        "notes": ""
+      },
+      {
+        "id": "W6",
+        "title": "Real effect thumbnails in the library",
+        "status": "pending",
+        "notes": ""
+      },
+      {
+        "id": "W7",
+        "title": "Layer thumbnails for media layers",
+        "status": "pending",
+        "notes": ""
+      },
+      {
+        "id": "W8",
+        "title": "Delete saved color presets",
+        "status": "pending",
+        "notes": ""
+      },
+      {
+        "id": "W9",
+        "title": "Eyedropper redesign with canvas loupe",
+        "status": "pending",
+        "notes": ""
+      },
+      {
+        "id": "W10",
+        "title": "Text bounding box correct live while editing",
+        "status": "pending",
+        "notes": ""
+      },
+      {
+        "id": "W11",
+        "title": "Quick text styling toggles",
+        "status": "pending",
+        "notes": ""
+      },
+      {
+        "id": "W12",
+        "title": "Verify, release, hand off",
+        "status": "pending",
+        "notes": ""
+      }
+    ],
+    "decisions": [],
+    "known_issues": [],
+    "last_updated": "2026-12-02T18:03:44.596899+00:00",
+    "last_session_note": "Session started: repo cloned, access verified (200, push permission). Reading code for W1."
   }
 }

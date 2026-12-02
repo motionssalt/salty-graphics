@@ -212,3 +212,8 @@ Never delete or rewrite entries; a wrong finding gets a new entry saying so.
 
 ## 2026-12-02 (s15) round closed
 - Run 46904992571 (51c6417) green incl. ProductionFeatureBindingAuditTest. Marked V0 and V37 done, fix_round_4 complete. Release is v1.0.64. Open gaps stay in known_issues: structure goldens parked, no phone verification.
+
+## 2026-12-02 (round 5, session 1) start
+- Access check: GET /repos/motionssalt/salty-graphics returned 200 with push permission. Cloned with GIT_ASKPASS (token only in env var, never in the remote URL or config).
+- Sandbox has no Android SDK; CI (tests.yml) is the compiler. Single tool call limit is about 300 s, so poll CI in slices.
+- Added fix_round_5 queue (W1 to W12) to BUILD_STATE.json. Intent: locate the effects stack UI mapper for W1.
