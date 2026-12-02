@@ -209,3 +209,6 @@ Never delete or rewrite entries; a wrong finding gets a new entry saying so.
 ## 2026-12-02 (Claude session 15) V0 binding audit
 - State on resume: CI green on e122b13 (run 46896385623); release v1.0.64 already published from d917325 (run 46898304922). Remaining: V0 acceptance, V37 bookkeeping.
 - Intent: add ProductionFeatureBindingAuditTest (audits all 6 production FeatureCatalogs: title, icon, unique ids, typed binding path on every control, no feature renderer, no CUSTOM type, slider default in range). Push, read CI. Sandbox has no Android SDK, CI is the compiler.
+
+## 2026-12-02 (s15) round closed
+- Run 46904992571 (51c6417) green incl. ProductionFeatureBindingAuditTest. Marked V0 and V37 done, fix_round_4 complete. Release is v1.0.64. Open gaps stay in known_issues: structure goldens parked, no phone verification.
