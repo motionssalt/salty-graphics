@@ -3,7 +3,6 @@ package com.motionssalt.saltygraphics.uikit.sublibs.export
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Archive
 import androidx.compose.material.icons.filled.FileDownload
-import androidx.compose.material.icons.filled.Share
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -51,7 +50,6 @@ fun SaltyExportScreen(
     onChangeFolder: () -> Unit,
     onExportSg: () -> Unit,
     onSaveImage: () -> Unit,
-    onShareImage: () -> Unit,
     isExporting: Boolean,
     onNavigateBack: () -> Unit
 ) {
@@ -136,23 +134,20 @@ fun SaltyExportScreen(
                 }
             }
 
-            SaltySectionCard(title = "Save Location") {
+            SaltySectionCard(title = "Project Archive (.sg)") {
                 SaltyRow(
                     modifier = Modifier.saltyFillMaxWidth(),
                     justify = SaltyJustify.SPACE_BETWEEN,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     SaltyText(
-                        text = currentFolderName,
+                        text = "Project folder: $currentFolderName",
                         style = SaltyTextStyle.BODY_MEDIUM,
                         tone = SaltyTextTone.SECONDARY,
                         modifier = Modifier.weight(1f)
                     )
                     SaltyTextButton(text = "Change", onClick = onChangeFolder)
                 }
-            }
-
-            SaltySectionCard(title = "Project Archive (.sg)") {
                 SaltyOutlinedButton(
                     text = "Export .sg Project File",
                     icon = Icons.Default.Archive,
@@ -168,16 +163,10 @@ fun SaltyExportScreen(
                 spacing = SaltySpace.SM
             ) {
                 SaltyButton(
-                    text = "Save to Device (SAF)",
+                    text = "Export Image",
                     icon = Icons.Default.FileDownload,
                     fillWidth = true,
                     onClick = onSaveImage
-                )
-                SaltyOutlinedButton(
-                    text = "Share via Share Sheet",
-                    icon = Icons.Default.Share,
-                    fillWidth = true,
-                    onClick = onShareImage
                 )
             }
 

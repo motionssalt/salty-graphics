@@ -7,15 +7,22 @@ import android.graphics.Canvas
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.*
 import androidx.compose.ui.platform.LocalContext
+import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
 import com.motionssalt.saltygraphics.data.ProjectRepository
+import com.motionssalt.saltygraphics.data.MediaStoreImageSink
 import com.motionssalt.saltygraphics.data.StorageManager
+import com.motionssalt.saltygraphics.engine.export.ExportSaveSession
+import com.motionssalt.saltygraphics.engine.export.ExportSaveState
 import com.motionssalt.saltygraphics.engine.model.ProjectDocument
 import com.motionssalt.saltygraphics.engine.render.LayerCompositor
 import com.motionssalt.saltygraphics.media.MediaCache
 import com.motionssalt.saltygraphics.uikit.sublibs.export.SaltyExportFormat
+import com.motionssalt.saltygraphics.uikit.sublibs.export.SaltyExportResultScreen
+import com.motionssalt.saltygraphics.uikit.sublibs.export.SaltyExportSaveButtonState
 import com.motionssalt.saltygraphics.uikit.sublibs.export.SaltyExportScreen
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -27,6 +34,31 @@ enum class ExportFormat(val displayName: String, val extension: String, val mime
     PNG("PNG (Lossless)", "png", "image/png"),
     JPEG("JPEG (Photo)", "jpg", "image/jpeg"),
     WEBP("WebP (Modern)", "webp", "image/webp")
+}
+
+/** V45: one finished export held in memory for the result screen (preview, encoded bytes, save session). */
+private class ExportedImage(
+    val preview: Bitmap,
+    val bytes: ByteArray,
+    val format: SaltyExportFormat,
+    val session: ExportSaveSession
+)
+
+private fun encodeBitmap(bitmap: Bitmap, format: SaltyExportFormat, quality: Int): ByteArray {
+    val out = java.io.ByteArrayOutputStream()
+    val fmt = when (format) {
+        SaltyExportFormat.PNG -> Bitmap.CompressFormat.PNG
+        SaltyExportFormat.JPEG -> Bitmap.CompressFormat.JPEG
+        SaltyExportFormat.WEBP -> if (android.os.Build.VERSION.SDK_INT >= 30) Bitmap.CompressFormat.WEBP_LOSSY else @Suppress("DEPRECATION") Bitmap.CompressFormat.WEBP
+    }
+    bitmap.compress(fmt, if (format == SaltyExportFormat.PNG) 100 else quality, out)
+    return out.toByteArray()
+}
+
+private fun fileSizeLabel(bytes: Int): String = when {
+    bytes >= 1024 * 1024 -> "%.1f MB".format(bytes / (1024f * 1024f))
+    bytes >= 1024 -> "${bytes / 1024} KB"
+    else -> "$bytes B"
 }
 
 @Composable
@@ -78,26 +110,87 @@ fun ExportScreen(
         }
     }
 
-    val saveFileLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.CreateDocument(selectedFormat.mimeType)
-    ) { uri: Uri? ->
-        val activeDoc = doc ?: return@rememberLauncherForActivityResult
-        uri?.let {
-            coroutineScope.launch {
-                isExporting = true
-                withContext(Dispatchers.IO) {
+    // V45/V46: Export renders once, then the result screen offers Save to Device (direct to the gallery, no picker).
+    var exported by remember { mutableStateOf<ExportedImage?>(null) }
+    var saveState by remember { mutableStateOf<ExportSaveState>(ExportSaveState.NotSaved) }
+
+    fun renderAndShowResult() {
+        val activeDoc = doc ?: return
+        if (isExporting) return
+        coroutineScope.launch {
+            isExporting = true
+            val format = selectedFormat
+            val quality = exportQualityPercent.toInt()
+            val result = withContext(Dispatchers.IO) {
+                runCatching {
                     val bitmap = renderFullDocumentBitmap(activeDoc)
-                    context.contentResolver.openOutputStream(it)?.use { os ->
-                        when (selectedFormat) {
-                            SaltyExportFormat.PNG -> bitmap.compress(Bitmap.CompressFormat.PNG, 100, os)
-                            SaltyExportFormat.JPEG -> bitmap.compress(Bitmap.CompressFormat.JPEG, exportQualityPercent.toInt(), os)
-                            SaltyExportFormat.WEBP -> bitmap.compress(Bitmap.CompressFormat.WEBP, exportQualityPercent.toInt(), os)
-                        }
-                    }
+                    val bytes = encodeBitmap(bitmap, format, quality)
+                    ExportedImage(
+                        preview = bitmap,
+                        bytes = bytes,
+                        format = format,
+                        session = ExportSaveSession(
+                            sink = MediaStoreImageSink(context.applicationContext),
+                            baseName = activeDoc.name,
+                            extension = format.extension,
+                            mimeType = format.mimeType,
+                            encode = { bytes }
+                        )
+                    )
                 }
-                isExporting = false
-                onNavigateBack()
             }
+            isExporting = false
+            result.onSuccess { saveState = ExportSaveState.NotSaved; exported = it }
+                .onFailure { SaltyToastManager.show("Export failed: ${it.message ?: "unknown error"}") }
+        }
+    }
+
+    fun saveExportedToGallery() {
+        val current = exported ?: return
+        if (saveState is ExportSaveState.Saving || saveState is ExportSaveState.Saved) return
+        saveState = ExportSaveState.Saving
+        coroutineScope.launch {
+            val outcome = withContext(Dispatchers.IO) { current.session.save() }
+            saveState = outcome
+            when (outcome) {
+                is ExportSaveState.Saved -> SaltyToastManager.show("Saved to Pictures/Salty Graphics")
+                is ExportSaveState.Failed -> SaltyToastManager.show("Could not save: ${outcome.message}")
+                else -> Unit
+            }
+        }
+    }
+
+    val legacyPermissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        if (granted) saveExportedToGallery()
+        else saveState = ExportSaveState.Failed("Storage permission was denied")
+    }
+
+    fun requestSave() {
+        if (MediaStoreImageSink.needsLegacyPermission() &&
+            ContextCompat.checkSelfPermission(context, android.Manifest.permission.WRITE_EXTERNAL_STORAGE) != android.content.pm.PackageManager.PERMISSION_GRANTED
+        ) {
+            legacyPermissionLauncher.launch(android.Manifest.permission.WRITE_EXTERNAL_STORAGE)
+        } else {
+            saveExportedToGallery()
+        }
+    }
+
+    fun shareExported(image: ExportedImage) {
+        val activeDoc = doc ?: return
+        coroutineScope.launch {
+            val uri = withContext(Dispatchers.IO) {
+                val cacheFile = File(context.cacheDir, "${activeDoc.name.replace(" ", "_")}.${image.format.extension}")
+                FileOutputStream(cacheFile).use { it.write(image.bytes) }
+                FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", cacheFile)
+            }
+            val shareIntent = Intent(Intent.ACTION_SEND).apply {
+                type = image.format.mimeType
+                putExtra(Intent.EXTRA_STREAM, uri)
+                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            }
+            context.startActivity(Intent.createChooser(shareIntent, "Share Image via"))
         }
     }
 
@@ -123,6 +216,28 @@ fun ExportScreen(
         }
     }
 
+    val shown = exported
+    if (shown != null) {
+        BackHandler { onNavigateBack() }
+        SaltyExportResultScreen(
+            preview = shown.preview,
+            outputWidth = shown.preview.width,
+            outputHeight = shown.preview.height,
+            fileSizeLabel = fileSizeLabel(shown.bytes.size),
+            formatLabel = shown.format.displayName.substringBefore(" ("),
+            saveState = when (saveState) {
+                is ExportSaveState.Saved -> SaltyExportSaveButtonState.SAVED
+                is ExportSaveState.Saving -> SaltyExportSaveButtonState.SAVING
+                else -> SaltyExportSaveButtonState.SAVE
+            },
+            errorMessage = (saveState as? ExportSaveState.Failed)?.message,
+            onSave = { requestSave() },
+            onShare = { shareExported(shown) },
+            onExit = onNavigateBack
+        )
+        return
+    }
+
     SaltyExportScreen(
         isLoading = doc == null,
         finalWidth = finalWidth,
@@ -139,36 +254,7 @@ fun ExportScreen(
             val activeDoc = doc ?: return@SaltyExportScreen
             saveSgFileLauncher.launch("${activeDoc.name.replace(" ", "_")}.sg")
         },
-        onSaveImage = {
-            val activeDoc = doc ?: return@SaltyExportScreen
-            saveFileLauncher.launch("${activeDoc.name.replace(" ", "_")}.${selectedFormat.extension}")
-        },
-        onShareImage = {
-            val activeDoc = doc ?: return@SaltyExportScreen
-            coroutineScope.launch {
-                isExporting = true
-                withContext(Dispatchers.IO) {
-                    val bitmap = renderFullDocumentBitmap(activeDoc)
-                    val cacheFile = File(context.cacheDir, "${activeDoc.name.replace(" ", "_")}.${selectedFormat.extension}")
-                    FileOutputStream(cacheFile).use { fos ->
-                        val format = when (selectedFormat) {
-                            SaltyExportFormat.PNG -> Bitmap.CompressFormat.PNG
-                            SaltyExportFormat.JPEG -> Bitmap.CompressFormat.JPEG
-                            SaltyExportFormat.WEBP -> Bitmap.CompressFormat.WEBP
-                        }
-                        bitmap.compress(format, exportQualityPercent.toInt(), fos)
-                    }
-                    val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", cacheFile)
-                    val shareIntent = Intent(Intent.ACTION_SEND).apply {
-                        type = selectedFormat.mimeType
-                        putExtra(Intent.EXTRA_STREAM, uri)
-                        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                    }
-                    context.startActivity(Intent.createChooser(shareIntent, "Share Image via"))
-                }
-                isExporting = false
-            }
-        },
+        onSaveImage = { renderAndShowResult() },
         isExporting = isExporting,
         onNavigateBack = onNavigateBack
     )
