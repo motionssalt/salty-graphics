@@ -5,6 +5,7 @@ import android.graphics.Paint
 import android.graphics.Path
 import com.motionssalt.saltygraphics.data.FontManager
 import com.motionssalt.saltygraphics.engine.model.*
+import com.motionssalt.saltygraphics.engine.render.TextBlockGeometry
 import com.motionssalt.saltygraphics.engine.render.TextLayoutEngine
 import kotlin.math.*
 
@@ -48,11 +49,9 @@ internal fun layerSelectionBounds(context: Context, document: ProjectDocument, l
                 val pad=data.fontSize
                 SelectionBounds(bounds.left-pad,bounds.top-pad,bounds.right+pad,bounds.bottom+pad)
             } else {
-                val width=max(.001f,paint.measureText(data.text))
-                val x=when(data.justification) { TextJustification.LEFT -> -data.boxWidth/2; TextJustification.RIGHT -> data.boxWidth/2-width; else -> -width/2 }
-                val baseline=-(paint.descent()+paint.ascent())/2
-                val pad=if(data.hasOutline) data.outlineWidth/2 else 0f
-                SelectionBounds(x-pad,baseline+paint.ascent()-pad,x+width+pad,baseline+paint.descent()+pad)
+                // V52: bounds come from the laid-out text (wrapping, newlines, spacing), not one measured line.
+                val block=TextBlockGeometry.bounds(data,TextLayoutEngine.computeLayout(data,paint))
+                SelectionBounds(block.left,block.top,block.right,block.bottom)
             }
         }
         else -> SelectionBounds(-layer.localWidth/2,-layer.localHeight/2,layer.localWidth/2,layer.localHeight/2)
