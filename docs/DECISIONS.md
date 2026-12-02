@@ -829,3 +829,7 @@ An effect declares `ThumbnailRef(template, preset)`; the renderer runs the real 
 - Single source: engine `ActionToastPolicy` (next to ActionIdentity). Discrete verbs toast with their history label; CONTINUOUS verbs (Move, Resize, Scale, Rotate, Transform, Increase, Decrease, Change, Set, Edit) never toast; Delete and Import keep their own count-aware/loading toasts; undo/redo keep "Undid/Redid <label>"; Copy toasts at its call site (no history entry).
 - Hooked in EditorScreen `recordCommandAndAutoSave` and `recordAndAutoSave`, so new actions get the right behaviour from their verb alone.
 - Known gap: lock/hide/align/fit/reset/rasterize use whatever verb their call sites record; any that record "Change"/"Set" stay silent until relabelled with a discrete verb. Not yet audited site by site.
+
+## 2026-12-02 V53 (in progress): Effects flow
+- Pure logic in engine `EffectsFlow` (library grouping by category, multi-expand, moveTo, dropIndex for drag landing), JVM-tested. DECISION: several stack rows may be expanded at once. DECISION: an effect can be on a layer once; the library hides applied ones. Categories: Fill/Border/Shadow = "Layer Style", Deep Glow = "Light & Glow", anything else "Other".
+- The legacy `SaltyEffectsPage` is left untouched for now because the reviewed sublibs golden renders it; the new stack/library pages are added beside it and the editor switches over. Replace/remove it together with the V0 golden audit (goldens are CI-generated only).
