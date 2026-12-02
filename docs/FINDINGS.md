@@ -150,3 +150,7 @@ Never delete or rewrite entries; a wrong finding gets a new entry saying so.
 - 2026-12-01T22:31:28Z: The registered toolbar already renders the same full-width chip group. The production Vector Shape tab now resolves that registration; the existing real-editor ADD-mode gesture test clicks a chip beneath the registry host. CI pending.
 
 - Correction: `c680f48` recorded intent but did not contain the code because `apply_patch` is unavailable. This follow-up contains the actual Kotlin changes and regression guards; the binding audit and golden matrix remain open.
+
+## 2026-12-02 — Round 4 resume / CI recovery
+- Inherited main `bf60d8a`: Actions 46760725996 and 46760080450 both fail the real Transform locked-layer toast assertion at line 308. No local Android SDK; existing JVM CI is the verifier. Authenticated repository metadata returned HTTP 200.
+- The toast host only renders the first two FIFO entries. The new discrete-action feedback can leave an immediate rejection behind older notifications. Before more V0 migration, route locked Transform feedback through the shared toast manager with priority; keep the two-toast cap and test a deliberately saturated queue. V0 remains in progress.
