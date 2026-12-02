@@ -1,11 +1,11 @@
-# CI report run 46834754853 sha 96cf7798c43b22028a1c0e516181f102bf759809
+# CI report run 46834081502 sha 96cf7798c43b22028a1c0e516181f102bf759809
 
-passed=1 failed=1
+passed=388 failed=1
 
 ## FAIL com.motionssalt.saltygraphics.EffectStackFlowTest.plainTapOnTheHandleDoesNotReorder
 ```
-androidx.test.espresso.AppNotIdleException: Compose did not get idle after 5503330 attempts in 60 SECONDS. Please check your measure/layout lambdas, they may be causing an infinite composition loop. Or set Espresso's master idling policy if you require a longer timeout. The following Idle Conditions failed .
-androidx.test.espresso.AppNotIdleException: Compose did not get idle after 5503330 attempts in 60 SECONDS. Please check your measure/layout lambdas, they may be causing an infinite composition loop. Or set Espresso's master idling policy if you require a longer timeout. The following Idle Conditions failed .
+androidx.test.espresso.AppNotIdleException: Compose did not get idle after 5661469 attempts in 60 SECONDS. Please check your measure/layout lambdas, they may be causing an infinite composition loop. Or set Espresso's master idling policy if you require a longer timeout. The following Idle Conditions failed .
+androidx.test.espresso.AppNotIdleException: Compose did not get idle after 5661469 attempts in 60 SECONDS. Please check your measure/layout lambdas, they may be causing an infinite composition loop. Or set Espresso's master idling policy if you require a longer timeout. The following Idle Conditions failed .
 	at androidx.test.espresso.AppNotIdleException.create(AppNotIdleException.java:11)
 	at androidx.compose.ui.test.RobolectricIdlingStrategy$runUntilIdle$1.invoke(RobolectricIdlingStrategy.android.kt:55)
 	at androidx.compose.ui.test.RobolectricIdlingStrategy$runUntilIdle$1.invoke(RobolectricIdlingStrategy.android.kt:48)
