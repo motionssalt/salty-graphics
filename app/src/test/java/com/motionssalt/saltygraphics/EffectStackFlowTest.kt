@@ -41,7 +41,7 @@ class EffectStackFlowTest : FillEditorFixture() {
             noWindows()
             compose.onNodeWithTag("effect_library_category_Light & Glow").assertExists()
             compose.onNodeWithTag("effect_library_tile_$glow").assertExists()
-            compose.onNodeWithTag("effect_library_tile_${glow}_thumbnail").assertExists()
+            compose.onNodeWithTag("effect_library_tile_${glow}_thumbnail", useUnmergedTree = true).assertExists()
             compose.onNodeWithTag("preview").fetchSemanticsNode().boundsInRoot.let {
                 assertTrue("Canvas preview stays visible", it.width > 0f && it.height > 0f)
             }

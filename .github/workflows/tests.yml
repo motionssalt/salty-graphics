@@ -29,6 +29,10 @@ on:
         description: 'Regenerate library golden PNGs and commit them to main'
         type: boolean
         default: false
+      test_filter:
+        description: 'Optional comma-separated --tests filters (for example *EffectStackFlowTest*). Empty runs everything.'
+        type: string
+        default: ''
 
 permissions:
   contents: write
@@ -65,8 +69,24 @@ jobs:
           git add app/src/test/goldens
           git diff --cached --quiet || (git commit -m "test(goldens): regenerate library goldens [skip ci]" && git pull --rebase origin main && git push)
 
+      - name: Start thread-dump sampler (diagnostics only, keeps the last 6 dumps)
+        run: |
+          mkdir -p /tmp/jstack
+          nohup bash -c 'i=0; while true; do sleep 20; for p in $(jps -l | grep -i "Gradle Test Executor" | cut -d" " -f1); do jstack $p > /tmp/jstack/dump_$((i % 6)).txt 2>&1; echo "$(date -u +%T)" > /tmp/jstack/dump_$((i % 6)).time; i=$((i+1)); done; done' > /dev/null 2>&1 &
+
       - name: Run Engine and JVM Compose Tests (including scaffold acceptance)
+        if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.test_filter != '') }}
         run: ./gradlew testDebugUnitTest --stacktrace
+
+      - name: Run selected tests (manual dispatch with a filter)
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.test_filter != '' }}
+        env:
+          TEST_FILTER: ${{ inputs.test_filter }}
+        run: |
+          args=""
+          IFS=',' read -ra F <<< "$TEST_FILTER"
+          for f in "${F[@]}"; do args="$args --tests $f"; done
+          ./gradlew :app:testDebugUnitTest $args --stacktrace
 
       - name: Surface test failures as annotations
         if: always()
@@ -84,6 +104,51 @@ jobs:
                       n += 1
                       if n >= 10: raise SystemExit
           PY
+
+      - name: Publish full failure report to the ci-reports branch
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ github.run_id }}
+          SHA: ${{ github.sha }}
+        run: |
+          python3 - <<'PY'
+          import glob, os, xml.etree.ElementTree as ET
+          out = ['# CI report run %s sha %s\n' % (os.environ['RUN_ID'], os.environ['SHA'])]
+          failed = passed = 0
+          files = glob.glob('*/build/test-results/**/*.xml', recursive=True)
+          for f in sorted(files):
+              try: root = ET.parse(f).getroot()
+              except Exception: continue
+              for tc in root.iter('testcase'):
+                  bads = list(tc.findall('failure')) + list(tc.findall('error'))
+                  if not bads:
+                      passed += 1
+                      continue
+                  failed += 1
+                  for bad in bads:
+                      txt = (bad.get('message') or '') + '\n' + (bad.text or '')
+                      out.append('## FAIL %s.%s\n```\n%s\n```\n' % (tc.get('classname', ''), tc.get('name'), txt[:7000]))
+          out.insert(1, 'passed=%d failed=%d\n' % (passed, failed))
+          for d in sorted(glob.glob('/tmp/jstack/dump_*.txt')):
+              t = open(d.replace('.txt', '.time')).read().strip() if os.path.exists(d.replace('.txt', '.time')) else '?'
+              blocks = open(d, errors='replace').read().split('\n\n')
+              keep = [b for b in blocks if any(k in b for k in ('Test worker', 'DefaultDispatcher', 'Robolectric', 'main"'))]
+              out.append('## THREADS %s at %s\n```\n%s\n```\n' % (os.path.basename(d), t, '\n\n'.join(keep)[:9000]))
+          open('/tmp/report.md', 'w').write('\n'.join(out))
+          PY
+          rm -rf /tmp/cir && mkdir /tmp/cir && cd /tmp/cir
+          git init -q
+          git config user.name github-actions
+          git config user.email actions@users.noreply.github.com
+          AUTH="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          git remote add origin "https://github.com/${GITHUB_REPOSITORY}.git"
+          if git -c http.extraheader="$AUTH" fetch -q origin ci-reports; then git checkout -q -b ci-reports FETCH_HEAD; else git checkout -q --orphan ci-reports; fi
+          cp /tmp/report.md "run-${RUN_ID}.md"
+          cp /tmp/report.md latest.md
+          git add .
+          git commit -q -m "ci report run ${RUN_ID} (${SHA})"
+          git -c http.extraheader="$AUTH" push -q origin HEAD:ci-reports || true
 
       - name: Upload Test Reports
         if: always()
@@ -106,4 +171,5 @@ jobs:
           path: app/build/outputs/scaffold-screenshots/
 
       - name: Build Debug APK
+        if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.test_filter != '') }}
         run: ./gradlew :app:assembleDebug --stacktrace
