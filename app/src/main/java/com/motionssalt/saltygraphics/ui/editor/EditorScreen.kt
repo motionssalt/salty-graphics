@@ -952,7 +952,7 @@ fun EditorScreen(
                             if (unlocked.isEmpty()) {
                                 if (!lockedNudgeNotified) {
                                     lockedNudgeNotified = true
-                                    SaltyToastManager.show("Layer is locked")
+                                    SaltyToastManager.show("Layer is locked", immediate = true)
                                 }
                             } else {
                                 val base = projectDocument ?: live
@@ -985,7 +985,7 @@ fun EditorScreen(
                             val unlocked = targetIds.mapNotNull { id -> live.findLayerById(id) }
                                 .filter { !it.isLocked && it.type != LayerType.ADJUSTMENT }
                             if (unlocked.isEmpty()) {
-                                SaltyToastManager.show("Layer is locked")
+                                SaltyToastManager.show("Layer is locked", immediate = true)
                             } else {
                                 val targetLabel = if (unlocked.size > 1) "${unlocked.size} layers" else unlocked.first().name
                                 val updated = CompositionTransforms.applyToDocument(

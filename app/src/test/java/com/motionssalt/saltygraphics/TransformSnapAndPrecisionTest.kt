@@ -303,9 +303,19 @@ class TransformSnapAndPrecisionTest {
             compose.onNodeWithText("Locked Box").performClick()
             compose.onNodeWithContentDescription("Close Layers").performClick()
             compose.onNodeWithText("Nudge").performScrollTo().performClick()
+            // Keep both canvas toast slots occupied, even if earlier action toasts have expired.
+            compose.runOnIdle {
+                SaltyToastManager.clear()
+                SaltyToastManager.show("Earlier edit", durationMs = 60_000L)
+                SaltyToastManager.show("Earlier undo", durationMs = 60_000L)
+            }
+            compose.onNodeWithText("Earlier edit").assertIsDisplayed()
+            compose.onNodeWithText("Earlier undo").assertIsDisplayed()
             compose.onNodeWithTag("nudge_up").performScrollTo().performClick()
             compose.waitForIdle()
             compose.onNodeWithText("Layer is locked").assertIsDisplayed()
+            compose.onNodeWithText("Earlier edit").assertIsDisplayed()
+            compose.onNodeWithText("Earlier undo").assertDoesNotExist()
             latestDoc = runBlocking { repo.getProject(initialDoc.id)!! }
             assertEquals(50f, latestDoc.findLayerById("l2")!!.transform.translationY, 0.01f)
         } finally {

@@ -111,12 +111,16 @@ object SaltyToastManager {
     private val _queue = MutableStateFlow<List<SaltyToastMessage>>(emptyList())
     val queue: StateFlow<List<SaltyToastMessage>> = _queue.asStateFlow()
 
-    /** Shows a toast and returns its id (0 when [message] is blank). */
+    /**
+     * Shows a toast and returns its id (0 when [message] is blank).
+     * Use [immediate] for a rejected action so its explanation is not delayed behind routine feedback.
+     */
     fun show(
         message: String,
         durationMs: Long = 2200L,
         icon: ImageVector? = null,
-        loading: Boolean = false
+        loading: Boolean = false,
+        immediate: Boolean = false
     ): Long {
         if (message.isBlank()) return 0L
         val item = SaltyToastMessage(
@@ -126,7 +130,8 @@ object SaltyToastManager {
             icon = icon,
             loading = loading
         )
-        _queue.value = _queue.value + item
+        val queued = _queue.value
+        _queue.value = if (immediate) listOf(item) + queued else queued + item
         return item.id
     }
 
