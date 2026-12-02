@@ -29,6 +29,9 @@ object EffectsFlow {
 
     fun categoryOf(effectId: String): String = categories[effectId] ?: OTHER
 
+    /** Thumbnail reference for an effect (null = category default, then generic). Data only. */
+    fun thumbnailRefOf(effectId: String): ThumbnailRef? = if (effectId == DeepGlowEffect.ID) DeepGlowEffect.THUMBNAIL else null
+
     /** Effects grouped by category for the library page, minus those already applied. */
     fun libraryGroups(available: List<EffectDefinition>, applied: List<EffectInstance>): List<EffectLibraryGroup> {
         val appliedIds = applied.map { it.effectId }.toSet()

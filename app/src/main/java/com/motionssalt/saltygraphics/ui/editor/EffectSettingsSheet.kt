@@ -6,6 +6,7 @@ import com.motionssalt.saltygraphics.engine.effect.ControlDefinition
 import com.motionssalt.saltygraphics.engine.effect.EffectInstance
 import com.motionssalt.saltygraphics.engine.model.Layer
 import com.motionssalt.saltygraphics.uikit.sublibs.effects.SaltyEffectControlRow
+import com.motionssalt.saltygraphics.uikit.sublibs.effects.SaltyEffectStackPage
 import com.motionssalt.saltygraphics.uikit.sublibs.effects.SaltyEffectsPage
 
 @Composable
@@ -22,7 +23,7 @@ fun EffectSettingsSheet(
     onToggleEffect: ((String, Boolean) -> Unit)? = null,
     onOpenCoreEffect: ((String) -> Unit)? = null
 ) {
-    SaltyEffectsPage(
+    SaltyEffectStackPage(
         targetLayer = targetLayer,
         allLayers = allLayers,
         includeDebugEffects = includeDebugEffects,

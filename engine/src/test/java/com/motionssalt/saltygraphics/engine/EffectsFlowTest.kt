@@ -50,4 +50,9 @@ class EffectsFlowTest {
         assertEquals(1, EffectsFlow.dropIndex(h, 2, -60f))
         assertEquals(0, EffectsFlow.dropIndex(emptyList(), 0, 5f))
     }
+
+    @Test fun thumbnailRefsAreDataOnlyAndDeepGlowUsesItsLightingPreset() {
+        assertSame(DeepGlowEffect.THUMBNAIL, EffectsFlow.thumbnailRefOf(DeepGlowEffect.ID))
+        assertEquals(null, EffectsFlow.thumbnailRefOf("fill"))
+    }
 }
