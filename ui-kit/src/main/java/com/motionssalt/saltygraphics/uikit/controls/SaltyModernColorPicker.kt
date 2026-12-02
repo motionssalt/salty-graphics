@@ -53,12 +53,18 @@ fun SaltyModernColorPicker(
     swatches: SaltySwatches = SaltySwatches(),
     onSwatchesChange: (SaltySwatches) -> Unit = {},
     onEyedropper: () -> Unit = {},
-    initialView: SaltyPickerView = SaltyPickerView.WHEEL
+    initialView: SaltyPickerView = SaltyPickerView.WHEEL,
+    /** Called once when a gesture (tap, drag release, swatch tap) finishes: one history action per gesture. */
+    onColorCommit: (Long) -> Unit = {},
+    /** Called when a drag is cancelled so the host can revert the live preview. */
+    onColorCancel: () -> Unit = {}
 ) {
     val colors = SaltyTokens.colors
     val shapes = SaltyTokens.shapes
     val spacing = SaltyTokens.spacing
     val latestChange by rememberUpdatedState(onColorChange)
+    val latestCommit by rememberUpdatedState(onColorCommit)
+    val latestCancel by rememberUpdatedState(onColorCancel)
     var view by remember { mutableStateOf(initialView) }
 
     val hsv = remember(colorArgb) { SaltyColorMath.argbToHsv(colorArgb) }
@@ -80,6 +86,7 @@ fun SaltyModernColorPicker(
         latestChange(c)
     }
     val current = SaltyColorMath.hsvToArgb(hue, sat, value, alpha)
+    fun commit() { latestCommit(lastEmitted) }
 
     Column(modifier.fillMaxWidth().testTag("modern_color_picker"), verticalArrangement = Arrangement.spacedBy(spacing.md)) {
         if (showFillTabs) {
@@ -121,7 +128,7 @@ fun SaltyModernColorPicker(
                                         .clickable {
                                             val h = SaltyColorMath.argbToHsv(sw)
                                             hue = h[0]; sat = h[1]; value = h[2]; alpha = ((sw ushr 24) and 0xFF) / 255f
-                                            emit()
+                                            emit(); commit()
                                         }.testTag("swatch_cell")
                                 ) {
                                     SaltyCheckerboard(Modifier.fillMaxSize(), squareSizePx = 8f)
@@ -132,7 +139,8 @@ fun SaltyModernColorPicker(
                         }
                     }
                 } else {
-                    Row(horizontalArrangement = Arrangement.spacedBy(spacing.sm)) {
+                    // IntrinsicSize.Min: inside the vertically scrolling panel the rail must still get the row height.
+                    Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(spacing.sm)) {
                         // Column 1: saturation / brightness square with reticle
                         Box(
                             Modifier.weight(1f).aspectRatio(1f).clip(shapes.sm).testTag("sv_square")
@@ -142,7 +150,7 @@ fun SaltyModernColorPicker(
                                         value = 1f - (p.y / size.height).coerceIn(0f, 1f)
                                         emit()
                                     }
-                                    detectTapGestures { at(it) }
+                                    detectTapGestures { at(it); commit() }
                                 }
                                 .pointerInput(Unit) {
                                     fun at(p: Offset) {
@@ -150,7 +158,7 @@ fun SaltyModernColorPicker(
                                         value = 1f - (p.y / size.height).coerceIn(0f, 1f)
                                         emit()
                                     }
-                                    detectDragGestures(onDragStart = { at(it) }) { change, _ -> at(change.position) }
+                                    detectDragGestures(onDragStart = { at(it) }, onDragEnd = { commit() }, onDragCancel = { latestCancel() }) { change, _ -> at(change.position) }
                                 }
                         ) {
                             Canvas(Modifier.fillMaxSize()) {
@@ -170,14 +178,14 @@ fun SaltyModernColorPicker(
                                         hue = SaltyColorMath.hueFromOffset(p.x - size.width / 2f, p.y - size.height / 2f)
                                         emit()
                                     }
-                                    detectTapGestures { at(it) }
+                                    detectTapGestures { at(it); commit() }
                                 }
                                 .pointerInput(Unit) {
                                     fun at(p: Offset) {
                                         hue = SaltyColorMath.hueFromOffset(p.x - size.width / 2f, p.y - size.height / 2f)
                                         emit()
                                     }
-                                    detectDragGestures(onDragStart = { at(it) }) { change, _ -> at(change.position) }
+                                    detectDragGestures(onDragStart = { at(it) }, onDragEnd = { commit() }, onDragCancel = { latestCancel() }) { change, _ -> at(change.position) }
                                 },
                             contentAlignment = Alignment.Center
                         ) {
@@ -200,11 +208,11 @@ fun SaltyModernColorPicker(
                             Modifier.width(SaltyTokens.spacing.xl).fillMaxHeight().clip(shapes.sm).testTag("alpha_rail")
                                 .pointerInput(Unit) {
                                     detectTapGestures {
-                                        alpha = 1f - (it.y / size.height).coerceIn(0f, 1f); emit()
+                                        alpha = 1f - (it.y / size.height).coerceIn(0f, 1f); emit(); commit()
                                     }
                                 }
                                 .pointerInput(Unit) {
-                                    detectDragGestures(onDragStart = { alpha = 1f - (it.y / size.height).coerceIn(0f, 1f); emit() }) { change, _ ->
+                                    detectDragGestures(onDragStart = { alpha = 1f - (it.y / size.height).coerceIn(0f, 1f); emit() }, onDragEnd = { commit() }, onDragCancel = { latestCancel() }) { change, _ ->
                                         alpha = 1f - (change.position.y / size.height).coerceIn(0f, 1f); emit()
                                     }
                                 }

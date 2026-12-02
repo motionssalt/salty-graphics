@@ -359,8 +359,15 @@ fun SaltyColorPicker(
 }
 
 
+/** Session-wide saved swatches shared by every colour page (V33). */
+object SaltySwatchStore {
+    var swatches by mutableStateOf(SaltySwatches())
+}
+
 /**
- * In-panel Color Picker page hosting SaltyColorPicker with back navigation.
+ * In-panel Color Picker page (V33): the modern compact picker (hue ring, SV square, vertical alpha rail,
+ * tool rail with eyedropper / view / swatches) plus exact hex-with-alpha entry and a Transparent shortcut.
+ * One history action per gesture through [onCommit]; [onPreview] drives the live canvas preview.
  */
 @Composable
 fun SaltyColorPickerPage(
@@ -373,19 +380,72 @@ fun SaltyColorPickerPage(
     presets: List<Long> = emptyList(),
     supportsAlpha: Boolean = true,
     supportsTransparent: Boolean = true,
-    applyLabel: String = "Set hex"
+    applyLabel: String = "Set hex",
+    onEyedropper: () -> Unit = {},
+    onCancel: () -> Unit = {}
 ) {
+    val colors = SaltyTokens.colors
+    var hexInput by remember(colorArgb) { mutableStateOf(String.format(java.util.Locale.US, "%08X", colorArgb)) }
+    val cleanHex = hexInput.removePrefix("#").trim()
+    val parsedHex = cleanHex.takeIf { (it.length == 6 || it.length == 8) && it.all { c -> c in "0123456789abcdefABCDEF" } }
+        ?.toLongOrNull(16)?.let { if (cleanHex.length == 6) it or 0xFF000000L else it }
     SaltyPanelPage(title = title, onBack = onBack, modifier = modifier) {
-        SaltyColorPicker(
+        SaltyModernColorPicker(
             colorArgb = colorArgb,
-            onColorChange = onPreview,
-            onColorCommit = onCommit,
-            supportsAlpha = supportsAlpha,
-            supportsTransparent = supportsTransparent,
-            applyLabel = applyLabel,
-            showChannelSliders = true,
-            presets = presets
+            onColorChange = { c -> onPreview(if (supportsAlpha) c else c or 0xFF000000L) },
+            onColorCommit = { c -> onCommit(if (supportsAlpha) c else c or 0xFF000000L) },
+            onColorCancel = onCancel,
+            showFillTabs = false,
+            swatches = SaltySwatchStore.swatches,
+            onSwatchesChange = { SaltySwatchStore.swatches = it },
+            onEyedropper = onEyedropper
         )
+        SaltyTextField(
+            value = hexInput,
+            onValueChange = { hexInput = it },
+            label = "Hex with alpha",
+            isError = parsedHex == null,
+            modifier = Modifier.testTag("color_hex")
+        )
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(SaltyTokens.spacing.sm),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Button(
+                onClick = { parsedHex?.let { onPreview(it); onCommit(it) } },
+                enabled = parsedHex != null,
+                colors = ButtonDefaults.buttonColors(containerColor = colors.primary, contentColor = colors.onPrimary)
+            ) { Text(applyLabel) }
+            if (supportsTransparent) {
+                TextButton(
+                    onClick = {
+                        val t = colorArgb and 0x00FFFFFFL
+                        onPreview(t); onCommit(t)
+                    },
+                    modifier = Modifier.testTag("transparent_color")
+                ) { Text("Transparent", style = SaltyTokens.typography.labelMedium, color = colors.primary) }
+            }
+        }
+        if (presets.isNotEmpty()) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(SaltyTokens.spacing.sm)
+            ) {
+                presets.take(8).forEach { preset ->
+                    Box(
+                        modifier = Modifier
+                            .size(28.dp)
+                            .clip(SaltyTokens.shapes.pill)
+                            .border(1.dp, colors.outline, SaltyTokens.shapes.pill)
+                            .clickable { onPreview(preset); onCommit(preset) }
+                    ) {
+                        SaltyCheckerboard(Modifier.fillMaxSize(), squareSizePx = 8f)
+                        Box(Modifier.fillMaxSize().background(Color(preset.toInt())))
+                    }
+                }
+            }
+        }
     }
 }
 
