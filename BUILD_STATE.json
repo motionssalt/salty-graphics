@@ -945,56 +945,56 @@
       {
         "id": "V35",
         "title": "Control design language (tracker #8)",
-        "status": "pending",
-        "notes": "Shared library look: scrub-ruler horizontal tick slider with central accent line, rounded label pill on left, rounded value box on right with tap-to-type, stacked X/Y readouts; navigation persistent Back on left and vertical icon rail on right; visual diagram toggles for caps and joins; collapsible accordions for blend categories."
+        "status": "in_progress",
+        "notes": "Shared library look: scrub-ruler horizontal tick slider with central accent line, rounded label pill on left, rounded value box on right with tap-to-type, stacked X/Y readouts; navigation persistent Back on left and vertical icon rail on right; visual diagram toggles for caps and joins; collapsible  | s13: ruler label pill/value box, SaltyAccordion/ChoiceRow/IconRail/StrokeGlyph, cap/join glyph chips, blend accordions with cutout inside, tests pushed. GAPS: persistent left Back button, IconRail not wired into feature pages, stacked X/Y readout."
       },
       {
         "id": "V36",
         "title": "Verification of amendments",
-        "status": "pending",
-        "notes": "Verify amendments to V6 (proxy render diagnostic and actual scale), V8 (shadow includes stroke), V9 (hold-to-select without checkboxes), V10 (real content thumbnails), V11 (toggle icon), V17 (drag frame handles live rewrap), V23 (cutout blend modes with canvas background isolated)."
+        "status": "done",
+        "notes": "All seven amendment checks recorded as sub-items."
       },
       {
         "id": "V36-V6",
         "title": "Amendment verification: preview render target sizes and measurable detail loss",
-        "status": "pending",
-        "notes": "Verify real UI/render path against uploaded amended brief after V0; inherited done status is not fresh acceptance evidence."
+        "status": "done",
+        "notes": "Real render-path test PreviewQualityRenderPathTest (bitmap proxy size per level, detail loss, Full lossless); proxySize shared by CanvasView and the Preview render diagnostic (old test was arithmetic only; diagnostic used toInt vs round)."
       },
       {
         "id": "V36-V8",
         "title": "Amendment verification: shadow silhouette includes stroke",
-        "status": "pending",
-        "notes": "Verify real UI/render path against uploaded amended brief after V0; inherited done status is not fresh acceptance evidence."
+        "status": "done",
+        "notes": "FillAndBorderShadowTest.testShadowIncludesStrokeOutlineForShape and testShadowIncludesTextOutline (green in CI)."
       },
       {
         "id": "V36-V9",
         "title": "Amendment verification: row hold selects; handle hold drags",
-        "status": "pending",
-        "notes": "Verify real UI/render path against uploaded amended brief after V0; inherited done status is not fresh acceptance evidence."
+        "status": "done",
+        "notes": "HoldToSelectLayersTest (no checkboxes, hold-to-select, multi-select) + LayerReorderGestureTest (handle drag, tap does not reorder), green in CI."
       },
       {
         "id": "V36-V10",
         "title": "Amendment verification: tight rendered group/content thumbnails update",
-        "status": "pending",
-        "notes": "Verify real UI/render path against uploaded amended brief after V0; inherited done status is not fresh acceptance evidence."
+        "status": "done",
+        "notes": "LayerThumbnailsAndSelectToggleTest incl. testGroupThumbnailUpdatesWhenChildChanges, green in CI."
       },
       {
         "id": "V36-V11",
         "title": "Amendment verification: icon toggle integrates with checkbox-free selection",
-        "status": "pending",
-        "notes": "Verify real UI/render path against uploaded amended brief after V0; inherited done status is not fresh acceptance evidence."
+        "status": "done",
+        "notes": "LayerThumbnailsAndSelectToggleTest.testSelectAllAndSelectNoneToggleUI plus HoldToSelectLayersTest, green in CI."
       },
       {
         "id": "V36-V17",
         "title": "Amendment verification: all text frame handles, rotated and zoomed pointer gestures",
-        "status": "pending",
-        "notes": "Verify real UI/render path against uploaded amended brief after V0; inherited done status is not fresh acceptance evidence."
+        "status": "done",
+        "notes": "TextFrameWrappingBoxTest (handles, rotated at zoom, exit restores box, single-char column), green in CI."
       },
       {
         "id": "V36-V23",
         "title": "Amendment verification: gray background survives inward/outward cutouts and legacy migration",
-        "status": "pending",
-        "notes": "Verify real UI/render path against uploaded amended brief after V0; inherited done status is not fresh acceptance evidence."
+        "status": "done",
+        "notes": "LayerMaskAndAlphaCutoutTest.alphaCutoutLeavesCanvasBackgroundUntouched + inward/outward, green in CI; legacy mask migration covered in LayerCompositorTest/AdjustmentLayerTest."
       },
       {
         "id": "V38",
@@ -1169,7 +1169,7 @@
       "V53: plainTapOnTheHandleDoesNotReorder was merged into the flow test because it hit an order-dependent Compose idle leak in the shared Robolectric JVM (passes isolated)."
     ],
     "last_updated": "2026-12-02T09:39:24Z",
-    "last_session_note": "s12: published checkpoint release v1.0.63. Remaining: V35, V36, V0 acceptance, final V37 release + report.",
+    "last_session_note": "s13: V35 mostly built, V6 verification fixed, goldens being regenerated; remaining V0 acceptance + V37 release.",
     "verification_pending": false,
     "verification": {
       "scope": "Full Fix Round 4 acceptance test suite and release build",
