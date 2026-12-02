@@ -1083,14 +1083,14 @@
       {
         "id": "V45",
         "title": "Post-export preview and confirmation screen (tracker #2)",
-        "status": "pending",
-        "notes": "Appended from the newer round 4 prompt (session s5). See prompt section 4."
+        "status": "done",
+        "notes": "Appended from the newer round 4 prompt (session s5). See prompt section 4.\n2026-12-02 s12: SaltyExportResultScreen (export sublib, library components only): preview, size/format/file size, Save to Device -> Saved, Share icon, Exit. ExportScreen renders+encodes once on Dispatchers.IO then shows it; back returns to project. ExportResultScreenTest + engine ExportSaveSessionTest; CI 3937ecb green."
       },
       {
         "id": "V46",
         "title": "Save exported images directly, no file picker (tracker #3)",
-        "status": "pending",
-        "notes": "Appended from the newer round 4 prompt (session s5). See prompt section 4."
+        "status": "done",
+        "notes": "Appended from the newer round 4 prompt (session s5). See prompt section 4.\n2026-12-02 s12: MediaStoreImageSink (API29+: MediaStore Images RELATIVE_PATH Pictures/Salty Graphics, IS_PENDING; API<=28: public Pictures dir + WRITE_EXTERNAL_STORAGE maxSdk 28 requested only when needed). No document picker for images; collisions -> name_1.png; failure -> Retry. .sg keeps remembered-folder route (decision). ExportSaveSession is pure/JVM-tested with a fake sink."
       },
       {
         "id": "V47",
@@ -1131,8 +1131,8 @@
       {
         "id": "V53",
         "title": "Effects flow redesign: Add Effect, library, expandable stack (tracker #10)",
-        "status": "in_progress",
-        "notes": "Appended from the newer round 4 prompt (session s5). See prompt section 4. | s10: stack page + library page + expandable rows + drag handle implemented from core components (SaltyEffectStackPage); EffectStackFlowTest added; pending CI on efcb3be."
+        "status": "done",
+        "notes": "Appended from the newer round 4 prompt (session s5). See prompt section 4. | s10: stack page + library page + expandable rows + drag handle implemented from core components (SaltyEffectStackPage); EffectStackFlowTest added; pending CI on efcb3be.\n2026-12-02 s12: plain-tap-on-handle check folded into the flow test (separate test had order-dependent AppNotIdleException; isolated run passed). CI green."
       },
       {
         "id": "V37",
@@ -1156,17 +1156,19 @@
       "V0b: ForgeBuild contract implemented in release.yml. Automatically detects existing tags and releases, computes N = max(highest + 1, 60), tags v1.0.<N>, version name 1.0.<N>, version code 1000 + N > 189.",
       "2026-11-12: Follow V0-first order. Preserve inherited implementation notes, reopen unsupported whole-item acceptance, track amended checks explicitly under V36. Use existing test workflow and no emulator/build-screenshot iteration.",
       "Verified 973c342 with Actions 43209833401 before handoff; check off only Shape & Shape Settings migration. Keep V0 in_progress and publish no premature release for a partial scaffold checkpoint.",
-      "2026-11-15: Keep V0 open despite green 286-test partial checkpoint. Accept only the production gradient/vector registered overlay wiring and hidden strict developer sample with actual UI/history evidence; remaining migrations/adapters/dependency boundary/goldens remain explicit. Do not publish a premature round release."
+      "2026-11-15: Keep V0 open despite green 286-test partial checkpoint. Accept only the production gradient/vector registered overlay wiring and hidden strict developer sample with actual UI/history evidence; remaining migrations/adapters/dependency boundary/goldens remain explicit. Do not publish a premature round release.",
+      "V46: .sg project export keeps the remembered-folder / SAF route; only image export uses direct MediaStore saving. The old Save Location card moved into the .sg card."
     ],
     "known_issues": [
       "2026-11-15 verified partial V0 scope: gradient/vector production overlay dispatch and working hidden developer sample pass Actions 43703561698. Remaining V0: selection registry entry still has placeholder bindings; several built-in registered custom controls (media grid/trackpad/history summary) are not complete production adapters; remaining registration-only panels/screens, strict dependency/API boundary and full every-component/state/theme golden matrix remain. Existing vector gesture geometry/visibility and all later V/E acceptance are not certified by this checkpoint. V8/V30 Effects-only pipeline work is pending; no phone testing or signed release acceptance claimed.",
       "Structure-component goldens (tiles, rows, progress, empty state) parked: golden helper unreliable under Robolectric (see FINDINGS 2026-12-01).",
       "V33 picker not yet wired into Fill/Border/Shadow colour flows; V35 not started; V36 amendment checks and V24 final audit run not done.",
       "V24: no phone verification of keyboard reflow or full route walkthrough.",
-      "V52: no device check of the multi-line text selection box."
+      "V52: no device check of the multi-line text selection box.",
+      "V53: plainTapOnTheHandleDoesNotReorder was merged into the flow test because it hit an order-dependent Compose idle leak in the shared Robolectric JVM (passes isolated)."
     ],
-    "last_updated": "2026-12-02T07:17:30Z",
-    "last_session_note": "s10: V53 UI implemented (efcb3be), awaiting CI. Remaining after V53: V0 acceptance (binding audit/goldens), V33 wire modern picker, V35, V36 verifications, V45, V46, V37 release.",
+    "last_updated": "2026-12-02T08:19:07Z",
+    "last_session_note": "s12: V45/V46/V53 done and CI green. Next: V33 wire picker, V35, V36, V0 acceptance, V37 release.",
     "verification_pending": false,
     "verification": {
       "scope": "Full Fix Round 4 acceptance test suite and release build",
