@@ -833,3 +833,10 @@ An effect declares `ThumbnailRef(template, preset)`; the renderer runs the real 
 ## 2026-12-02 V53 (in progress): Effects flow
 - Pure logic in engine `EffectsFlow` (library grouping by category, multi-expand, moveTo, dropIndex for drag landing), JVM-tested. DECISION: several stack rows may be expanded at once. DECISION: an effect can be on a layer once; the library hides applied ones. Categories: Fill/Border/Shadow = "Layer Style", Deep Glow = "Light & Glow", anything else "Other".
 - The legacy `SaltyEffectsPage` is left untouched for now because the reviewed sublibs golden renders it; the new stack/library pages are added beside it and the editor switches over. Replace/remove it together with the V0 golden audit (goldens are CI-generated only).
+
+## V53: Effects flow (stack page, Add Effect, library, expandable rows)
+- Production Effects page is `SaltyEffectStackPage`: stack of applied effects plus a prominent Add Effect button; Add Effect opens the library page (categories from `EffectsFlow.categoryOf`, thumbnail tiles from the procedural thumbnail library); choosing a tile adds the effect and returns to the stack.
+- Rows: drag handle (same glyph and long-press behaviour as the layers panel), shared switch, delete, tap-to-expand. Several rows may be expanded at once (logged choice). Fill, Border and Shadow start expanded because their expanded content is the "Edit X" entry; other effects start collapsed.
+- Reorder is one history action (`onMoveEffect` with the net delta). Stack order is render order (V30).
+- The legacy `SaltyEffectsPage` stays only for the reviewed sublibs golden and the second `EffectSettingsSheet` overload; remove it together with the V0 golden audit.
+- No dialog/popup: everything is a panel page; guarded by EffectStackFlowTest (`isDialog() or isPopup()` count 0).
