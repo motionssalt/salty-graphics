@@ -1,14 +1,45 @@
-# CI report run 46874861660 sha abb0c8901eb8b56039d2297aa3bad48c983f1d10
+# CI report run 46894129998 sha abb0c8901eb8b56039d2297aa3bad48c983f1d10
 
 passed=411 failed=1
 
-## FAIL com.motionssalt.saltygraphics.ProjectSettingsGoldenTest.settingsLibraryPageHasReviewedLightAndDarkGoldens
+## FAIL com.motionssalt.saltygraphics.HoldToSelectLayersTest.layersPanelHasNoCheckboxesAndSupportsHoldToSelectAndMultiSelection
 ```
-java.lang.AssertionError: Changed reviewed golden: settings_light.png
-java.lang.AssertionError: Changed reviewed golden: settings_light.png
-	at org.junit.Assert.fail(Assert.java:89)
-	at org.junit.Assert.assertTrue(Assert.java:42)
-	at com.motionssalt.saltygraphics.ProjectSettingsGoldenTest.settingsLibraryPageHasReviewedLightAndDarkGoldens(ProjectSettingsGoldenTest.kt:71)
+java.lang.IllegalArgumentException: Detected multithreaded access to SnapshotStateObserver: previousThreadId=21), currentThread={id=17, name=SDK 34 Main Thread}. Note that observation on multiple threads in layout/draw is not supported. Make sure your measure/layout/draw for each Owner (AndroidComposeView) is executed on the same thread.
+java.lang.IllegalArgumentException: Detected multithreaded access to SnapshotStateObserver: previousThreadId=21), currentThread={id=17, name=SDK 34 Main Thread}. Note that observation on multiple threads in layout/draw is not supported. Make sure your measure/layout/draw for each Owner (AndroidComposeView) is executed on the same thread.
+	at androidx.compose.runtime.PreconditionsKt.throwIllegalArgumentException(Preconditions.kt:26)
+	at androidx.compose.runtime.snapshots.SnapshotStateObserver.observeReads(SnapshotStateObserver.kt:708)
+	at androidx.compose.ui.node.OwnerSnapshotObserver.observeReads$ui_release(OwnerSnapshotObserver.kt:133)
+	at androidx.compose.ui.node.OwnerSnapshotObserver.observeSemanticsReads$ui_release(OwnerSnapshotObserver.kt:121)
+	at androidx.compose.ui.node.LayoutNode.getCollapsedSemantics$ui_release(LayoutNode.kt:433)
+	at androidx.compose.ui.semantics.SemanticsNodeKt.SemanticsNode(SemanticsNode.kt:49)
+	at androidx.compose.ui.semantics.SemanticsNode.fillOneLayerOfSemanticsWrappers(SemanticsNode.kt:278)
+	at androidx.compose.ui.semantics.SemanticsNode.fillOneLayerOfSemanticsWrappers(SemanticsNode.kt:280)
+	at androidx.compose.ui.semantics.SemanticsNode.fillOneLayerOfSemanticsWrappers(SemanticsNode.kt:280)
+	at androidx.compose.ui.semantics.SemanticsNode.unmergedChildren$ui_release(SemanticsNode.kt:257)
+	at androidx.compose.ui.semantics.SemanticsNode.unmergedChildren$ui_release$default(SemanticsNode.kt:249)
+	at androidx.compose.ui.semantics.SemanticsNode.findOneLayerOfMergingSemanticsNodes(SemanticsNode.kt:371)
+	at androidx.compose.ui.semantics.SemanticsNode.findOneLayerOfMergingSemanticsNodes$default(SemanticsNode.kt:368)
+	at androidx.compose.ui.semantics.SemanticsNode.getChildren$ui_release(SemanticsNode.kt:335)
+	at androidx.compose.ui.semantics.SemanticsNode.getChildren$ui_release$default(SemanticsNode.kt:322)
+	at androidx.compose.ui.semantics.SemanticsOwnerKt.getAllSemanticsNodesToMap$findAllSemanticNodesRecursive(SemanticsOwner.kt:92)
+	at androidx.compose.ui.semantics.SemanticsOwnerKt.getAllSemanticsNodesToMap$findAllSemanticNodesRecursive(SemanticsOwner.kt:94)
+	at androidx.compose.ui.semantics.SemanticsOwnerKt.getAllSemanticsNodesToMap$findAllSemanticNodesRecursive(SemanticsOwner.kt:94)
+	at androidx.compose.ui.semantics.SemanticsOwnerKt.getAllSemanticsNodesToMap$findAllSemanticNodesRecursive(SemanticsOwner.kt:94)
+	at androidx.compose.ui.semantics.SemanticsOwnerKt.getAllSemanticsNodesToMap$findAllSemanticNodesRecursive(SemanticsOwner.kt:94)
+	at androidx.compose.ui.semantics.SemanticsOwnerKt.getAllSemanticsNodesToMap$findAllSemanticNodesRecursive(SemanticsOwner.kt:94)
+	at androidx.compose.ui.semantics.SemanticsOwnerKt.getAllSemanticsNodesToMap(SemanticsOwner.kt:100)
+	at androidx.compose.ui.semantics.SemanticsOwnerKt.getAllSemanticsNodes(SemanticsOwner.kt:69)
+	at androidx.compose.ui.test.TestContext$getAllSemanticsNodes$1.invoke(TestOwner.kt:99)
+	at androidx.compose.ui.test.TestContext$getAllSemanticsNodes$1.invoke(TestOwner.kt:97)
+	at androidx.compose.ui.test.AndroidSynchronization_androidKt.runOnUiThread(AndroidSynchronization.android.kt:33)
+	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$AndroidTestOwner.runOnUiThread(ComposeUiTest.android.kt:539)
+	at androidx.compose.ui.test.TestContext.getAllSemanticsNodes$ui_test_release(TestOwner.kt:97)
+	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchSemanticsNodes$ui_test_release(SemanticsNodeInteraction.kt:63)
+	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchSemanticsNodes$ui_test_release$default(SemanticsNodeInteraction.kt:56)
+	at androidx.compose.ui.test.AndroidAssertions_androidKt.checkIsDisplayed(AndroidAssertions.android.kt:29)
+	at androidx.compose.ui.test.AssertionsKt.isDisplayed(Assertions.kt:359)
+	at androidx.compose.ui.test.AssertionsKt.assertIsDisplayed(Assertions.kt:33)
+	at com.motionssalt.saltygraphics.HoldToSelectLayersTest.layersPanelHasNoCheckboxesAndSupportsHoldToSelectAndMultiSelection(HoldToSelectLayersTest.kt:71)
 	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
 	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)
 	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
@@ -34,17 +65,5 @@ java.lang.AssertionError: Changed reviewed golden: settings_light.png
 	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1.invoke(ComposeUiTest.android.kt:329)
 	at androidx.compose.ui.test.IdlingResourceRegistry.withRegistry(IdlingResourceRegistry.jvm.kt:155)
 	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1.invoke(ComposeUiTest.android.kt:328)
-	at androidx.compose.ui.test.ComposeRootRegistry.withRegistry(ComposeRootRegistry.android.kt:146)
-	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment.runTest(ComposeUiTest.android.kt:327)
-	at androidx.compose.ui.test.junit4.AndroidComposeTestRule$apply$1.evaluate(AndroidComposeTestRule.android.kt:271)
-	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
-	at org.robolectric.RobolectricTestRunner$HelperTestRunner$1.evaluate(RobolectricTestRunner.java:502)
-	at org.robolectric.internal.SandboxTestRunner$2.lambda$evaluate$2(SandboxTestRunner.java:285)
-	at org.robolectric.internal.bytecode.Sandbox.lambda$runOnMainThread$0(Sandbox.java:104)
-	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:264)
-	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1136)
-	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:635)
-	at java.base/java.lang.Thread.run(Thread.java:840)
-	Suppressed: org.robolectric.android.internal.AndroidTestEnvironment$UnExecutedRunnablesException: Main looper has queued unexecuted runnables. This might be the cause of the test failure. You might need a shadowOf(Looper.getMainLooper()).idle() call.
-
+	at a
 ```
