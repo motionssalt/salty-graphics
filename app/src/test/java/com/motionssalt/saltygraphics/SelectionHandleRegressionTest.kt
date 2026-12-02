@@ -123,7 +123,7 @@ class SelectionHandleRegressionTest {
         assertEquals(-50f,g.top,.01f);assertEquals(50f,g.bottom,.01f)
         val proxy=selectionProxy(context,doc,setOf(text.id,group.id))!!
         val combined=selectionBounds(context,doc,proxy)
-        assertEquals(520f,combined.width,.01f)
+        assertEquals(320f-b.left,combined.width,.01f) // text block starts at b.left (V52); group's right edge is 320
         assertTrue(selectionProxy(context,doc.copy(layers=listOf(text.copy(isLocked=true),group)),setOf(text.id,group.id))!!.isLocked)
     }
 }
