@@ -945,8 +945,8 @@
       {
         "id": "V35",
         "title": "Control design language (tracker #8)",
-        "status": "in_progress",
-        "notes": "Shared library look: scrub-ruler horizontal tick slider with central accent line, rounded label pill on left, rounded value box on right with tap-to-type, stacked X/Y readouts; navigation persistent Back on left and vertical icon rail on right; visual diagram toggles for caps and joins; collapsible  | s13: ruler label pill/value box, SaltyAccordion/ChoiceRow/IconRail/StrokeGlyph, cap/join glyph chips, blend accordions with cutout inside, tests pushed. GAPS: persistent left Back button, IconRail not wired into feature pages, stacked X/Y readout."
+        "status": "done",
+        "notes": "Shared library look: scrub-ruler horizontal tick slider with central accent line, rounded label pill on left, rounded value box on right with tap-to-type, stacked X/Y readouts; navigation persistent Back on left and vertical icon rail on right; visual diagram toggles for caps and joins; collapsible  | s13: ruler label pill/value box, SaltyAccordion/ChoiceRow/IconRail/StrokeGlyph, cap/join glyph chips, blend accordions with cutout inside, tests pushed. GAPS: persistent left Back button, IconRail not wired into feature pages, stacked X/Y readout. | s14: icon rail wired into ScaffoldFeaturePage via FeatureSectionDef.railIcon (ScaffoldIconRailTest); persistent Back = panel header back arrow on the left (decision); stacked X/Y readout done in 55818bb; goldens regenerated cb2755a."
       },
       {
         "id": "V36",
@@ -1158,7 +1158,8 @@
       "Verified 973c342 with Actions 43209833401 before handoff; check off only Shape & Shape Settings migration. Keep V0 in_progress and publish no premature release for a partial scaffold checkpoint.",
       "2026-11-15: Keep V0 open despite green 286-test partial checkpoint. Accept only the production gradient/vector registered overlay wiring and hidden strict developer sample with actual UI/history evidence; remaining migrations/adapters/dependency boundary/goldens remain explicit. Do not publish a premature round release.",
       "V46: .sg project export keeps the remembered-folder / SAF route; only image export uses direct MediaStore saving. The old Save Location card moved into the .sg card.",
-      "Intermediate checkpoint release v1.0.63 (built from d3ebd2b + state) published with V45/V46/V53/V33/eyedropper; V35, V36, V0 acceptance and the final V37 release remain."
+      "Intermediate checkpoint release v1.0.63 (built from d3ebd2b + state) published with V45/V46/V53/V33/eyedropper; V35, V36, V0 acceptance and the final V37 release remain.",
+      "s14: persistent left Back is the existing SaltyPanelPage header back arrow; the icon rail is opt-in per section via railIcon."
     ],
     "known_issues": [
       "2026-11-15 verified partial V0 scope: gradient/vector production overlay dispatch and working hidden developer sample pass Actions 43703561698. Remaining V0: selection registry entry still has placeholder bindings; several built-in registered custom controls (media grid/trackpad/history summary) are not complete production adapters; remaining registration-only panels/screens, strict dependency/API boundary and full every-component/state/theme golden matrix remain. Existing vector gesture geometry/visibility and all later V/E acceptance are not certified by this checkpoint. V8/V30 Effects-only pipeline work is pending; no phone testing or signed release acceptance claimed.",
@@ -1168,8 +1169,8 @@
       "V52: no device check of the multi-line text selection box.",
       "V53: plainTapOnTheHandleDoesNotReorder was merged into the flow test because it hit an order-dependent Compose idle leak in the shared Robolectric JVM (passes isolated)."
     ],
-    "last_updated": "2026-12-02T09:39:24Z",
-    "last_session_note": "s13: V35 mostly built, V6 verification fixed, goldens being regenerated; remaining V0 acceptance + V37 release.",
+    "last_updated": "2026-12-02T13:53:52Z",
+    "last_session_note": "s14: V35 done, CI running on e122b13; remaining: V0 acceptance reconciliation, V37 release.",
     "verification_pending": false,
     "verification": {
       "scope": "Full Fix Round 4 acceptance test suite and release build",

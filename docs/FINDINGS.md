@@ -199,3 +199,9 @@ Never delete or rewrite entries; a wrong finding gets a new entry saying so.
 - Run 46864808952 (f3174f6): compiled, 404 passed, 6 failed = ONLY golden diffs (settings, controls, overlays x2, sublibs x2) caused by the ruler restyle; new ControlDesignLanguageTest passed.
 - V36-V6 finding: PreviewQualityTest.testRenderTargetPixelSize... was pure arithmetic (not render path). Added PreviewQuality.proxySize (shared by CanvasView and the "Preview render" diagnostic, which used toInt vs roundToInt) + ui/editor/PreviewProxy + PreviewQualityRenderPathTest (real bitmaps).
 - tests.yml update_goldens now runs all *Golden* tests with `|| true` then copies app/build/outputs/scaffold-screenshots/*.png into app/src/test/goldens/scaffold and commits. Intent: push, dispatch update_goldens, then run a normal CI.
+
+## 2026-12-02 (s14) resume: goldens, V35 rail
+- Run 46874861660 (abb0c89) failed only on settings_light golden (stacked X/Y readout change). Dispatched update_goldens (46894129998): goldens regenerated and committed (cb2755a); that run's only remaining failure was the known HoldToSelectLayersTest "multithreaded SnapshotStateObserver" flake (seen before at 96cf779, passed on re-run).
+- V35 gap closed: FeatureSectionDef.railIcon. When 2+ sections of a page declare an icon, ScaffoldFeaturePage shows SaltyIconRail on the right (tag scaffold_icon_rail) and one section at a time; pages without icons are unchanged. Test: ScaffoldIconRailTest. Persistent left Back = the SaltyPanelPage header back arrow, which is already on the left edge of every drilled page including the colour and numeric pages; no separate button added (decision).
+- Tooling: sandbox can clone/push with a one-off http.extraheader (token never in remote URL or config); a single tool call is limited to 300 s, so poll runs in slices of under 240 s.
+- Intent: CI on e122b13 (run 46896385623); if green, dispatch the release workflow (V37).
