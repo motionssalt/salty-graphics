@@ -223,7 +223,9 @@ object LayerCompositor {
         val borderIdx = stack.indexOfFirst { it.effectId == CoreLayerEffects.BORDER }
         val shadowIdx = stack.indexOfFirst { it.effectId == CoreLayerEffects.SHADOW }
         val glowSeenBeforeShadow = shadowIdx >= 0 && stack.take(shadowIdx).any { !CoreLayerEffects.isCore(it) }
-        val shadowEarly = shadowIdx >= 0 && !glowSeenBeforeShadow
+        // W4: raster layers take their shadow from the finished layer's ALPHA (silhouette of the pixels), never from the
+        // layer rectangle, so a transparent PNG casts a shadow shaped like its subject.
+        val shadowEarly = shadowIdx >= 0 && !glowSeenBeforeShadow && layer.type != LayerType.MEDIA
         fun implicit(e: EffectInstance) = e.id.startsWith(CoreLayerEffects.IMPLICIT_PREFIX)
         fun fillOf(e: EffectInstance) = if (implicit(e)) layer.legacyFill else CoreLayerEffects.effectToFill(e)
         fun strokeOf(e: EffectInstance) = if (implicit(e)) layer.legacyStroke else CoreLayerEffects.effectToStroke(e)
@@ -255,7 +257,10 @@ object LayerCompositor {
                     val f = fillOf(e)
                     transformed { drawFillStage(canvas, layer, f, mediaResolver, implicit(e)) }
                 }
-                CoreLayerEffects.BORDER -> if (layer.type != LayerType.TEXT) {
+                CoreLayerEffects.BORDER -> if (layer.type == LayerType.MEDIA) {
+                    // W4: outline follows the alpha silhouette of everything drawn so far (not the image rectangle).
+                    applyAlphaBorder(bitmap, strokeOf(e), layer, sc)
+                } else if (layer.type != LayerType.TEXT) {
                     val st = strokeOf(e)
                     transformed { drawBorderStage(canvas, layer, st, implicit(e)) }
                 }
@@ -425,6 +430,19 @@ object LayerCompositor {
             document.findLayerById(textData.followPathLayerId)?.let { pathLayer -> pathLayer.vectorPathData?.let { buildVectorPath(it) } }
         } else null
         TextLayoutEngine.drawTextLayout(canvas, textData, textPaint, strokePaint, shadowPaint, followPath)
+    }
+
+    /** W4: border from the alpha silhouette. Width is in layer units, scaled by the layer transform and the preview scale. */
+    internal fun applyAlphaBorder(bitmap: Bitmap, stroke: StrokeData, layer: Layer, scale: Float) {
+        if (!stroke.isEnabled || stroke.width <= 0f || stroke.opacity <= 0f) return
+        val widthPx = stroke.width * ((abs(layer.transform.scaleX) + abs(layer.transform.scaleY)) / 2f) * scale
+        if (widthPx <= 0f) return
+        val w = bitmap.width; val h = bitmap.height
+        val px = IntArray(w * h)
+        bitmap.getPixels(px, 0, w, 0, 0, w, h)
+        if (AlphaOutline.applyBorder(px, w, h, widthPx, stroke.alignment, stroke.effectiveArgb.toInt())) {
+            bitmap.setPixels(px, 0, w, 0, 0, w, h)
+        }
     }
 
     /** Drop shadow from the alpha silhouette of everything drawn so far (used when an effect precedes the Shadow). */

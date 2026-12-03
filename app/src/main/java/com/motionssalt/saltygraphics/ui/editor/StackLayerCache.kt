@@ -36,7 +36,13 @@ class StackLayerCache {
 
     companion object {
         /** True when the layer (or a group child) has any effect instance, i.e. it must go through the stack renderer. */
-        fun needsStack(layer: Layer): Boolean = layer.effects.isNotEmpty() || layer.children.any { needsStack(it) }
+        fun needsStack(layer: Layer): Boolean =
+            layer.effects.isNotEmpty() ||
+                // W4: a raster layer with a visible border or shadow must be drawn from its alpha silhouette (stack renderer),
+                // never the legacy rectangle path.
+                (layer.type == com.motionssalt.saltygraphics.engine.model.LayerType.MEDIA &&
+                    (layer.effectiveStroke.isEnabled || layer.effectiveShadow.isEnabled)) ||
+                layer.children.any { needsStack(it) }
 
         /** Bitmap scale for a screen scale of [pxPerDoc] screen pixels per document pixel: quantised (no thrash while pinching), capped. */
         fun previewScale(pxPerDoc: Float, docW: Int, docH: Int): Float {
