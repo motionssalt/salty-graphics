@@ -29,6 +29,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import com.motionssalt.saltygraphics.uikit.controls.SaltyHaptics
 import com.motionssalt.saltygraphics.uikit.controls.SaltyEyedropperHost
+import com.motionssalt.saltygraphics.uikit.controls.SaltyEyedropperLoupe
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.semantics
@@ -111,6 +114,17 @@ fun CanvasView(
     val mediaGeneration by MediaCache.revision.collectAsState()
     var viewport by remember { mutableStateOf(IntSize.Zero) }
     val stackCache = remember { StackLayerCache() }
+    // W9: flattened snapshot of the final composite, taken once when eyedropper sampling starts.
+    var eyeSnapshot by remember { mutableStateOf<Bitmap?>(null) }
+    val eyeActive = SaltyEyedropperHost.request != null
+    LaunchedEffect(eyeActive) {
+        if (!eyeActive) { eyeSnapshot = null; return@LaunchedEffect }
+        val doc = document
+        val sc = minOf(1f, EYEDROPPER_MAX_SIDE / maxOf(doc.canvasSize.width, doc.canvasSize.height).toFloat())
+        eyeSnapshot = withContext(Dispatchers.Default) {
+            runCatching { EyedropperSampler.composite(context, doc, maxOf(1, (doc.canvasSize.width * sc).toInt()), maxOf(1, (doc.canvasSize.height * sc).toInt())) }.getOrNull()
+        }
+    }
 
     val fit = if (viewport.width > 0 && viewport.height > 0)
         minOf(viewport.width / document.canvasSize.width.toFloat(), viewport.height / document.canvasSize.height.toFloat()) * .94f else 1f
@@ -173,27 +187,64 @@ fun CanvasView(
                     if (eyeRequest != null) {
                         val w = activeDoc.canvasSize.width
                         val h = activeDoc.canvasSize.height
-                        val scale = minOf(1f, 1024f / maxOf(w, h))
+                        // W9: the sampler reads a flattened snapshot of the FINAL composite at project resolution
+                        // (capped at 4096 px on the long side), taken once when sampling started (LaunchedEffect below).
+                        val scale = minOf(1f, EYEDROPPER_MAX_SIDE / maxOf(w, h).toFloat())
                         val sw = maxOf(1, (w * scale).toInt()); val sh = maxOf(1, (h * scale).toInt())
-                        val composite = EyedropperSampler.composite(context, activeDoc, sw, sh)
-                        fun sampleAt(p: Offset): Long {
+                        val composite = eyeSnapshot ?: EyedropperSampler.composite(context, activeDoc, sw, sh)
+                        fun pixelAt(p: Offset): Pair<Int, Int> {
                             val dx = (p.x - screenCenter.x) / effZoom + w / 2f
                             val dy = (p.y - screenCenter.y) / effZoom + h / 2f
-                            return EyedropperSampler.pixel(composite, (dx * scale).toInt(), (dy * scale).toInt())
+                            return (dx * scale).toInt().coerceIn(0, composite.width - 1) to (dy * scale).toInt().coerceIn(0, composite.height - 1)
+                        }
+                        fun sampleAt(p: Offset): Long { val (px, py) = pixelAt(p); return EyedropperSampler.pixel(composite, px, py) }
+                        fun showLoupe(p: Offset): Long {
+                            val (px, py) = pixelAt(p)
+                            val n = EYEDROPPER_CROP
+                            val crop = IntArray(n * n) { i ->
+                                composite.getPixel((px + i % n - n / 2).coerceIn(0, composite.width - 1), (py + i / n - n / 2).coerceIn(0, composite.height - 1))
+                            }
+                            val c = EyedropperSampler.pixel(composite, px, py)
+                            SaltyEyedropperHost.loupe = SaltyEyedropperHost.Loupe(p.x, p.y, c, crop, n)
+                            return c
                         }
                         down.consume()
-                        var last = sampleAt(down.position)
-                        eyeRequest.onSample(last, false)
+                        var last = showLoupe(down.position)
+                        var multi = false
+                        var pinchDist = 0f
+                        var pinchCtr = Offset.Zero
                         while (true) {
                             val ev = awaitPointerEvent()
-                            val ch = ev.changes.firstOrNull { it.id == down.id } ?: break
+                            val pressed = ev.changes.filter { it.pressed }
+                            if (pressed.size >= 2) {
+                                // Two-finger zoom and pan stay usable while sampling; the loupe hides and nothing is sampled.
+                                multi = true
+                                SaltyEyedropperHost.loupe = null
+                                val a = pressed[0].position; val b = pressed[1].position
+                                val distance = (a - b).getDistance(); val centroid = (a + b) / 2f
+                                if (!canvasLocked && pinchDist > 0f && distance > 0f) {
+                                    val factor = (distance / pinchDist).coerceIn(.8f, 1.25f)
+                                    val newZoom = (currentZoom * factor).coerceIn(.1f, 10f)
+                                    val center = Offset(size.width / 2f, size.height / 2f)
+                                    val relative = pinchCtr - center - currentPan
+                                    changeZoomPan(newZoom, currentPan + (centroid - pinchCtr) - relative * (newZoom / currentZoom - 1f))
+                                }
+                                pinchDist = distance; pinchCtr = centroid
+                                ev.changes.forEach { it.consume() }
+                                continue
+                            }
+                            val ch = ev.changes.firstOrNull { it.id == down.id } ?: ev.changes.firstOrNull() ?: break
                             ch.consume()
-                            last = sampleAt(ch.position)
-                            if (ch.changedToUpIgnoreConsumed()) break
+                            if (ch.changedToUpIgnoreConsumed() || !ch.pressed) break
+                            if (!multi) last = showLoupe(ch.position)
+                        }
+                        SaltyEyedropperHost.loupe = null
+                        if (!multi) {
+                            // Release-to-sample: the exact pixel under the crosshair becomes the pending colour (live preview);
+                            // Apply in the slim bar commits it, Cancel reverts.
+                            SaltyEyedropperHost.pending = last
                             eyeRequest.onSample(last, false)
                         }
-                        eyeRequest.onSample(last, true)
-                        SaltyEyedropperHost.finish()
                         return@saltyAwaitEachGesture
                     }
                     fun documentPoint(p: Offset) = SelectionPoint((p.x-screenCenter.x)/effZoom,(p.y-screenCenter.y)/effZoom)
@@ -1056,8 +1107,14 @@ fun CanvasView(
                 )
             )
         }
+        // W9: universal magnifier overlay (reads SaltyEyedropperHost; draws nothing unless a finger is sampling).
+        SaltyEyedropperLoupe()
     }
 }
+
+/** W9: longest side of the eyedropper snapshot (project resolution up to this cap) and the loupe crop size in pixels. */
+private const val EYEDROPPER_MAX_SIDE = 4096f
+private const val EYEDROPPER_CROP = 11
 
 private fun drawLayerMask(
     canvas: android.graphics.Canvas,

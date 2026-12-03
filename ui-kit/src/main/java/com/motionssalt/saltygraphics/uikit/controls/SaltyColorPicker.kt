@@ -403,16 +403,21 @@ fun SaltyColorPickerPage(
     // Leaving the page (or the colour changing target) always ends a pending canvas eyedropper.
     DisposableEffect(Unit) { onDispose { SaltyEyedropperHost.cancel() } }
     val startEyedropper: () -> Unit = onEyedropper ?: {
-        SaltyEyedropperHost.start { c, final ->
+        SaltyEyedropperHost.start({ c, final ->
             val v = if (supportsAlpha) c else c or 0xFF000000L
             onPreview(v)
             if (final) onCommit(v)
-        }
+        }, onCancel)
     }
     var hexInput by remember(colorArgb) { mutableStateOf(String.format(java.util.Locale.US, "%08X", colorArgb)) }
     val cleanHex = hexInput.removePrefix("#").trim()
     val parsedHex = cleanHex.takeIf { (it.length == 6 || it.length == 8) && it.all { c -> c in "0123456789abcdefABCDEF" } }
         ?.toLongOrNull(16)?.let { if (cleanHex.length == 6) it or 0xFF000000L else it }
+    // W9: while the canvas eyedropper is active the page minimises to a slim Cancel/Apply bar so the whole canvas is visible.
+    if (SaltyEyedropperHost.request != null) {
+        SaltyEyedropperBar(modifier)
+        return
+    }
     SaltyPanelPage(title = title, onBack = onBack, modifier = modifier) {
         SaltyModernColorPicker(
             colorArgb = colorArgb,
