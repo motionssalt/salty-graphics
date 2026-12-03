@@ -217,3 +217,12 @@ Never delete or rewrite entries; a wrong finding gets a new entry saying so.
 - Access check: GET /repos/motionssalt/salty-graphics returned 200 with push permission. Cloned with GIT_ASKPASS (token only in env var, never in the remote URL or config).
 - Sandbox has no Android SDK; CI (tests.yml) is the compiler. Single tool call limit is about 300 s, so poll CI in slices.
 - Added fix_round_5 queue (W1 to W12) to BUILD_STATE.json. Intent: locate the effects stack UI mapper for W1.
+
+## 2026-12-03 (round 5) W1/W2 root causes and design
+- W1 ROOT CAUSE: CoreLayerEffects.migrate() injected Fill/Border/Shadow whenever a layer had no core effect, and it was called on EVERY UI read (EditorScreen effects sheet) and in LayerCompositor. Deleting the three rows emptied the core set, so the next recomposition re-injected them. Round 4 tests passed because they never deleted all three and re-read.
+- W1 FIX: migrate removed. The stack is exactly Layer.effects. Fill/Border/Shadow without an instance are the layer's own base content, drawn as IMPLICIT stages (ids "implicit:*", CoreLayerEffects.renderStack) in front of the user stack, so an empty-stack layer still shows. Load-time normalizeLoaded (SgProjectArchive) assigns ids and drops the old phantom trio (Fill equal to base, Border/Shadow data_enabled=false).
+- W2: EffectInstance.id (key falls back to effectId for un-normalised data). All UI/handlers use key. EffectsFlow.libraryGroups no longer hides applied effects. Paste gives fresh ids.
+- Decision: Border & Shadow tool-grid button ensures REAL Border and Shadow instances (off unless the layer already showed them) via ensureStyleInstances, one history action. Instance isEnabled is the single on/off for Border and Shadow (data_enabled kept only to read old saves).
+- Decision: Fill has no auto instance; removing a Fill instance returns the layer's own base fill. Fill params (fill_type, color, opacity) are plain params AND fill_json so inline controls work.
+- Also fixed: alignment chip stored enum name but options are displayName (chip showed nothing selected); effectToStroke now parses both.
+- W3 root cause found while reading: CanvasView.drawLayerElements draws fill/stroke/shadow straight from legacy fields and never looks at Layer.effects, so Deep Glow, ordering, per-instance params and enable switches had zero effect on the live canvas. Only export (LayerCompositor) used the stack. Intent: route layers that have an enabled stack through LayerCompositor.renderLayerContent with a cache.
