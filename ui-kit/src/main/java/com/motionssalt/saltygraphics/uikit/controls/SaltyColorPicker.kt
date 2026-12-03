@@ -361,7 +361,22 @@ fun SaltyColorPicker(
 
 /** Session-wide saved swatches shared by every colour page (V33). */
 object SaltySwatchStore {
-    var swatches by mutableStateOf(SaltySwatches())
+    private var backing by mutableStateOf(SaltySwatches())
+
+    /** W8: saved swatches are persisted (they used to live only for the session, so deletions and saves were lost on restart). */
+    var swatches: SaltySwatches
+        get() = backing
+        set(value) { backing = value; persistence?.save(value.colors) }
+
+    /** Installed once at app start; loading replaces the in-memory list with the stored one. */
+    var persistence: SaltySwatchPersistence? = null
+        set(value) { field = value; if (value != null) backing = SaltySwatches(colors = value.load()) }
+}
+
+/** Storage behind [SaltySwatchStore] (the app provides SharedPreferences; tests provide a fake). */
+interface SaltySwatchPersistence {
+    fun load(): List<Long>
+    fun save(colors: List<Long>)
 }
 
 /**

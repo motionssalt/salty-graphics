@@ -9,6 +9,7 @@ import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Colorize
 import androidx.compose.material.icons.filled.GridView
 import androidx.compose.material.icons.filled.Palette
@@ -67,6 +68,8 @@ fun SaltyModernColorPicker(
     val latestCommit by rememberUpdatedState(onColorCommit)
     val latestCancel by rememberUpdatedState(onColorCancel)
     var view by remember { mutableStateOf(initialView) }
+    // W8: the swatch whose delete badge is showing (set by a long press, cleared by any other action).
+    var deleteTarget by remember { mutableStateOf<Long?>(null) }
 
     val hsv = remember(colorArgb) { SaltyColorMath.argbToHsv(colorArgb) }
     var hue by remember { mutableFloatStateOf(hsv[0]) }
@@ -127,15 +130,35 @@ fun SaltyModernColorPicker(
                             row.forEach { sw ->
                                 Box(
                                     Modifier.weight(1f).aspectRatio(1f).clip(shapes.sm)
-                                        .border(1.dp, colors.outline, shapes.sm)
-                                        .clickable {
-                                            val h = SaltyColorMath.argbToHsv(sw)
-                                            hue = h[0]; sat = h[1]; value = h[2]; alpha = ((sw ushr 24) and 0xFF) / 255f
-                                            emit(); commit()
+                                        .border(if (deleteTarget == sw) 2.dp else 1.dp, if (deleteTarget == sw) colors.error else colors.outline, shapes.sm)
+                                        .pointerInput(sw) {
+                                            detectTapGestures(
+                                                onTap = {
+                                                    deleteTarget = null
+                                                    val h = SaltyColorMath.argbToHsv(sw)
+                                                    hue = h[0]; sat = h[1]; value = h[2]; alpha = ((sw ushr 24) and 0xFF) / 255f
+                                                    emit(); commit()
+                                                },
+                                                onLongPress = { deleteTarget = sw }
+                                            )
                                         }.testTag("swatch_cell")
                                 ) {
                                     SaltyCheckerboard(Modifier.fillMaxSize(), squareSizePx = 8f)
                                     Box(Modifier.fillMaxSize().background(Color(sw.toInt())))
+                                    if (deleteTarget == sw) {
+                                        // Inline delete badge inside the picker's own panel (no pop-up).
+                                        Box(
+                                            Modifier.align(Alignment.TopEnd).size(20.dp).clip(shapes.pill)
+                                                .background(colors.error)
+                                                .clickable {
+                                                    onSwatchesChange(swatches.remove(sw))
+                                                    deleteTarget = null
+                                                    com.motionssalt.saltygraphics.uikit.structure.SaltyToastManager.show("Preset deleted")
+                                                }
+                                                .testTag("swatch_delete").semantics { contentDescription = "Delete preset" },
+                                            contentAlignment = Alignment.Center
+                                        ) { Icon(Icons.Default.Close, null, tint = colors.onPrimary, modifier = Modifier.size(14.dp)) }
+                                    }
                                 }
                             }
                             repeat(SaltySwatches.COLUMNS - row.size) { Spacer(Modifier.weight(1f)) }

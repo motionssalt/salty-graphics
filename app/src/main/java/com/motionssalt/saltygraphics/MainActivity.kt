@@ -32,6 +32,8 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         SaltyBuiltInLibraryRegistry.ensureRegistered()
+        // W8: saved colour presets survive restarts.
+        com.motionssalt.saltygraphics.uikit.controls.SaltySwatchStore.persistence = SharedPrefsSwatchPersistence(applicationContext)
 
         // Install uncaught crash logger
         val defaultHandler = Thread.getDefaultUncaughtExceptionHandler()
