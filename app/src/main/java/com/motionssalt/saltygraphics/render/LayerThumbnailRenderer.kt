@@ -60,6 +60,12 @@ object LayerThumbnailRenderer {
         val cacheKey = computeCacheKey(layer)
         memoryCache.get(cacheKey)?.let { return it }
 
+        // W7: a layer whose bitmap is not available (media still loading / file missing) must NOT be drawn as a gray
+        // stub and cached: report "no preview" so the caller shows the type icon and retries later.
+        var missingMedia = false
+        val resolver: ((String) -> Bitmap?)? = mediaResolver?.let { r -> { path: String -> r(path).also { if (it == null) missingMedia = true } } }
+        if (layer.type == LayerType.MEDIA && resolver == null) return null
+
         try {
             val bitmap = Bitmap.createBitmap(thumbSizePx, thumbSizePx, Bitmap.Config.ARGB_8888)
             val canvas = Canvas(bitmap)
@@ -68,12 +74,16 @@ object LayerThumbnailRenderer {
             drawCheckerboard(canvas, thumbSizePx, thumbSizePx)
 
             // Draw content
-            if (layer.type == LayerType.GROUP) {
-                drawGroupContent(canvas, layer, thumbSizePx, mediaResolver)
+            if (com.motionssalt.saltygraphics.ui.editor.StackLayerCache.needsStack(layer)) {
+                // W7: layers with effects (or alpha-aware media border/shadow) show their real stack output.
+                drawStackContent(canvas, layer, thumbSizePx, resolver)
+            } else if (layer.type == LayerType.GROUP) {
+                drawGroupContent(canvas, layer, thumbSizePx, resolver)
             } else {
-                drawSingleLayerContent(canvas, layer, thumbSizePx, mediaResolver)
+                drawSingleLayerContent(canvas, layer, thumbSizePx, resolver)
             }
 
+            if (missingMedia) { bitmap.recycle(); return null }
             memoryCache.put(cacheKey, bitmap)
             return bitmap
         } catch (_: Throwable) {
@@ -98,6 +108,19 @@ object LayerThumbnailRenderer {
                 )
             }
         }
+    }
+
+    /** The layer rendered by the export renderer (with its effect stack), centred and fitted into the thumbnail. */
+    private fun drawStackContent(canvas: Canvas, layer: Layer, sizePx: Int, mediaResolver: ((String) -> Bitmap?)?) {
+        val extent = maxOf(
+            10f, layer.localWidth * abs(layer.transform.scaleX), layer.localHeight * abs(layer.transform.scaleY)
+        ) * 1.6f
+        val docPx = extent.roundToInt().coerceIn(16, 2048)
+        val centered = layer.copy(transform = layer.transform.copy(translationX = 0f, translationY = 0f))
+        val rendered = LayerCompositor.renderLayerContent(
+            centered, docPx, docPx, null, mediaResolver, forceVisible = true, scale = sizePx.toFloat() / docPx)
+        canvas.drawBitmap(rendered, null, RectF(0f, 0f, sizePx.toFloat(), sizePx.toFloat()), Paint(Paint.FILTER_BITMAP_FLAG or Paint.ANTI_ALIAS_FLAG))
+        rendered.recycle()
     }
 
     private fun drawGroupContent(

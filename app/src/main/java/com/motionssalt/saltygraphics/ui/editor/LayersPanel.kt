@@ -32,7 +32,9 @@ fun LayersPanel(
     onDuplicateLayer: ((String) -> Unit)? = null,
     onGroupSelected: (() -> Unit)? = null,
     onUngroupSelected: (() -> Unit)? = null,
-    onRasterizeSelected: ((Set<String>) -> Unit)? = null
+    onRasterizeSelected: ((Set<String>) -> Unit)? = null,
+    /** W7: needed to resolve media bitmaps for the layer thumbnails. */
+    projectId: String? = null
 ) {
     SaltyLayersSublib(
         layers = layers,
@@ -58,6 +60,7 @@ fun LayersPanel(
             LayerThumbnailView(
                 layer = layer,
                 isSelected = isSelected,
+                projectId = projectId,
                 modifier = Modifier.saltyFillMaxSize()
             )
         }
@@ -98,15 +101,24 @@ fun LayerRow(
 fun LayerThumbnailView(
     layer: Layer,
     isSelected: Boolean,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    projectId: String? = null
 ) {
-    var thumbnailBitmap by remember(layer.id, layer.hashCode()) {
+    val context = androidx.compose.ui.platform.LocalContext.current.applicationContext
+    // W7: re-render when media arrives (the revision bumps when the cache is filled).
+    val mediaRevision by com.motionssalt.saltygraphics.media.MediaCache.revision.collectAsState()
+    var thumbnailBitmap by remember(layer.id, layer.hashCode(), mediaRevision) {
         mutableStateOf(LayerThumbnailRenderer.getCached(layer))
     }
-    LaunchedEffect(layer.id, layer.hashCode()) {
+    LaunchedEffect(layer.id, layer.hashCode(), mediaRevision) {
         if (thumbnailBitmap == null) {
             val bmp = withContext(Dispatchers.Default) {
-                LayerThumbnailRenderer.renderThumbnail(layer)
+                // W7 ROOT CAUSE: this used to call renderThumbnail(layer) with NO media resolver, so every media layer
+                // drew the gray fallback rectangle (and cached it). Resolve the real bitmap off the main thread.
+                val resolver: ((String) -> android.graphics.Bitmap?)? = projectId?.let { pid ->
+                    { asset: String -> com.motionssalt.saltygraphics.media.MediaCache.getOrLoad(context, pid, asset) }
+                }
+                LayerThumbnailRenderer.renderThumbnail(layer, mediaResolver = resolver)
             }
             thumbnailBitmap = bmp
         }

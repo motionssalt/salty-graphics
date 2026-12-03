@@ -521,6 +521,7 @@ fun EditorScreen(
             },
             layersPanelContent = {
                             LayersPanel(
+                                projectId = projectId,
                                 layers = panelLayers,
                                 selectedLayerIds = selectedLayerIds,
                                 onSelectLayer = { selectedLayerIds = setOf(it) },
