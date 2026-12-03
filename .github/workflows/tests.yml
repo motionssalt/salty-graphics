@@ -79,7 +79,7 @@ jobs:
 
       - name: Run Engine and JVM Compose Tests (including scaffold acceptance)
         if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.test_filter != '') }}
-        run: ./gradlew testDebugUnitTest --stacktrace
+        run: set -o pipefail; ./gradlew testDebugUnitTest --stacktrace 2>&1 | tee /tmp/gradle.log
 
       - name: Run selected tests (manual dispatch with a filter)
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.test_filter != '' }}
@@ -89,7 +89,7 @@ jobs:
           args=""
           IFS=',' read -ra F <<< "$TEST_FILTER"
           for f in "${F[@]}"; do args="$args --tests $f"; done
-          ./gradlew :app:testDebugUnitTest $args --stacktrace
+          set -o pipefail; ./gradlew :app:testDebugUnitTest $args --stacktrace 2>&1 | tee /tmp/gradle.log
 
       - name: Surface test failures as annotations
         if: always()
@@ -138,6 +138,12 @@ jobs:
               blocks = open(d, errors='replace').read().split('\n\n')
               keep = [b for b in blocks if any(k in b for k in ('Test worker', 'DefaultDispatcher', 'Robolectric', 'main"'))]
               out.append('## THREADS %s at %s\n```\n%s\n```\n' % (os.path.basename(d), t, '\n\n'.join(keep)[:9000]))
+          try:
+              lines = open('/tmp/gradle.log', errors='replace').read().split('\n')
+              keep = [l for l in lines if l.startswith('e: ') or 'What went wrong' in l or 'FAILED' in l or 'error:' in l or l.startswith('> ')]
+              out.append('## GRADLE LOG EXCERPT (compile errors and failures)\n```\n%s\n```\n' % '\n'.join(keep)[:12000])
+          except Exception as e:
+              out.append('## no gradle log: %s\n' % e)
           open('/tmp/report.md', 'w').write('\n'.join(out))
           PY
           rm -rf /tmp/cir && mkdir /tmp/cir && cd /tmp/cir
