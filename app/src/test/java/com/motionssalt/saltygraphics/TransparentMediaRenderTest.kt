@@ -3,6 +3,7 @@ package com.motionssalt.saltygraphics
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import com.motionssalt.saltygraphics.engine.effect.CoreLayerEffects
+import com.motionssalt.saltygraphics.engine.effect.EffectInstance
 import com.motionssalt.saltygraphics.engine.model.*
 import com.motionssalt.saltygraphics.engine.render.BlendMath
 import com.motionssalt.saltygraphics.engine.render.LayerCompositor
