@@ -110,6 +110,7 @@ fun CanvasView(
     val density = LocalDensity.current
     val mediaGeneration by MediaCache.revision.collectAsState()
     var viewport by remember { mutableStateOf(IntSize.Zero) }
+    val stackCache = remember { StackLayerCache() }
 
     val fit = if (viewport.width > 0 && viewport.height > 0)
         minOf(viewport.width / document.canvasSize.width.toFloat(), viewport.height / document.canvasSize.height.toFloat()) * .94f else 1f
@@ -609,6 +610,20 @@ fun CanvasView(
                 }
             }
 
+            // W3: layers with any effect instance are drawn through the export renderer so the canvas shows the stack.
+            fun drawStackLayer(nativeCanvas: NativeCanvas, layer: Layer, originX: Float, originY: Float, pxPerDoc: Float) {
+                @Suppress("UNUSED_VARIABLE") val mediaGen = mediaGeneration // media arriving later redraws and re-renders
+                val docW = document.canvasSize.width; val docH = document.canvasSize.height
+                val s = StackLayerCache.previewScale(pxPerDoc, docW, docH)
+                val bmp = stackCache.get(layer, document, s) { asset -> MediaCache.getOrRequest(context, document.id, asset) }
+                val k = pxPerDoc * docW / bmp.width.coerceAtLeast(1)
+                nativeCanvas.save()
+                nativeCanvas.translate(originX - docW / 2f * pxPerDoc, originY - docH / 2f * pxPerDoc)
+                nativeCanvas.scale(k, k)
+                nativeCanvas.drawBitmap(bmp, 0f, 0f, NativePaint(NativePaint.ANTI_ALIAS_FLAG or NativePaint.FILTER_BITMAP_FLAG))
+                nativeCanvas.restore()
+            }
+
             fun drawLayerElements(nativeCanvas: NativeCanvas, layer: Layer) {
                 when (layer.type) {
                     LayerType.SHAPE -> {
@@ -843,6 +858,9 @@ fun CanvasView(
                     // saveLayer isolates the layer and applies blend mode and opacity upon restore
                     nativeCanvas.saveLayer(null, layerPaint)
 
+                    if (StackLayerCache.needsStack(layer)) {
+                        drawStackLayer(nativeCanvas, layer, center.x, center.y, effectiveZoom)
+                    } else {
                     nativeCanvas.save()
                     nativeCanvas.translate(layerCenterX, layerCenterY)
                     nativeCanvas.rotate(layer.transform.rotationDegrees)
@@ -851,6 +869,7 @@ fun CanvasView(
                     drawLayerElements(nativeCanvas, layer)
 
                     nativeCanvas.restore() // Restores layer transform
+                    }
 
                     // Apply non-destructive mask if configured
                     if (layer.effectiveMaskType != MaskType.NONE) {
@@ -940,6 +959,9 @@ fun CanvasView(
                             }
 
                             proxyCanvas.saveLayer(null, layerPaint)
+                            if (StackLayerCache.needsStack(layer)) {
+                                drawStackLayer(proxyCanvas, layer, proxyCenterX, proxyCenterY, qScale)
+                            } else {
                             proxyCanvas.save()
                             proxyCanvas.translate(layerCenterX, layerCenterY)
                             proxyCanvas.rotate(layer.transform.rotationDegrees)
@@ -948,6 +970,7 @@ fun CanvasView(
                             drawLayerElements(proxyCanvas, layer)
 
                             proxyCanvas.restore()
+                            }
 
                             if (layer.effectiveMaskType != MaskType.NONE) {
                                 val maskSourceId = layer.effectiveMaskSourceLayerId

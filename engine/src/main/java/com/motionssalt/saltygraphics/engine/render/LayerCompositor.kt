@@ -162,10 +162,14 @@ object LayerCompositor {
         height: Int,
         document: ProjectDocument? = null,
         mediaResolver: ((String) -> Bitmap?)? = null,
-        forceVisible: Boolean = false
+        forceVisible: Boolean = false,
+        /** W3: preview scale. width/height stay DOCUMENT pixels (layer transforms are in document pixels); only the bitmap shrinks. */
+        scale: Float = 1f
     ): Bitmap {
-        val bitmap = Bitmap.createBitmap(maxOf(1, width), maxOf(1, height), Bitmap.Config.ARGB_8888)
+        val sc = if (scale > 0f) scale else 1f
+        val bitmap = Bitmap.createBitmap(maxOf(1, (width * sc).roundToInt()), maxOf(1, (height * sc).roundToInt()), Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bitmap)
+        if (sc != 1f) canvas.scale(sc, sc)
 
         if (!layer.isVisible && !forceVisible) return bitmap
 
@@ -190,6 +194,15 @@ object LayerCompositor {
             canvas.drawBitmap(childCompositeBmp, 0f, 0f, Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG))
             canvas.restore()
             childCompositeBmp.recycle()
+            // W3: effects on a group act on its composited children (Fill/Border need a path, so they do not apply).
+            for (e in layer.effects) {
+                if (!e.isEnabled) continue
+                when (e.effectId) {
+                    CoreLayerEffects.SHADOW -> applySilhouetteShadow(bitmap, CoreLayerEffects.effectToShadow(e), sc)
+                    DeepGlowEffect.ID -> applyDeepGlow(bitmap, e)
+                    else -> Unit
+                }
+            }
             return bitmap
         }
 
@@ -247,7 +260,7 @@ object LayerCompositor {
                     transformed { drawBorderStage(canvas, layer, st, implicit(e)) }
                 }
                 CoreLayerEffects.SHADOW -> if (!(shadowEarly && i == shadowIdx)) {
-                    applySilhouetteShadow(bitmap, shadowOf(e))
+                    applySilhouetteShadow(bitmap, shadowOf(e), sc)
                 }
                 DeepGlowEffect.ID -> applyDeepGlow(bitmap, e)
                 else -> Unit
@@ -415,17 +428,17 @@ object LayerCompositor {
     }
 
     /** Drop shadow from the alpha silhouette of everything drawn so far (used when an effect precedes the Shadow). */
-    private fun applySilhouetteShadow(bitmap: Bitmap, shadow: ShadowData) {
+    internal fun applySilhouetteShadow(bitmap: Bitmap, shadow: ShadowData, scale: Float = 1f) {
         if (!shadow.isEnabled || shadow.opacity <= 0f) return
         val w = bitmap.width; val h = bitmap.height
         val blurPaint = Paint()
-        if (shadow.blurRadius > 0f) blurPaint.maskFilter = android.graphics.BlurMaskFilter(shadow.blurRadius, android.graphics.BlurMaskFilter.Blur.NORMAL)
+        if (shadow.blurRadius * scale > 0f) blurPaint.maskFilter = android.graphics.BlurMaskFilter(shadow.blurRadius * scale, android.graphics.BlurMaskFilter.Blur.NORMAL)
         val off = IntArray(2)
         val alpha = bitmap.extractAlpha(blurPaint, off)
         val behind = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
         val c = Canvas(behind)
         val sp = Paint().apply { color = shadow.effectiveArgb.toInt() }
-        c.drawBitmap(alpha, off[0] + shadow.offsetX, off[1] + shadow.offsetY, sp)
+        c.drawBitmap(alpha, off[0] + shadow.offsetX * scale, off[1] + shadow.offsetY * scale, sp)
         c.drawBitmap(bitmap, 0f, 0f, null)
         val px = IntArray(w * h)
         behind.getPixels(px, 0, w, 0, 0, w, h)
