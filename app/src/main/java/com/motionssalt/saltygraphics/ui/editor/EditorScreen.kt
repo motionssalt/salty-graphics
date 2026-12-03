@@ -280,7 +280,7 @@ fun EditorScreen(
             val asset = result.importedLayers.firstOrNull()?.mediaAssetPath
             if (asset != null) {
                 recordCommandAndAutoSave(ActionIdentity("Replace", "Layer", "media fill")) { live ->
-                    live.updateLayer(targetId) { layer -> layer.copy(fillData = layer.effectiveFill.copy(type = FillType.MEDIA, mediaAssetPath = asset)) }
+                    live.updateLayer(targetId) { layer -> layer.withUniversalFill(layer.effectiveFill.copy(type = FillType.MEDIA, mediaAssetPath = asset)) }
                 }
                 fillMediaRevision++
             } else SaltyToastManager.show(result.failureReasons.firstOrNull() ?: "Could not import image")
@@ -471,9 +471,9 @@ fun EditorScreen(
                             projectDocument?.let { cur ->
                                 projectDocument = cur.updateLayer(layerId) {
                                     val base = it.copy(textData = newTextData)
-                                    val fd = it.fillData
-                                    if (fd == null || fd.type == FillType.SOLID) {
-                                        base.copy(fillData = FillData(type = FillType.SOLID, solidColor = newTextData.color, solidOpacity = 1f))
+                                    val fd = it.effectiveFill
+                                    if (fd.type == FillType.SOLID) {
+                                        base.withUniversalFill(FillData(type = FillType.SOLID, solidColor = newTextData.color, solidOpacity = 1f))
                                     } else base
                                 }
                             }
@@ -483,9 +483,9 @@ fun EditorScreen(
                             if (live != null) {
                                 val updated = live.updateLayer(layerId) {
                                     val base = it.copy(textData = finalTextData)
-                                    val fd = it.fillData
-                                    if (fd == null || fd.type == FillType.SOLID) {
-                                        base.copy(fillData = FillData(type = FillType.SOLID, solidColor = finalTextData.color, solidOpacity = 1f))
+                                    val fd = it.effectiveFill
+                                    if (fd.type == FillType.SOLID) {
+                                        base.withUniversalFill(FillData(type = FillType.SOLID, solidColor = finalTextData.color, solidOpacity = 1f))
                                     } else base
                                 }
                                 recordAndAutoSave("Resize Text Box", updated)
@@ -692,7 +692,7 @@ fun EditorScreen(
                         fill = currentSelectedLayer.effectiveFill,
                         media = media,
                         onPreview = { fill ->
-                            projectDocument = projectDocument?.updateLayer(targetId) { it.copy(fillData = fill) }
+                            projectDocument = projectDocument?.updateLayer(targetId) { it.withUniversalFill(fill) }
                         },
                         onCommit = { label, fill ->
                             recordCommandAndAutoSave(ActionIdentity(label.substringBefore(' '), "Layer", label.substringAfter(' '))) { live ->
@@ -739,9 +739,9 @@ fun EditorScreen(
                         onSave = { newTextData ->
                             val updated = doc.updateLayer(currentSelectedLayer.id) {
                                 val base = it.copy(textData = newTextData)
-                                val fd = it.fillData
-                                if (fd == null || fd.type == FillType.SOLID) {
-                                    base.copy(fillData = FillData(type = FillType.SOLID, solidColor = newTextData.color, solidOpacity = 1f))
+                                val fd = it.effectiveFill
+                                if (fd.type == FillType.SOLID) {
+                                    base.withUniversalFill(FillData(type = FillType.SOLID, solidColor = newTextData.color, solidOpacity = 1f))
                                 } else base
                             }
                             recordAndAutoSave("Update Text Settings", updated)
@@ -852,6 +852,14 @@ fun EditorScreen(
                         onOpenTemplateExample = { if (devOptionsEnabled) isTemplateExampleOpen = true },
                         onOpenBorderShadow = {
                             if (currentSelectedLayer != null) {
+                                // W1: the Border & Shadow tool works on REAL Border/Shadow effect instances in the layer's
+                                // stack (created here once, off unless the layer already showed them), never on pseudo rows.
+                                val target = currentSelectedLayer
+                                if (CoreLayerEffects.ensureStyleInstances(target) != target) {
+                                    recordCommandAndAutoSave(ActionIdentity("Add", "Border & Shadow")) { latestDoc ->
+                                        latestDoc.updateLayer(target.id) { CoreLayerEffects.ensureStyleInstances(it) }
+                                    }
+                                }
                                 isBorderShadowPanelOpen = true
                             }
                         },
@@ -1011,60 +1019,48 @@ fun EditorScreen(
 
                 if (isEffectsSheetOpen && currentSelectedLayer != null) {
                     EffectSettingsSheet(
-                        targetLayer = CoreLayerEffects.migrate(currentSelectedLayer),
+                        targetLayer = currentSelectedLayer,
                         allLayers = doc.activeLayers,
                         includeDebugEffects = debugEffectsEnabled,
                         onAddEffect = { effect ->
                             val def = EffectRegistry.getEffectDefinition(effect.effectId)
                             val identity = ActionIdentity("Add", def?.name ?: "Effect")
                             recordCommandAndAutoSave(identity) { latestDoc ->
-                                latestDoc.updateLayer(currentSelectedLayer.id) {
-                                    val m = CoreLayerEffects.migrate(it)
-                                    if (m.effects.any { e -> e.effectId == effect.effectId }) m else m.copy(effects = m.effects + effect)
-                                }
+                                latestDoc.updateLayer(currentSelectedLayer.id) { CoreLayerEffects.addEffect(it, effect.effectId) }
                             }
                         },
-                        onRemoveEffect = { effectId ->
-                            val def = EffectRegistry.getEffectDefinition(effectId)
+                        onRemoveEffect = { key ->
+                            val removed = currentSelectedLayer.effects.firstOrNull { it.key == key }
+                            val def = removed?.let { EffectRegistry.getEffectDefinition(it.effectId) }
                             val identity = ActionIdentity("Remove", def?.name ?: "Effect")
                             recordCommandAndAutoSave(identity) { latestDoc ->
-                                latestDoc.updateLayer(currentSelectedLayer.id) {
-                                    val m = CoreLayerEffects.migrate(it)
-                                    m.copy(effects = m.effects.filter { e -> e.effectId != effectId })
-                                }
+                                latestDoc.updateLayer(currentSelectedLayer.id) { it.copy(effects = it.effects.filter { e -> e.key != key }) }
                             }
                         },
                         onUpdateEffect = { identity, updatedEffect ->
                             recordCommandAndAutoSave(identity) { latestDoc ->
                                 latestDoc.updateLayer(currentSelectedLayer.id) {
-                                    val m = CoreLayerEffects.migrate(it)
-                                    m.copy(effects = m.effects.map { e -> if (e.effectId == updatedEffect.effectId) updatedEffect else e })
+                                    it.copy(effects = it.effects.map { e -> if (e.key == updatedEffect.key) updatedEffect else e })
                                 }
                             }
                         },
-                        onMoveEffect = { effectId, delta ->
-                            val def = EffectRegistry.getEffectDefinition(effectId)
+                        onMoveEffect = { key, delta ->
+                            val moved = currentSelectedLayer.effects.firstOrNull { it.key == key }
+                            val def = moved?.let { EffectRegistry.getEffectDefinition(it.effectId) }
                             val identity = ActionIdentity(if (delta < 0) "Move earlier" else "Move later", def?.name ?: "Effect")
                             recordCommandAndAutoSave(identity) { latestDoc ->
-                                latestDoc.updateLayer(currentSelectedLayer.id) {
-                                    val m = CoreLayerEffects.migrate(it)
-                                    m.copy(effects = CoreLayerEffects.move(m.effects, effectId, delta))
-                                }
+                                latestDoc.updateLayer(currentSelectedLayer.id) { it.copy(effects = CoreLayerEffects.move(it.effects, key, delta)) }
                             }
                         },
-                        onToggleEffect = { effectId, enabled ->
-                            val def = EffectRegistry.getEffectDefinition(effectId)
+                        onToggleEffect = { key, enabled ->
+                            val toggled = currentSelectedLayer.effects.firstOrNull { it.key == key }
+                            val def = toggled?.let { EffectRegistry.getEffectDefinition(it.effectId) }
                             val identity = ActionIdentity(if (enabled) "Turn on" else "Turn off", def?.name ?: "Effect")
                             recordCommandAndAutoSave(identity) { latestDoc ->
                                 latestDoc.updateLayer(currentSelectedLayer.id) {
-                                    val m = CoreLayerEffects.migrate(it)
-                                    m.copy(effects = m.effects.map { e -> if (e.effectId == effectId) e.copy(isEnabled = enabled) else e })
+                                    it.copy(effects = it.effects.map { e -> if (e.key == key) e.copy(isEnabled = enabled) else e })
                                 }
                             }
-                        },
-                        onOpenCoreEffect = { effectId ->
-                            isEffectsSheetOpen = false
-                            if (effectId == CoreLayerEffects.FILL) isFillPanelOpen = true else isBorderShadowPanelOpen = true
                         },
                         onClose = { isEffectsSheetOpen = false },
                         wrapInPanelPage = true

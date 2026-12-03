@@ -1,5 +1,6 @@
 package com.motionssalt.saltygraphics.engine.model
 
+import com.motionssalt.saltygraphics.engine.effect.CoreLayerEffects
 import com.motionssalt.saltygraphics.engine.effect.EffectInstance
 import kotlinx.serialization.Serializable
 import java.util.UUID
@@ -56,6 +57,10 @@ data class Layer(
      * Universal Fill resolution with backward-compatibility for legacy layer-specific fills.
      */
     val effectiveFill: FillData
+        get() = effects.firstOrNull { it.effectId == CoreLayerEffects.FILL }?.let(CoreLayerEffects::effectToFill) ?: legacyFill
+
+    /** Base fill that exists without any Fill effect (the layer's own content colour / media). */
+    val legacyFill: FillData
         get() = fillData ?: when (type) {
             LayerType.SHAPE -> FillData(
                 type = FillType.SOLID,
@@ -84,6 +89,9 @@ data class Layer(
      * Universal Stroke resolution with backward-compatibility for legacy shape/vector/text strokes.
      */
     val effectiveStroke: StrokeData
+        get() = effects.firstOrNull { it.effectId == CoreLayerEffects.BORDER }?.let(CoreLayerEffects::effectToStroke) ?: legacyStroke
+
+    val legacyStroke: StrokeData
         get() = strokeData ?: when (type) {
             LayerType.SHAPE -> StrokeData(
                 isEnabled = shapeData?.hasStroke == true,
@@ -109,6 +117,9 @@ data class Layer(
         }
 
     val effectiveShadow: ShadowData
+        get() = effects.firstOrNull { it.effectId == CoreLayerEffects.SHADOW }?.let(CoreLayerEffects::effectToShadow) ?: legacyShadow
+
+    val legacyShadow: ShadowData
         get() = shadowData ?: ShadowData()
 
     val effectiveMaskType: MaskType

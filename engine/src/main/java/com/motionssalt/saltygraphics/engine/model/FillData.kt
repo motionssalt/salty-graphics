@@ -1,5 +1,7 @@
 package com.motionssalt.saltygraphics.engine.model
 
+import com.motionssalt.saltygraphics.engine.effect.CoreLayerEffects
+
 import kotlinx.serialization.Serializable
 
 @Serializable
@@ -38,7 +40,11 @@ data class FillData(
 
 /** Synchronise legacy editors without allowing fill to change stroke or shadow. */
 fun Layer.withUniversalFill(fill: FillData): Layer {
-    val base = copy(fillData = fill)
+    val fillIdx = effects.indexOfFirst { it.effectId == CoreLayerEffects.FILL }
+    val withInstance = if (fillIdx < 0) this else copy(effects = effects.toMutableList().also { l ->
+        l[fillIdx] = CoreLayerEffects.fillToEffect(fill, l[fillIdx].isEnabled).copy(id = l[fillIdx].id)
+    })
+    val base = withInstance.copy(fillData = fill)
     return when (type) {
         LayerType.SHAPE -> base.copy(shapeData = (shapeData ?: ShapeData()).copy(
             fillColor = fill.effectiveSolidArgb, hasFill = fill.type != FillType.SOLID || fill.effectiveSolidArgb ushr 24 != 0L))

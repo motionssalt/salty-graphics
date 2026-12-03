@@ -16,22 +16,8 @@ object BorderShadowFeature {
     private fun shadowVisible(doc: ProjectDocument, id: String?) =
         doc.findLayerById(id.orEmpty())?.effectiveShadow?.isEnabled == true
 
-    // Retain legacy text/shape/vector mirrors without overwriting any unrelated geometry or paint.
-    private fun Layer.withStroke(stroke: StrokeData): Layer {
-        val base = copy(strokeData = stroke)
-        return when (type) {
-            LayerType.SHAPE -> base.copy(shapeData = (shapeData ?: ShapeData()).copy(
-                hasStroke = stroke.isEnabled, strokeColor = stroke.color, strokeWidth = stroke.width))
-            LayerType.TEXT -> base.copy(textData = (textData ?: TextLayerData()).copy(
-                hasOutline = stroke.isEnabled, outlineColor = stroke.color, outlineWidth = stroke.width))
-            LayerType.VECTOR -> base.copy(vectorPathData = vectorPathData?.copy(
-                hasStroke = stroke.isEnabled, strokeColor = stroke.color, strokeWidth = stroke.width,
-                strokeCap = stroke.cap, strokeJoin = stroke.join,
-                dashLength = if (stroke.isDashed) stroke.dashLength else 0f,
-                dashGap = if (stroke.isDashed) stroke.dashGap else 0f))
-            else -> base
-        }
-    }
+    // W1: writes go to the layer's real Border/Shadow instance when it has one, else the legacy base fields.
+    private fun Layer.withStroke(stroke: StrokeData): Layer = com.motionssalt.saltygraphics.engine.effect.CoreLayerEffects.writeStroke(this, stroke)
 
     private fun <T> strokeBinding(property: String, default: T, read: (StrokeData) -> T,
                                   write: (StrokeData, T) -> StrokeData) = PropertyBinding(DocumentPropertyPath(
@@ -44,7 +30,7 @@ object BorderShadowFeature {
                                   write: (ShadowData, T) -> ShadowData) = PropertyBinding(DocumentPropertyPath(
         key = "layer.shadow.$property", target = "Shadow", property = property,
         read = { doc, id -> doc.findLayerById(id.orEmpty())?.effectiveShadow?.let(read) ?: default },
-        write = { live, id, value -> live.updateLayer(id.orEmpty()) { it.copy(shadowData = write(it.effectiveShadow, value)) } },
+        write = { live, id, value -> live.updateLayer(id.orEmpty()) { com.motionssalt.saltygraphics.engine.effect.CoreLayerEffects.writeShadow(it, write(it.effectiveShadow, value)) } },
         exists = ::exists
     ))
     private fun strokeNumber(id: String, label: String, property: String, range: ClosedFloatingPointRange<Float>,

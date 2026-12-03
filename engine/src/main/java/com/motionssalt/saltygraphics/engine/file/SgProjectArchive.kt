@@ -161,11 +161,11 @@ object SgProjectArchive {
             throw IllegalArgumentException("Invalid .sg file: missing project.json document model")
         }
 
-        val document = try {
+        val document = com.motionssalt.saltygraphics.engine.effect.CoreLayerEffects.normalizeDocument(try {
             json.decodeFromString<ProjectDocument>(projectJson)
         } catch (e: Exception) {
             recoverProjectDocument(projectJson, e)
-        }
+        })
 
         val historySnapshot = historyJson?.let {
             try {

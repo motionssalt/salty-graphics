@@ -8,7 +8,7 @@ data class EffectLibraryGroup(val category: String, val effects: List<EffectDefi
  * kept free of UI so it is unit-tested on the JVM. The UI only renders what this returns.
  *
  * Decisions (also in docs/DECISIONS.md): several stack rows may be expanded at once; an effect can be
- * applied to a layer once (as before); the library shows only effects not already on the layer.
+ * added any number of times (W2: each instance has its own id and parameters); the library shows every effect.
  */
 object EffectsFlow {
     const val LAYER_STYLE = "Layer Style"
@@ -32,10 +32,13 @@ object EffectsFlow {
     /** Thumbnail reference for an effect (null = category default, then generic). Data only. */
     fun thumbnailRefOf(effectId: String): ThumbnailRef? = if (effectId == DeepGlowEffect.ID) DeepGlowEffect.THUMBNAIL else null
 
-    /** Effects grouped by category for the library page, minus those already applied. */
-    fun libraryGroups(available: List<EffectDefinition>, applied: List<EffectInstance>): List<EffectLibraryGroup> {
-        val appliedIds = applied.map { it.effectId }.toSet()
-        val byCategory = available.filter { it.id !in appliedIds }.groupBy { categoryOf(it.id) }
+    /**
+     * Effects grouped by category for the library page. W2: every effect stays selectable however many instances
+     * the layer already has, so [applied] is accepted only for source compatibility and never filters anything.
+     */
+    @Suppress("UNUSED_PARAMETER")
+    fun libraryGroups(available: List<EffectDefinition>, applied: List<EffectInstance> = emptyList()): List<EffectLibraryGroup> {
+        val byCategory = available.groupBy { categoryOf(it.id) }
         val rank = { c: String -> CATEGORY_ORDER.indexOf(c).let { i -> if (i >= 0) i else if (c == OTHER) Int.MAX_VALUE else CATEGORY_ORDER.size } }
         return byCategory.entries
             .sortedWith(compareBy({ rank(it.key) }, { it.key }))
@@ -47,8 +50,8 @@ object EffectsFlow {
         if (effectId in expanded) expanded - effectId else expanded + effectId
 
     /** Moves [effectId] to [toIndex] (clamped). Returns the same list when nothing changes. */
-    fun moveTo(effects: List<EffectInstance>, effectId: String, toIndex: Int): List<EffectInstance> {
-        val from = effects.indexOfFirst { it.effectId == effectId }
+    fun moveTo(effects: List<EffectInstance>, key: String, toIndex: Int): List<EffectInstance> {
+        val from = effects.indexOfFirst { it.key == key }
         if (from < 0) return effects
         val to = toIndex.coerceIn(0, effects.size - 1)
         if (to == from) return effects

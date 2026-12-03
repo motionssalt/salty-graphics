@@ -203,18 +203,21 @@ object LayerCompositor {
         val lx = canvasCenterX + layer.transform.translationX
         val ly = canvasCenterY + layer.transform.translationY
 
-        // V30: the effect stack decides which core stages (Fill, Border, Shadow) exist and in which order they act.
-        // Stage data (colors, widths ...) still lives in fillData/strokeData/shadowData; the stack carries order + enabled.
-        val lyr = CoreLayerEffects.migrate(layer)
-        val stack = lyr.effects.filter { it.isEnabled }
+        // W1/W2/W3: stages come from CoreLayerEffects.renderStack = implicit base stages (for kinds the user has no
+        // instance of) followed by the user's enabled stack, in stack order. Each instance draws with ITS OWN data.
+        val stack = CoreLayerEffects.renderStack(layer)
         val fillIdx = stack.indexOfFirst { it.effectId == CoreLayerEffects.FILL }
         val borderIdx = stack.indexOfFirst { it.effectId == CoreLayerEffects.BORDER }
         val shadowIdx = stack.indexOfFirst { it.effectId == CoreLayerEffects.SHADOW }
         val glowSeenBeforeShadow = shadowIdx >= 0 && stack.take(shadowIdx).any { !CoreLayerEffects.isCore(it) }
         val shadowEarly = shadowIdx >= 0 && !glowSeenBeforeShadow
-        val fill = layer.effectiveFill
-        val strokeAll = layer.effectiveStroke
-        val shadow = layer.effectiveShadow
+        fun implicit(e: EffectInstance) = e.id.startsWith(CoreLayerEffects.IMPLICIT_PREFIX)
+        fun fillOf(e: EffectInstance) = if (implicit(e)) layer.legacyFill else CoreLayerEffects.effectToFill(e)
+        fun strokeOf(e: EffectInstance) = if (implicit(e)) layer.legacyStroke else CoreLayerEffects.effectToStroke(e)
+        fun shadowOf(e: EffectInstance) = if (implicit(e)) layer.legacyShadow else CoreLayerEffects.effectToShadow(e)
+        val fill = if (fillIdx >= 0) fillOf(stack[fillIdx]) else layer.legacyFill
+        val strokeAll = if (borderIdx >= 0) strokeOf(stack[borderIdx]) else layer.legacyStroke
+        val shadow = if (shadowIdx >= 0) shadowOf(stack[shadowIdx]) else layer.legacyShadow
 
         fun transformed(block: () -> Unit) {
             canvas.save()
@@ -233,20 +236,18 @@ object LayerCompositor {
             transformed { drawShadowStage(canvas, layer, shadow, silhouetteStroke, silhouetteHasFill || borderIdx in 0 until shadowIdx) }
         }
 
-        var fillDone = false; var borderDone = false; var shadowDone = shadowEarly
         for ((i, e) in stack.withIndex()) {
             when (e.effectId) {
-                CoreLayerEffects.FILL -> if (!fillDone && layer.type != LayerType.TEXT) {
-                    fillDone = true
-                    transformed { drawFillStage(canvas, layer, fill, mediaResolver) }
+                CoreLayerEffects.FILL -> if (layer.type != LayerType.TEXT) {
+                    val f = fillOf(e)
+                    transformed { drawFillStage(canvas, layer, f, mediaResolver, implicit(e)) }
                 }
-                CoreLayerEffects.BORDER -> if (!borderDone && layer.type != LayerType.TEXT) {
-                    borderDone = true
-                    transformed { drawBorderStage(canvas, layer, strokeAll) }
+                CoreLayerEffects.BORDER -> if (layer.type != LayerType.TEXT) {
+                    val st = strokeOf(e)
+                    transformed { drawBorderStage(canvas, layer, st, implicit(e)) }
                 }
-                CoreLayerEffects.SHADOW -> if (!shadowDone && i == shadowIdx) {
-                    shadowDone = true
-                    applySilhouetteShadow(bitmap, shadow)
+                CoreLayerEffects.SHADOW -> if (!(shadowEarly && i == shadowIdx)) {
+                    applySilhouetteShadow(bitmap, shadowOf(e))
                 }
                 DeepGlowEffect.ID -> applyDeepGlow(bitmap, e)
                 else -> Unit
@@ -289,7 +290,7 @@ object LayerCompositor {
         }
     }
 
-    private fun drawFillStage(canvas: Canvas, layer: Layer, fill: FillData, mediaResolver: ((String) -> Bitmap?)?) {
+    private fun drawFillStage(canvas: Canvas, layer: Layer, fill: FillData, mediaResolver: ((String) -> Bitmap?)?, allowLegacy: Boolean = true) {
         when (layer.type) {
             LayerType.SHAPE -> {
                 val shape = layer.shapeData ?: ShapeData()
@@ -328,7 +329,7 @@ object LayerCompositor {
                 val fillPaint = Paint()
                 if (FillRenderer.configureFillPaint(fillPaint, fill, bounds, mediaResolver)) {
                     canvas.drawPath(path, fillPaint)
-                } else if (layer.fillData == null && data.hasFill) {
+                } else if (allowLegacy && layer.fillData == null && data.hasFill) {
                     fillPaint.color = data.fillColor.toInt()
                     fillPaint.style = Paint.Style.FILL
                     canvas.drawPath(path, fillPaint)
@@ -338,7 +339,7 @@ object LayerCompositor {
         }
     }
 
-    private fun drawBorderStage(canvas: Canvas, layer: Layer, stroke: StrokeData) {
+    private fun drawBorderStage(canvas: Canvas, layer: Layer, stroke: StrokeData, allowLegacy: Boolean = true) {
         when (layer.type) {
             LayerType.SHAPE -> {
                 val shape = layer.shapeData ?: ShapeData()
@@ -359,7 +360,7 @@ object LayerCompositor {
                 val strokePaint = Paint()
                 if (FillRenderer.configureStrokePaint(strokePaint, stroke)) {
                     FillRenderer.drawPathWithStroke(canvas, path, stroke, strokePaint)
-                } else if (layer.strokeData == null && data.hasStroke && data.strokeWidth > 0) {
+                } else if (allowLegacy && layer.strokeData == null && data.hasStroke && data.strokeWidth > 0) {
                     val legacy = Paint(Paint.ANTI_ALIAS_FLAG).apply {
                         color = data.strokeColor.toInt()
                         strokeWidth = data.strokeWidth

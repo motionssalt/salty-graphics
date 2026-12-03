@@ -53,8 +53,16 @@ data class EffectInstance(
     val floatParams: Map<String, Float> = emptyMap(),
     val boolParams: Map<String, Boolean> = emptyMap(),
     val colorParams: Map<String, Long> = emptyMap(),
-    val stringParams: Map<String, String> = emptyMap() // For layer selector or dropdown option
+    val stringParams: Map<String, String> = emptyMap(), // For layer selector or dropdown option
+    /** W2: unique id of this instance on its layer. Empty only for legacy data not yet normalised. */
+    val id: String = ""
 ) {
+    /** Stable key of this instance within a layer's stack (falls back to the effect type for un-normalised data). */
+    val key: String get() = id.ifEmpty { effectId }
+
+    /** Returns this instance with a fresh unique id when it has none. */
+    fun withId(): EffectInstance = if (id.isEmpty()) copy(id = java.util.UUID.randomUUID().toString()) else this
+
     fun getFloat(id: String, default: Float = 0f): Float = floatParams[id] ?: default
     fun getBool(id: String, default: Boolean = false): Boolean = boolParams[id] ?: default
     fun getColor(id: String, default: Long = 0xFFFFFFFF): Long = colorParams[id] ?: default

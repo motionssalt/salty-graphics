@@ -1,6 +1,7 @@
 package com.motionssalt.saltygraphics.engine.action
 
 import com.motionssalt.saltygraphics.engine.model.Layer
+import com.motionssalt.saltygraphics.engine.model.withUniversalFill
 import com.motionssalt.saltygraphics.engine.model.ProjectDocument
 import kotlinx.serialization.Serializable
 import java.util.UUID
@@ -60,19 +61,23 @@ object GlobalClipboard {
         val source = copiedLayer ?: return target
         return when (mode) {
             PasteMode.TRANSFORM_ONLY -> target.copy(transform = source.transform)
-            PasteMode.EFFECTS_ONLY -> target.copy(effects = source.effects)
-            PasteMode.BOTH -> target.copy(transform = source.transform, effects = source.effects)
+            PasteMode.EFFECTS_ONLY -> target.copy(effects = freshEffectIds(source.effects))
+            PasteMode.BOTH -> target.copy(transform = source.transform, effects = freshEffectIds(source.effects))
             PasteMode.SELECTIVE -> applySelective(target, source, SelectivePasteProperties())
         }
     }
 
+    /** W2: pasted instances get their own ids so ids stay unique per layer and across copies. */
+    private fun freshEffectIds(list: List<com.motionssalt.saltygraphics.engine.effect.EffectInstance>) =
+        list.map { it.copy(id = java.util.UUID.randomUUID().toString()) }
+
     fun applySelective(target: Layer, source: Layer, props: SelectivePasteProperties): Layer {
         var result = target
         if (props.transform) result = result.copy(transform = source.transform)
-        if (props.effects) result = result.copy(effects = source.effects)
-        if (props.fill) result = result.copy(fillData = source.effectiveFill)
-        if (props.stroke) result = result.copy(strokeData = source.effectiveStroke)
-        if (props.shadow) result = result.copy(shadowData = source.effectiveShadow)
+        if (props.effects) result = result.copy(effects = freshEffectIds(source.effects))
+        if (props.fill) result = result.withUniversalFill(source.effectiveFill)
+        if (props.stroke) result = com.motionssalt.saltygraphics.engine.effect.CoreLayerEffects.writeStroke(result, source.effectiveStroke)
+        if (props.shadow) result = com.motionssalt.saltygraphics.engine.effect.CoreLayerEffects.writeShadow(result, source.effectiveShadow)
         if (props.blendMode) result = result.copy(blendMode = source.blendMode)
         if (props.opacity) result = result.copy(opacity = source.opacity)
         if (props.mask) result = result.copy(

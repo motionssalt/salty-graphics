@@ -20,8 +20,7 @@ fun EffectSettingsSheet(
     includeDebugEffects: Boolean = false,
     wrapInPanelPage: Boolean = false,
     onMoveEffect: ((String, Int) -> Unit)? = null,
-    onToggleEffect: ((String, Boolean) -> Unit)? = null,
-    onOpenCoreEffect: ((String) -> Unit)? = null
+    onToggleEffect: ((String, Boolean) -> Unit)? = null
 ) {
     SaltyEffectStackPage(
         targetLayer = targetLayer,
@@ -33,8 +32,7 @@ fun EffectSettingsSheet(
         onClose = onClose,
         wrapInPanelPage = wrapInPanelPage,
         onMoveEffect = onMoveEffect,
-        onToggleEffect = onToggleEffect,
-        onOpenCoreEffect = onOpenCoreEffect
+        onToggleEffect = onToggleEffect
     )
 }
 

@@ -10,11 +10,11 @@ class EffectsFlowTest {
     private fun def(id: String, name: String) = EffectDefinition(id = id, name = name, glslShader = "", controls = emptyList())
     private fun stack(vararg ids: String) = ids.map { EffectInstance(it) }
 
-    @Test fun libraryGroupsByCategoryInOrderAndHidesAppliedEffects() {
+    @Test fun libraryGroupsByCategoryInOrderAndNeverHidesAppliedEffects() {
         val defs = listOf(def("shadow", "Shadow"), def("fill", "Fill"), def(DeepGlowEffect.ID, "Deep Glow"), def("zzz", "Zed"), def("border", "Border"))
         val groups = EffectsFlow.libraryGroups(defs, stack("border"))
         assertEquals(listOf("Layer Style", "Light & Glow", "Other"), groups.map { it.category })
-        assertEquals(listOf("fill", "shadow"), groups[0].effects.map { it.id })
+        assertEquals(listOf("border", "fill", "shadow"), groups[0].effects.map { it.id })
         assertEquals(listOf(DeepGlowEffect.ID), groups[1].effects.map { it.id })
     }
 

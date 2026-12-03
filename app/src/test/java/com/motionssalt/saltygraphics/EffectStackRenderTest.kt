@@ -19,9 +19,9 @@ import org.robolectric.annotation.GraphicsMode
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class EffectStackRenderTest {
     private val size = 200
-    private val fillFx get() = CoreLayerEffects.fillToEffect(FillData())
-    private val borderFx get() = CoreLayerEffects.strokeToEffect(StrokeData())
-    private val shadowFx get() = CoreLayerEffects.shadowToEffect(ShadowData())
+    private val fillFx get() = CoreLayerEffects.fillToEffect(FillData(type = FillType.SOLID, solidColor = 0xFFFF0000L, solidOpacity = 1f))
+    private val borderFx get() = CoreLayerEffects.strokeToEffect(StrokeData(isEnabled = true, color = 0xFFFFFFFFL, width = 20f, alignment = StrokeAlignment.CENTER))
+    private val shadowFx get() = CoreLayerEffects.shadowToEffect(ShadowData(isEnabled = true, color = 0xFF000000L, opacity = 1f, distance = 40f, blurRadius = 0f))
     private val glowFx get() = EffectInstance(
         DeepGlowEffect.ID,
         floatParams = mapOf("threshold" to 0.1f, "intensity" to 3f, "radius" to 1f, "exposure" to 1.5f)
@@ -55,16 +55,17 @@ class EffectStackRenderTest {
     fun disabledOrRemovedFillDrawsNoFill() {
         val disabled = render(layer(listOf(fillFx.copy(isEnabled = false))))
         assertEquals(0, disabled.getPixel(100, 100))
-        val removed = render(layer(listOf(borderFx)))
-        assertEquals("only the border remains", 0, removed.getPixel(100, 100))
-        assertEquals(0xFFFFFFFF.toInt(), removed.getPixel(46, 100))
+        // no Fill instance at all = the layer's own base fill (an empty stack must still show the layer)
+        val noInstance = render(layer(listOf(borderFx)))
+        assertEquals("base fill remains without a Fill instance", 0xFFFF0000.toInt(), noInstance.getPixel(100, 100))
+        assertEquals(0xFFFFFFFF.toInt(), noInstance.getPixel(46, 100))
     }
 
     @Test
-    fun legacyLayerWithoutEffectsRendersLikeMigratedLayer() {
-        val legacy = render(layer(emptyList()))
-        val migrated = render(CoreLayerEffects.migrate(layer(emptyList())))
-        assertArrayEquals(px(legacy), px(migrated))
+    fun layerWithEmptyStackStillDrawsItsBaseContent() {
+        val img = render(layer(emptyList()).copy(strokeData = null))
+        assertEquals(0xFFFF0000.toInt(), img.getPixel(100, 100))
+        assertEquals("no border without a Border instance", 0, img.getPixel(46, 100))
     }
 
     @Test

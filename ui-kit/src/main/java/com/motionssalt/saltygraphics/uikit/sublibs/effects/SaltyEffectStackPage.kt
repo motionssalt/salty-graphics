@@ -23,7 +23,6 @@ import com.motionssalt.saltygraphics.uikit.structure.SaltyThumbnailGrid
 import com.motionssalt.saltygraphics.uikit.structure.SaltyReorderableColumn
 import com.motionssalt.saltygraphics.uikit.structure.SaltyExpandableCard
 import com.motionssalt.saltygraphics.uikit.structure.SaltyButton
-import com.motionssalt.saltygraphics.uikit.structure.SaltyChip
 import com.motionssalt.saltygraphics.uikit.structure.SaltyColumn
 import com.motionssalt.saltygraphics.uikit.structure.SaltyIcon
 import com.motionssalt.saltygraphics.uikit.structure.SaltyIconButton
@@ -49,8 +48,7 @@ fun SaltyEffectStackPage(
     onClose: () -> Unit,
     wrapInPanelPage: Boolean = false,
     onMoveEffect: ((effectId: String, delta: Int) -> Unit)? = null,
-    onToggleEffect: ((effectId: String, enabled: Boolean) -> Unit)? = null,
-    onOpenCoreEffect: ((effectId: String) -> Unit)? = null
+    onToggleEffect: ((key: String, enabled: Boolean) -> Unit)? = null
 ) {
     val availableEffects = remember(includeDebugEffects) {
         EffectRegistry.getAvailableEffects(includeDebug = includeDebugEffects)
@@ -58,9 +56,7 @@ fun SaltyEffectStackPage(
     var activeColorEdit by remember { mutableStateOf<Triple<ControlDefinition, EffectInstance, String>?>(null) }
     // V53 flow state: stack page <-> library page; several rows may be expanded at once (see DECISIONS).
     var showLibrary by remember { mutableStateOf(false) }
-    var expanded by remember {
-        mutableStateOf(targetLayer.effects.filter { CoreLayerEffects.isCore(it) }.map { it.effectId }.toSet())
-    }
+    var expanded by remember { mutableStateOf(emptySet<String>()) }
     val thumbnails by produceState<Map<String, Bitmap>>(emptyMap(), availableEffects) {
         value = withContext(Dispatchers.Default) {
             val renderer = EffectThumbnailRenderer()
@@ -98,10 +94,10 @@ fun SaltyEffectStackPage(
 
     if (showLibrary) {
         SaltyPanelPage("Add Effect", onBack = { showLibrary = false }) {
-            val groups = EffectsFlow.libraryGroups(availableEffects, targetLayer.effects)
+            val groups = EffectsFlow.libraryGroups(availableEffects)
             if (groups.isEmpty()) {
                 SaltyText(
-                    text = "Every available effect is already on this layer.",
+                    text = "No effects are available.",
                     style = SaltyTextStyle.BODY_MEDIUM,
                     tone = SaltyTextTone.SECONDARY,
                     modifier = Modifier.testTag("effect_library_empty")
@@ -173,22 +169,21 @@ fun SaltyEffectStackPage(
             } else {
                 SaltyReorderableColumn(
                     items = stack,
-                    key = { it.effectId },
+                    key = { it.key },
                     tagPrefix = "effect",
-                    onReorder = { effectId, toIndex ->
+                    onReorder = { instanceKey, toIndex ->
                         val full = targetLayer.effects
-                        val from = full.indexOfFirst { it.effectId == effectId }
-                        val to = full.indexOfFirst { it.effectId == stack[toIndex].effectId }
-                        if (from >= 0 && to >= 0 && from != to) onMoveEffect?.invoke(effectId, to - from)
+                        val from = full.indexOfFirst { it.key == instanceKey }
+                        val to = full.indexOfFirst { it.key == stack[toIndex].key }
+                        if (from >= 0 && to >= 0 && from != to) onMoveEffect?.invoke(instanceKey, to - from)
                     }
                 ) { effectInstance, _, handle ->
                     val definition = requireNotNull(EffectRegistry.getEffectDefinition(effectInstance.effectId))
-                    val isCore = CoreLayerEffects.isCore(effectInstance)
                     SaltyExpandableCard(
                         title = definition.name,
-                        expanded = effectInstance.effectId in expanded,
-                        onToggle = { expanded = EffectsFlow.toggleExpanded(expanded, effectInstance.effectId) },
-                        tag = "effect_card_${effectInstance.effectId}",
+                        expanded = effectInstance.key in expanded,
+                        onToggle = { expanded = EffectsFlow.toggleExpanded(expanded, effectInstance.key) },
+                        tag = "effect_card_${effectInstance.key}",
                         dimmed = !effectInstance.isEnabled,
                         leading = { if (onMoveEffect != null) handle() },
                         trailing = {
@@ -196,27 +191,20 @@ fun SaltyEffectStackPage(
                                 if (onToggleEffect != null) {
                                     SaltySwitch(
                                         checked = effectInstance.isEnabled,
-                                        onCheckedChange = { onToggleEffect(effectInstance.effectId, it) },
-                                        modifier = Modifier.testTag("effect_switch_${effectInstance.effectId}")
+                                        onCheckedChange = { onToggleEffect(effectInstance.key, it) },
+                                        modifier = Modifier.testTag("effect_switch_${effectInstance.key}")
                                     )
                                 }
                                 SaltyIconButton(
                                     icon = Icons.Default.Close,
                                     contentDescription = "Remove ${definition.name}",
                                     tone = SaltyTextTone.ERROR,
-                                    onClick = { onRemoveEffect(effectInstance.effectId) }
+                                    onClick = { onRemoveEffect(effectInstance.key) }
                                 )
                             }
                         }
                     ) {
-                        if (isCore && onOpenCoreEffect != null) {
-                            SaltyChip(
-                                label = "Edit ${definition.name}",
-                                selected = false,
-                                onClick = { onOpenCoreEffect(effectInstance.effectId) }
-                            )
-                        }
-                        if (!isCore) definition.controls.forEach { control ->
+                        definition.controls.forEach { control ->
                             SaltyEffectControlRow(
                                 control = control,
                                 instance = effectInstance,
