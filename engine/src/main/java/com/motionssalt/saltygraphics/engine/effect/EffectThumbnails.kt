@@ -72,7 +72,16 @@ class EffectThumbnailRenderer(private val size: Int = 64) {
                     is Boolean -> inst = inst.copy(boolParams = inst.boolParams + (k to v))
                     is Long -> inst = inst.copy(colorParams = inst.colorParams + (k to v)) } }
                 DeepGlowReference.render(src, DeepGlowEffect.toParams(inst))
-            } else src
+            } else CoreEffectPreview.render(def.id, EffectInstance(def.id), size) ?: run {
+                // W6: an effect with no CPU preview must be visible as a problem, never silently show the plain template.
+                missingPreview.add(def.id); src
+            }
         }
     }
+
+    /** Effect ids whose thumbnail fell back to the plain template because no preview renderer exists for them. */
+    val missingPreview = LinkedHashSet<String>()
+
+    /** True when [def] has a real preview renderer (tests assert this for every production effect). */
+    fun hasRealPreview(def: EffectDefinition) = def.id == DeepGlowEffect.ID || def.id in setOf(CoreLayerEffects.FILL, CoreLayerEffects.BORDER, CoreLayerEffects.SHADOW)
 }
