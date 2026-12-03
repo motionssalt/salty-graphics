@@ -275,8 +275,9 @@ abstract class FillEditorFixture {
     }
 
     private fun effectHeader(name: String) = SemanticsMatcher("effect card header") { n ->
-        n.config.getOrNull(androidx.compose.ui.semantics.SemanticsProperties.TestTag)
-            ?.let { it.startsWith("effect_card_") && it.endsWith("_header") } == true
+        val tag: String? = if (n.config.contains(androidx.compose.ui.semantics.SemanticsProperties.TestTag))
+            n.config[androidx.compose.ui.semantics.SemanticsProperties.TestTag] else null
+        tag != null && tag.startsWith("effect_card_") && tag.endsWith("_header")
     } and hasText(name)
 
     /**
