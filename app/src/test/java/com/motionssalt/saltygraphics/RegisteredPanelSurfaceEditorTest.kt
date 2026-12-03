@@ -28,6 +28,7 @@ class RegisteredGradientBarEditorTest : FillEditorFixture() {
             compose.onNodeWithContentDescription("Close Layers").performClick()
             compose.onNodeWithText("Effects").performClick()
             openEffectEditor("fill", "Fill")
+            val base = history().nodes.size - 1
             val rail = compose.onNodeWithTag("gradient_stop_rail").performScrollTo()
             compose.onNodeWithTag("registered_component_gradient_bar").assertIsDisplayed()
             rail.performTouchInput {
@@ -39,7 +40,7 @@ class RegisteredGradientBarEditorTest : FillEditorFixture() {
             compose.waitUntil(10000) { saved().effectiveFill.gradient.stops.first().position > .35f }
             val changed = saved()
             assertEquals(.40f, changed.effectiveFill.gradient.stops.first().position, .01f)
-            assertEquals(2, history().nodes.size)
+            assertEquals(base + 2, history().nodes.size)
             assertEquals("Move Layer gradient stop", history().nodes.getValue(history().currentNodeId).description)
             val before = LayerCompositor.renderLayerContent(layer, 500, 500)
             val after = LayerCompositor.renderLayerContent(changed, 500, 500)
@@ -50,7 +51,7 @@ class RegisteredGradientBarEditorTest : FillEditorFixture() {
             }
             compose.waitForIdle()
             assertEquals(changed.effectiveFill, saved().effectiveFill)
-            assertEquals(2, history().nodes.size)
+            assertEquals(base + 2, history().nodes.size)
             compose.onNodeWithContentDescription("Undo").performClick()
             compose.waitUntil(10000) { saved().effectiveFill == layer.effectiveFill }
             compose.onNodeWithContentDescription("Redo").performClick()

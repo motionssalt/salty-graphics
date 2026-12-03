@@ -26,6 +26,8 @@ class GradientPanelGestureTest : FillEditorFixture() {
             compose.onNodeWithContentDescription("Close Layers").performClick()
             compose.onNodeWithText("Effects").performClick()
             openEffectEditor("fill", "Fill")
+            // Adding the Fill effect is its own history action; the gesture must add exactly one more.
+            val base = (runBlocking { repo.openProject(id) } as ProjectLoadState.Loaded).result.historySnapshot!!.nodes.size - 1
             compose.onNodeWithText("Gradient Settings").assertIsDisplayed()
             compose.onAllNodes(isDialog()).assertCountEquals(0)
             compose.onNodeWithTag("registered_overlay_gradient_handles").assertIsDisplayed()
@@ -42,7 +44,7 @@ class GradientPanelGestureTest : FillEditorFixture() {
             val changed=loaded.result.document.findLayerById(layer.id)!!
             assertEquals(.6f,changed.effectiveFill.gradient.centerX,.015f)
             assertEquals(.55f,changed.effectiveFill.gradient.centerY,.015f)
-            assertEquals("A gesture commits one action",2,loaded.result.historySnapshot!!.nodes.size)
+            assertEquals("A gesture commits one action",base + 2,loaded.result.historySnapshot!!.nodes.size)
             assertEquals("Move gradient", loaded.result.historySnapshot!!.nodes.getValue(
                 loaded.result.historySnapshot!!.currentNodeId).description)
             assertEquals(layer.transform,changed.transform)
@@ -55,7 +57,7 @@ class GradientPanelGestureTest : FillEditorFixture() {
             compose.waitForIdle()
             assertEquals(committedFill, runBlocking { repo.getProject(id)!! }.findLayerById(layer.id)!!.effectiveFill)
             val afterCancel = runBlocking { repo.openProject(id) } as ProjectLoadState.Loaded
-            assertEquals(2, afterCancel.result.historySnapshot!!.nodes.size)
+            assertEquals(base + 2, afterCancel.result.historySnapshot!!.nodes.size)
             compose.onNodeWithContentDescription("Undo").performClick()
             compose.waitUntil(10000) { runBlocking { repo.getProject(id)!! }.findLayerById(layer.id)!!.effectiveFill == layer.effectiveFill }
             compose.onNodeWithContentDescription("Redo").performClick()

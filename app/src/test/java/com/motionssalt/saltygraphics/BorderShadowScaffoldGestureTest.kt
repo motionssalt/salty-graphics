@@ -32,6 +32,8 @@ class BorderShadowScaffoldGestureTest : FillEditorFixture() {
             compose.onNodeWithContentDescription("Close Layers").performClick()
             compose.onNodeWithText("Effects").performClick()
             openEffectEditor("border", "Border")
+            // Adding the Border effect is its own history action; gestures are counted relative to it.
+            val base = nodeCount() - 1
             compose.onNodeWithTag("scaffold_feature_page").assertIsDisplayed()
             compose.onNodeWithTag("control_stroke_width").performScrollTo()
             val ruler = compose.onNode(hasTestTag("ruler_track") and hasAnyAncestor(hasTestTag("control_stroke_width")))
@@ -42,7 +44,7 @@ class BorderShadowScaffoldGestureTest : FillEditorFixture() {
             compose.mainClock.advanceTimeBy(5000)
             compose.waitUntil(10000) { saved().effectiveStroke.width > 4f }
             val after = saved()
-            assertEquals(2, nodeCount())
+            assertEquals(base + 2, nodeCount())
             assertEquals(.4f, after.effectiveStroke.opacity, 0f)
             assertEquals(layer.fillData, after.fillData)
             val rendered = LayerCompositor.renderLayerContent(after, 200, 200)
@@ -52,7 +54,7 @@ class BorderShadowScaffoldGestureTest : FillEditorFixture() {
             ruler.performTouchInput { down(center); moveBy(Offset(-70f, 0f), 300); cancel() }
             compose.waitForIdle()
             assertEquals(after.effectiveStroke, saved().effectiveStroke)
-            assertEquals(2, nodeCount())
+            assertEquals(base + 2, nodeCount())
 
             // Color uses the raw color field, not effective color with opacity folded in.
             compose.onNodeWithTag("control_stroke_color").performScrollTo()
@@ -62,7 +64,7 @@ class BorderShadowScaffoldGestureTest : FillEditorFixture() {
             compose.onNodeWithText("Apply color").performScrollTo().performClick()
             compose.waitUntil(10000) { saved().effectiveStroke.color == 0x8000FF00L }
             assertEquals(.4f, saved().effectiveStroke.opacity, 0f)
-            assertEquals(3, nodeCount())
+            assertEquals(base + 3, nodeCount())
             compose.onNodeWithContentDescription("Undo").performClick()
             compose.waitUntil(10000) { saved().effectiveStroke.color == layer.effectiveStroke.color }
             compose.onNodeWithContentDescription("Redo").performClick()

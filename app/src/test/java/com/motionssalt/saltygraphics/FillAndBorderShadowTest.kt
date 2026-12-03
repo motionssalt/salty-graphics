@@ -495,8 +495,16 @@ class BorderEditorMutationTest : FillEditorFixture() {
             compose.onAllNodes(isDialog()).assertCountEquals(0)
             compose.onAllNodesWithText("Border & Shadow", useUnmergedTree = true).filterToOne(hasAnyAncestor(hasTestTag("tools"))).assertIsDisplayed()
 
-            // Toggle Stroke on
-            compose.onNode(isToggleable() and hasAnyAncestor(hasTestTag("control_stroke_enabled"))).performClick()
+            // W1: a Border instance added from the library is ON (the user just asked for a border), so the
+            // stroke switch must read "on" and a click turns it OFF; turn it off and on again to drive the real binding.
+            val strokeSwitch = isToggleable() and hasAnyAncestor(hasTestTag("control_stroke_enabled"))
+            compose.onNode(strokeSwitch).assertIsOn()
+            compose.onNode(strokeSwitch).performClick()
+            compose.waitForIdle()
+            compose.onNode(strokeSwitch).assertIsOff()
+            compose.onNode(strokeSwitch).performClick()
+            compose.waitForIdle()
+            compose.onNode(strokeSwitch).assertIsOn()
 
             // Toggle Shadow on
             compose.waitForIdle()
