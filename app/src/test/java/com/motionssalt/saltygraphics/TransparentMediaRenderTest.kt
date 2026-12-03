@@ -65,9 +65,12 @@ class TransparentMediaRenderTest {
         assertEquals("rect corner has no shadow", alphaAt(plain, 28, 28), alphaAt(withShadow, 28, 28))
         assertEquals("opposite rect corner has no shadow", alphaAt(plain, -28, -28), alphaAt(withShadow, -28, -28))
         // A pixel inside the shifted disc but outside the original disc carries the dark shadow.
-        val dx = (20 + s.offsetX * .6f).toInt() + 3; val dy = (s.offsetY * .6f).toInt()
-        val inShifted = hypot(dx - s.offsetX, dy - s.offsetY) < 17f && hypot(dx.toFloat(), dy.toFloat()) > 24f
-        assertTrue("test point must lie in the shadow only (dx=$dx dy=$dy)", inShifted)
+        // Find a pixel well inside the shifted disc (r 20) but clearly outside the original disc and inside the 60px image rect.
+        val pts = (-29..29).flatMap { x -> (-29..29).map { y -> x to y } }.filter { (x, y) ->
+            hypot(x - s.offsetX, y - s.offsetY) < 14f && hypot(x.toFloat(), y.toFloat()) > 25f
+        }
+        assertTrue("a shadow-only probe point must exist", pts.isNotEmpty())
+        val (dx, dy) = pts.first()
         val px = withShadow.getPixel(size / 2 + dx, size / 2 + dy)
         assertTrue("shadow alpha ${(px ushr 24) and 0xFF}", ((px ushr 24) and 0xFF) > 200)
         assertTrue("shadow is dark", ((px shr 8) and 0xFF) < 60)
