@@ -31,7 +31,7 @@ class BorderShadowScaffoldGestureTest : FillEditorFixture() {
             compose.onNodeWithText(layer.name).performClick()
             compose.onNodeWithContentDescription("Close Layers").performClick()
             compose.onNodeWithText("Effects").performClick()
-            compose.onNodeWithText("Edit Border").performScrollTo().performClick()
+            openEffectEditor("border", "Border")
             compose.onNodeWithTag("scaffold_feature_page").assertIsDisplayed()
             compose.onNodeWithTag("control_stroke_width").performScrollTo()
             val ruler = compose.onNode(hasTestTag("ruler_track") and hasAnyAncestor(hasTestTag("control_stroke_width")))

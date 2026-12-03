@@ -25,7 +25,7 @@ class GradientPanelGestureTest : FillEditorFixture() {
             compose.onNodeWithText(layer.name).performClick()
             compose.onNodeWithContentDescription("Close Layers").performClick()
             compose.onNodeWithText("Effects").performClick()
-            compose.onNodeWithText("Edit Fill").performClick()
+            openEffectEditor("fill", "Fill")
             compose.onNodeWithText("Gradient Settings").assertIsDisplayed()
             compose.onAllNodes(isDialog()).assertCountEquals(0)
             compose.onNodeWithTag("registered_overlay_gradient_handles").assertIsDisplayed()

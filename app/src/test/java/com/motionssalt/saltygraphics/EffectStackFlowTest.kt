@@ -46,48 +46,56 @@ class EffectStackFlowTest : FillEditorFixture() {
                 assertTrue("Canvas preview stays visible", it.width > 0f && it.height > 0f)
             }
 
-            // 2. Choosing it adds it and returns to the stack page, collapsed.
+            // 2. Choosing it adds it and returns to the stack page, collapsed. W1: the stack started empty.
             compose.onNodeWithTag("effect_library_tile_$glow").performClick()
             compose.waitUntil(10000) { saved().any { it.effectId == glow } }
-            compose.waitUntil(10000) { compose.onAllNodesWithTag("effect_card_$glow").fetchSemanticsNodes().isNotEmpty() }
+            assertEquals(listOf(glow), saved().map { it.effectId })
+            val key = saved().single().key
+            compose.waitUntil(10000) { compose.onAllNodesWithTag("effect_card_$key").fetchSemanticsNodes().isNotEmpty() }
             compose.onNodeWithTag("add_effect_button").assertExists()
-            compose.onNodeWithTag("effect_card_${glow}_body").assertDoesNotExist()
-            assertEquals(listOf(CoreLayerEffects.FILL, CoreLayerEffects.BORDER, CoreLayerEffects.SHADOW, glow), saved().map { it.effectId })
+            compose.onNodeWithTag("effect_card_${key}_body").assertDoesNotExist()
 
             // 3. Tap to expand shows the generated controls, tap again collapses.
-            compose.onNodeWithTag("effect_card_${glow}_header").performScrollTo().performClick()
-            compose.onNodeWithTag("effect_card_${glow}_body").assertExists()
-            compose.onNodeWithTag("effect_card_${glow}_header").performClick()
-            compose.onNodeWithTag("effect_card_${glow}_body").assertDoesNotExist()
+            compose.onNodeWithTag("effect_card_${key}_header").performScrollTo().performClick()
+            compose.onNodeWithTag("effect_card_${key}_body").assertExists()
+            compose.onNodeWithTag("effect_card_${key}_header").performClick()
+            compose.onNodeWithTag("effect_card_${key}_body").assertDoesNotExist()
 
             // 4. The enable switch changes saved state, twice.
-            compose.onNodeWithTag("effect_switch_$glow").performScrollTo().performClick()
-            compose.waitUntil(10000) { saved().first { it.effectId == glow }.isEnabled.not() }
-            compose.onNodeWithTag("effect_switch_$glow").performClick()
-            compose.waitUntil(10000) { saved().first { it.effectId == glow }.isEnabled }
+            compose.onNodeWithTag("effect_switch_$key").performScrollTo().performClick()
+            compose.waitUntil(10000) { saved().first { it.key == key }.isEnabled.not() }
+            compose.onNodeWithTag("effect_switch_$key").performClick()
+            compose.waitUntil(10000) { saved().first { it.key == key }.isEnabled }
 
             // 4b. A plain tap on the handle must not reorder (folded in here: as a separate test it hit an
             // order-dependent AppNotIdleException in the shared Robolectric JVM, see docs/FINDINGS.md).
-            val before = saved().map { it.effectId }
-            compose.onNodeWithTag("effect_handle_$glow", useUnmergedTree = true).performScrollTo().performTouchInput { click() }
+            val before = saved().map { it.key }
+            compose.onNodeWithTag("effect_handle_$key", useUnmergedTree = true).performScrollTo().performTouchInput { click() }
             compose.waitForIdle()
-            assertEquals(before, saved().map { it.effectId })
+            assertEquals(before, saved().map { it.key })
 
-            // 5. Long-press and drag the handle to the top: one reorder commit, stack order follows.
-            val handle = compose.onNodeWithTag("effect_handle_$glow", useUnmergedTree = true)
+            // 5. Add a second effect (a Fill instance), then long-press and drag ITS handle to the top:
+            // one reorder commit, stack order follows.
+            compose.onNodeWithTag("add_effect_button").performScrollTo().performClick()
+            compose.onNodeWithTag("effect_library_tile_${CoreLayerEffects.FILL}").performScrollTo().performClick()
+            compose.waitUntil(10000) { saved().size == 2 }
+            val fillKey = saved().last().key
+            assertEquals(listOf(glow, CoreLayerEffects.FILL), saved().map { it.effectId })
+            val handle = compose.onNodeWithTag("effect_handle_$fillKey", useUnmergedTree = true)
             handle.performScrollTo()
             handle.performTouchInput { down(center) }
             compose.mainClock.advanceTimeBy(750)
             handle.performTouchInput { moveBy(Offset(0f, -2000f)) }
             compose.waitUntil(5000) { compose.onAllNodesWithTag("effect_drop_indicator").fetchSemanticsNodes().isNotEmpty() }
             handle.performTouchInput { up() }
-            compose.waitUntil(10000) { saved().first().effectId == glow }
-            assertEquals(listOf(glow, CoreLayerEffects.FILL, CoreLayerEffects.BORDER, CoreLayerEffects.SHADOW), saved().map { it.effectId })
+            compose.waitUntil(10000) { saved().first().key == fillKey }
+            assertEquals(listOf(CoreLayerEffects.FILL, glow), saved().map { it.effectId })
             noWindows()
 
-            // 6. Delete removes it from the layer.
+            // 6. Delete removes it from the layer, and the other instance stays.
             compose.onNodeWithContentDescription("Remove Deep Glow").performScrollTo().performClick()
             compose.waitUntil(10000) { saved().none { it.effectId == glow } }
+            assertEquals(listOf(CoreLayerEffects.FILL), saved().map { it.effectId })
             noWindows()
         }
     }

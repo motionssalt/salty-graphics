@@ -226,3 +226,9 @@ Never delete or rewrite entries; a wrong finding gets a new entry saying so.
 - Decision: Fill has no auto instance; removing a Fill instance returns the layer's own base fill. Fill params (fill_type, color, opacity) are plain params AND fill_json so inline controls work.
 - Also fixed: alignment chip stored enum name but options are displayName (chip showed nothing selected); effectToStroke now parses both.
 - W3 root cause found while reading: CanvasView.drawLayerElements draws fill/stroke/shadow straight from legacy fields and never looks at Layer.effects, so Deep Glow, ordering, per-instance params and enable switches had zero effect on the live canvas. Only export (LayerCompositor) used the stack. Intent: route layers that have an enabled stack through LayerCompositor.renderLayerContent with a cache.
+
+## 2026-12-03 (round 5, session 2) CI of 078fdd7 and fixes
+- Run 47004072059 (078fdd7): compiled; 408 passed, 12 failed. 11 failures = tests written for the old pre-injected stack ("Effects" -> "Edit Fill"/"Edit Border" chip that W1/W5 removed). 1 failure = EffectStackFlowTest still using effect-type tags and expecting the injected trio.
+- Read failures from the ci-reports branch (latest.md), NOT job logs (blob host blocked).
+- Side effect found: removing the "Edit" chip made the Fill gradient/media editor and the Border & Shadow panel UNREACHABLE (no tool-grid buttons since V30). Decision: EffectDefinition.editorPage (data only: "fill" / "border_shadow"); the scaffold stack page draws one generic "Edit <name>" chip inside the expanded card when a definition declares it, and the editor opens the existing panel page in the bottom panel (no dialog). Inline controls stay for quick params.
+- Tests: FillEditorFixture.openEffectEditor(effectId, name) drives the real flow (Add Effect -> tile -> expand -> Edit). EffectStackFlowTest rewritten for instance keys and an empty starting stack.

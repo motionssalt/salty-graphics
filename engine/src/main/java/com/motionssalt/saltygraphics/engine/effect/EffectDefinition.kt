@@ -43,7 +43,9 @@ data class EffectDefinition(
     val name: String,
     val description: String = "",
     val glslShader: String,
-    val controls: List<ControlDefinition>
+    val controls: List<ControlDefinition>,
+    /** Data only: id of a larger editor page (gradient handles, media picker...) the scaffold offers inside the same panel. */
+    val editorPage: String? = null
 )
 
 @Serializable

@@ -24,7 +24,7 @@ object CoreLayerEffects {
     val FILL_DEFINITION = EffectDefinition(FILL, "Fill", "Solid, gradient or media fill.", "", listOf(
         ControlDefinition("fill_type", "Type", ControlType.SEGMENTED_CHIPS, options = FillType.values().map { it.displayName }),
         ControlDefinition("color", "Color", ControlType.COLOR_PICKER, defaultColor = 0xFFFFFFFFL),
-        f("opacity", "Opacity", 1f, 0f, 1f, 0.01f)))
+        f("opacity", "Opacity", 1f, 0f, 1f, 0.01f)), editorPage = "fill")
     val BORDER_DEFINITION = EffectDefinition(BORDER, "Border", "Stroke with alignment, dashes, caps and joins.", "", listOf(
         f("width", "Width", 4f, 0f, 200f, 0.5f, "px"), f("opacity", "Opacity", 1f, 0f, 1f, 0.01f),
         ControlDefinition("color", "Color", ControlType.COLOR_PICKER, defaultColor = 0xFFFFFFFFL),
@@ -32,13 +32,13 @@ object CoreLayerEffects {
         ControlDefinition("cap", "Cap", ControlType.SEGMENTED_CHIPS, options = VectorCap.values().map { it.name }),
         ControlDefinition("join", "Join", ControlType.SEGMENTED_CHIPS, options = VectorJoin.values().map { it.name }),
         ControlDefinition("dashed", "Dashed", ControlType.TOGGLE),
-        f("dash_length", "Dash", 12f, 0f, 200f, 0.5f, "px"), f("dash_gap", "Gap", 8f, 0f, 200f, 0.5f, "px")))
+        f("dash_length", "Dash", 12f, 0f, 200f, 0.5f, "px"), f("dash_gap", "Gap", 8f, 0f, 200f, 0.5f, "px")), editorPage = "border_shadow")
     val SHADOW_DEFINITION = EffectDefinition(SHADOW, "Shadow", "Drop shadow from the full silhouette.", "", listOf(
         ControlDefinition("color", "Color", ControlType.COLOR_PICKER, defaultColor = 0xFF000000L),
         f("opacity", "Opacity", 0.5f, 0f, 1f, 0.01f), f("angle", "Light angle", 45f, -360f, 360f, 1f, "deg"),
         f("distance", "Distance", 10f, 0f, 500f, 0.5f, "px"), f("blur", "Blur", 16f, 0f, 500f, 0.5f, "px"),
         f("spread", "Spread", 0f, -200f, 200f, 0.5f, "px"),
-        ControlDefinition("blend", "Blend mode", ControlType.DROPDOWN, options = BlendMode.values().map { it.name })))
+        ControlDefinition("blend", "Blend mode", ControlType.DROPDOWN, options = BlendMode.values().map { it.name })), editorPage = "border_shadow")
 
     fun registerAll() { listOf(FILL_DEFINITION, BORDER_DEFINITION, SHADOW_DEFINITION).forEach(EffectRegistry::registerEffect) }
 

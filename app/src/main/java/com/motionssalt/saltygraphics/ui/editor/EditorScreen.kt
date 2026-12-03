@@ -1062,6 +1062,11 @@ fun EditorScreen(
                                 }
                             }
                         },
+                        onOpenEditorPage = { page ->
+                            // Definition-declared larger editor (gradient handles, media picker, dashes): stays in the bottom panel.
+                            isEffectsSheetOpen = false
+                            if (page == "fill") isFillPanelOpen = true else isBorderShadowPanelOpen = true
+                        },
                         onClose = { isEffectsSheetOpen = false },
                         wrapInPanelPage = true
                     )

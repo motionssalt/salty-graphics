@@ -274,18 +274,39 @@ abstract class FillEditorFixture {
         }
     }
 
+    private fun effectHeader(name: String) = SemanticsMatcher("effect card header") { n ->
+        n.config.getOrNull(androidx.compose.ui.semantics.SemanticsProperties.TestTag)
+            ?.let { it.startsWith("effect_card_") && it.endsWith("_header") } == true
+    } and hasText(name)
+
+    /**
+     * W1: a fresh layer has an EMPTY stack, so the Fill/Border editors are reached the way a user does it:
+     * Effects page -> Add Effect -> library tile -> expand the card -> "Edit <name>". Idempotent (re-expands after Back).
+     */
+    protected fun openEffectEditor(effectId: String, name: String) {
+        if (compose.onAllNodesWithText("Edit $name").fetchSemanticsNodes().isEmpty()) {
+            if (compose.onAllNodes(effectHeader(name)).fetchSemanticsNodes().isEmpty()) {
+                compose.onNodeWithTag("add_effect_button").performClick()
+                compose.onNodeWithTag("effect_library_tile_$effectId").performScrollTo().performClick()
+                compose.waitUntil(10000) { compose.onAllNodes(effectHeader(name)).fetchSemanticsNodes().isNotEmpty() }
+            }
+            compose.onAllNodes(effectHeader(name)).onFirst().performScrollTo().performClick()
+        }
+        compose.onNodeWithText("Edit $name").performScrollTo().performClick()
+    }
+
     protected fun assertTools(layer: Layer) {
         withEditorFixture(listOf(layer)) { _, _ ->
             compose.onNodeWithContentDescription("Layers").performClick()
             compose.onNodeWithText(layer.name).performClick()
             compose.onNodeWithContentDescription("Close Layers").performClick()
             compose.onNodeWithText("Effects").performClick()
-            compose.onNodeWithText("Edit Fill").performClick()
+            openEffectEditor("fill", "Fill")
             compose.onNodeWithText("Fill Settings").assertIsDisplayed()
             compose.onAllNodes(isDialog()).assertCountEquals(0)
             compose.onAllNodesWithContentDescription("Back").filterToOne(hasAnyAncestor(hasTestTag("tools"))).performClick()
             compose.onNodeWithText("Effects").performClick()
-            compose.onNodeWithText("Edit Border").performScrollTo().performClick()
+            openEffectEditor("border", "Border")
             try {
                 compose.onNodeWithText("Stroke / Outline", useUnmergedTree = true).assertExists()
             } catch (e: AssertionError) {
@@ -346,7 +367,7 @@ class FillEditorMutationTest : FillEditorFixture() {
 
             // Open Fill dialog
             compose.onNodeWithText("Effects").performClick()
-            compose.onNodeWithText("Edit Fill").performClick()
+            openEffectEditor("fill", "Fill")
             compose.onNodeWithText("Fill Settings", useUnmergedTree = true).assertIsDisplayed()
 
             // Switch to Gradient tab
@@ -469,7 +490,7 @@ class BorderEditorMutationTest : FillEditorFixture() {
 
             // Open Border & Shadow in bottom panel
             compose.onNodeWithText("Effects").performClick()
-            compose.onNodeWithText("Edit Border").performScrollTo().performClick()
+            openEffectEditor("border", "Border")
             compose.onAllNodes(isDialog()).assertCountEquals(0)
             compose.onAllNodesWithText("Border & Shadow", useUnmergedTree = true).filterToOne(hasAnyAncestor(hasTestTag("tools"))).assertIsDisplayed()
 

@@ -23,6 +23,7 @@ import com.motionssalt.saltygraphics.uikit.structure.SaltyThumbnailGrid
 import com.motionssalt.saltygraphics.uikit.structure.SaltyReorderableColumn
 import com.motionssalt.saltygraphics.uikit.structure.SaltyExpandableCard
 import com.motionssalt.saltygraphics.uikit.structure.SaltyButton
+import com.motionssalt.saltygraphics.uikit.structure.SaltyChip
 import com.motionssalt.saltygraphics.uikit.structure.SaltyColumn
 import com.motionssalt.saltygraphics.uikit.structure.SaltyIcon
 import com.motionssalt.saltygraphics.uikit.structure.SaltyIconButton
@@ -48,7 +49,8 @@ fun SaltyEffectStackPage(
     onClose: () -> Unit,
     wrapInPanelPage: Boolean = false,
     onMoveEffect: ((effectId: String, delta: Int) -> Unit)? = null,
-    onToggleEffect: ((key: String, enabled: Boolean) -> Unit)? = null
+    onToggleEffect: ((key: String, enabled: Boolean) -> Unit)? = null,
+    onOpenEditorPage: ((pageId: String) -> Unit)? = null
 ) {
     val availableEffects = remember(includeDebugEffects) {
         EffectRegistry.getAvailableEffects(includeDebug = includeDebugEffects)
@@ -204,6 +206,14 @@ fun SaltyEffectStackPage(
                             }
                         }
                     ) {
+                        val editorPage = definition.editorPage
+                        if (editorPage != null && onOpenEditorPage != null) {
+                            SaltyChip(
+                                label = "Edit ${definition.name}",
+                                selected = false,
+                                onClick = { onOpenEditorPage(editorPage) }
+                            )
+                        }
                         definition.controls.forEach { control ->
                             SaltyEffectControlRow(
                                 control = control,
