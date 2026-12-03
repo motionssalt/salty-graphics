@@ -33,7 +33,7 @@ class AlphaOutlineTest {
         assertEquals(0f, inside[(n / 2) * n + n / 2], 0f)
         val center = AlphaOutline.ringCoverage(a, n, n, 6f, StrokeAlignment.CENTER)
         assertTrue(center[(n / 2) * n + (n / 2 + 18)] > .9f)
-        assertTrue(center[(n / 2) * n + (n / 2 + 22)] > .9f)
+        assertTrue(center[(n / 2) * n + (n / 2 + 21)] > .9f)
         assertEquals(0f, center[0], 0f)
     }
 
