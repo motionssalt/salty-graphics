@@ -169,7 +169,7 @@ abstract class ScaffoldOverlaysAndNudgeGoldenFixture(private val dark: Boolean) 
             val otherTheme = BitmapFactory.decodeFile(opposite.absolutePath)
             assertEquals(baseline.width, actual.width)
             assertEquals(baseline.height, actual.height)
-            assertTrue("Changed reviewed golden: $name", baseline.sameAs(actual))
+            assertTrue("Changed reviewed golden: $name", GoldenCompare.same(baseline, actual))
             assertFalse("Light and dark themes must differ", otherTheme.sameAs(actual))
         } finally {
             host.pause().stop().destroy()

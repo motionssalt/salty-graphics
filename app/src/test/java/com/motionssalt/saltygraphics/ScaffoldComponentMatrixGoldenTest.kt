@@ -113,11 +113,7 @@ class ScaffoldComponentMatrixGoldenTest {
             val baseline = BitmapFactory.decodeFile(expected.absolutePath)
             assertEquals("Width mismatch for $name", baseline.width, actual.width)
             assertEquals("Height mismatch for $name", baseline.height, actual.height)
-            var different = 0
-            for (y in 0 until actual.height) for (x in 0 until actual.width) {
-                if (baseline.getPixel(x, y) != actual.getPixel(x, y)) different++
-            }
-            if (different > 0) failures += "$name: $different changed pixels"
+            GoldenCompare.describe(baseline, actual)?.let { failures += "$name: $it" }
         }
         assertTrue(failures.joinToString("\n"), failures.isEmpty())
     }
