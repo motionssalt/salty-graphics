@@ -16,21 +16,27 @@ object GoldenCompare {
 
     fun same(baseline: Bitmap, actual: Bitmap): Boolean = describe(baseline, actual) == null
 
-    /** null when equal within tolerance, else a short reason. */
+    /** null when equal within tolerance, else a short reason with diff statistics (count, max delta, bounding box). */
     fun describe(baseline: Bitmap, actual: Bitmap): String? {
         if (baseline.width != actual.width || baseline.height != actual.height) return "size differs"
-        val n = baseline.width * baseline.height
+        val w = baseline.width; val n = w * baseline.height
         val a = IntArray(n); val b = IntArray(n)
-        baseline.getPixels(a, 0, baseline.width, 0, 0, baseline.width, baseline.height)
-        actual.getPixels(b, 0, actual.width, 0, 0, actual.width, actual.height)
-        var differing = 0
+        baseline.getPixels(a, 0, w, 0, 0, w, baseline.height)
+        actual.getPixels(b, 0, w, 0, 0, w, actual.height)
+        var differing = 0; var worst = 0
+        var x0 = Int.MAX_VALUE; var y0 = Int.MAX_VALUE; var x1 = -1; var y1 = -1
         for (i in 0 until n) {
             if (a[i] == b[i]) continue
-            val dA = abs((a[i] ushr 24) - (b[i] ushr 24)); val dR = abs(((a[i] shr 16) and 255) - ((b[i] shr 16) and 255))
-            val dG = abs(((a[i] shr 8) and 255) - ((b[i] shr 8) and 255)); val dB = abs((a[i] and 255) - (b[i] and 255))
-            if (maxOf(dA, dR, dG, dB) > maxChannelDelta) return "pixel $i differs by more than $maxChannelDelta"
-            differing++
+            val d = maxOf(
+                abs((a[i] ushr 24) - (b[i] ushr 24)), abs(((a[i] shr 16) and 255) - ((b[i] shr 16) and 255)),
+                abs(((a[i] shr 8) and 255) - ((b[i] shr 8) and 255)), abs((a[i] and 255) - (b[i] and 255)),
+            )
+            differing++; if (d > worst) worst = d
+            val x = i % w; val y = i / w
+            if (x < x0) x0 = x; if (y < y0) y0 = y; if (x > x1) x1 = x; if (y > y1) y1 = y
         }
-        return if (differing.toDouble() / n > maxDiffFraction) "$differing of $n pixels differ" else null
+        if (differing == 0) return null
+        val stats = "$differing of $n pixels differ, max channel delta $worst, box x=$x0..$x1 y=$y0..$y1"
+        return if (worst > maxChannelDelta || differing.toDouble() / n > maxDiffFraction) stats else null
     }
 }

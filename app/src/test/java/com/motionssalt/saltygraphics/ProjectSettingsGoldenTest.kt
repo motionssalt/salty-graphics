@@ -68,7 +68,7 @@ class ProjectSettingsGoldenTest {
                 if (!expected.isFile) { failures += "Missing reviewed golden: $name"; continue }
                 val baseline = BitmapFactory.decodeFile(expected.absolutePath)
                 assertEquals(baseline.width, actual.width); assertEquals(baseline.height, actual.height)
-                assertTrue("Changed reviewed golden: $name", GoldenCompare.same(baseline, actual))
+                GoldenCompare.describe(baseline, actual)?.let { fail("Changed reviewed golden: $name: $it") }
             }
             assertTrue(failures.joinToString("\n"), failures.isEmpty())
         } finally { host.pause().stop().destroy() }
