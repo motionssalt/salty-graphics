@@ -203,7 +203,8 @@ class HapticsAndToastTest {
     fun noSystemToastCallsRemainAndInAppToastQueuesMaxTwoWithoutBlockingCanvas() {
         val appMain = File("src/main/java").takeIf(File::exists) ?: File("app/src/main/java")
         val uikitMain = File("../ui-kit/src/main/java").takeIf(File::exists) ?: File("ui-kit/src/main/java")
-        for (dir in listOf(appMain, uikitMain)) {
+        val coreMain = File("../libs/ui-core/src/main/java").takeIf(File::exists) ?: File("libs/ui-core/src/main/java")
+        for (dir in listOf(appMain, uikitMain, coreMain)) {
             dir.walkTopDown().filter { it.isFile && it.extension == "kt" }.forEach { f ->
                 val text = f.readText()
                 assertFalse("System Toast found in ${f.name}", text.contains("Toast.makeText") || text.contains("android.widget.Toast"))

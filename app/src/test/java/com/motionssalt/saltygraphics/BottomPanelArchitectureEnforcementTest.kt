@@ -9,8 +9,9 @@ import org.junit.Test
 class BottomPanelArchitectureEnforcementTest {
     private val appUi = "app/src/main/java/com/motionssalt/saltygraphics/ui/"
     private val kit = "ui-kit/src/main/java/com/motionssalt/saltygraphics/uikit/"
+    private val core = "libs/ui-core/src/main/java/com/motionssalt/saltygraphics/uikit/"
     private val editor = appUi + "editor/EditorScreen.kt"
-    private val confirm = kit + "structure/SaltyToast.kt"
+    private val confirm = core + "structure/SaltyToast.kt"
     private val nonCanvasScreens = setOf("home", "settings", "newproject", "export")
     private val banned = "Dialog|AlertDialog|BasicAlertDialog|Popup|DropdownMenu|DropdownMenuItem|" +
         "ExposedDropdownMenu|ExposedDropdownMenuBox|ModalBottomSheet|BottomSheetDialog|Popover|" +
@@ -22,9 +23,9 @@ class BottomPanelArchitectureEnforcementTest {
     @Test
     fun editingModulesOnlyUseExplicitWindowExceptions() {
         val repo = sequenceOf(File("."), File("..")).firstOrNull {
-            File(it, appUi).isDirectory && File(it, kit).isDirectory
+            File(it, appUi).isDirectory && File(it, kit).isDirectory && File(it, core).isDirectory
         } ?: error("Could not locate both app UI and ui-kit source roots")
-        val sources = listOf(appUi, kit).flatMap { directory ->
+        val sources = listOf(appUi, kit, core).flatMap { directory ->
             File(repo, directory).walkTopDown().filter { it.isFile && it.extension == "kt" }.toList()
         }
         val violations = sources.flatMap { file ->
@@ -37,7 +38,7 @@ class BottomPanelArchitectureEnforcementTest {
                     val component = use.groupValues[1].ifEmpty { use.groupValues[2] }
                     if (path == confirm && component == "AlertDialog") null
                     // V51 allow-list: transient long-press tooltips, only inside the shared icon button.
-                    else if (path == kit + "structure/SaltyPrimitives.kt" && component in setOf("TooltipBox", "PlainTooltip")) null
+                    else if (path == core + "structure/SaltyPrimitives.kt" && component in setOf("TooltipBox", "PlainTooltip")) null
                     else "$path:${text.take(use.range.first).count { it == '\n' } + 1}: $component"
                 }.toList() + if (path !in setOf(editor, confirm) && confirmCall.containsMatchIn(text)) {
                     listOf("$path: confirmation outside allow-list")

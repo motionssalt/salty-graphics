@@ -6,8 +6,8 @@ import org.junit.Test
 
 /** V51 lint: every icon-only button must come from the shared component (SaltyIconButton / SaltyTooltipIconButton), so it gets the long-press tooltip. */
 class IconButtonSharedComponentTest {
-    private val roots = listOf("app/src/main", "ui-kit/src/main")
-    private val allowed = "ui-kit/src/main/java/com/motionssalt/saltygraphics/uikit/structure/SaltyPrimitives.kt"
+    private val roots = listOf("app/src/main", "ui-kit/src/main", "libs/ui-core/src/main")
+    private val allowed = "libs/ui-core/src/main/java/com/motionssalt/saltygraphics/uikit/structure/SaltyPrimitives.kt"
     private val rawCall = Regex("(?<![A-Za-z.])IconButton\\s*\\(")
     private val rawImport = Regex("^\\s*import\\s+androidx\\.compose\\.material3\\.IconButton\\s*$", RegexOption.MULTILINE)
 

@@ -61,8 +61,8 @@ class ControlEngineArchitectureTest {
 
     @Test
     fun testScrollControlsUseModeratedHapticThrottleOnly() {
-        val uikitDir = File("../ui-kit/src/main/java/com/motionssalt/saltygraphics/uikit/controls")
-            .takeIf(File::exists) ?: File("ui-kit/src/main/java/com/motionssalt/saltygraphics/uikit/controls")
+        val uikitDir = File("../libs/ui-core/src/main/java/com/motionssalt/saltygraphics/uikit/controls")
+            .takeIf(File::exists) ?: File("libs/ui-core/src/main/java/com/motionssalt/saltygraphics/uikit/controls")
         assertTrue("uikit controls directory must exist", uikitDir.exists())
         val rulerFile = File(uikitDir, "SaltyRulerSlider.kt")
         assertTrue("SaltyRulerSlider.kt must exist", rulerFile.exists())

@@ -42,6 +42,7 @@ android {
 }
 
 dependencies {
+    api(project(":ui-core"))
     implementation(project(":engine"))
 
     implementation(libs.androidx.core.ktx)
