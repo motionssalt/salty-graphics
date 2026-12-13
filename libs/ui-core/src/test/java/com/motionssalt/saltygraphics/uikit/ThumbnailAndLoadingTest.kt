@@ -1,5 +1,8 @@
 package com.motionssalt.saltygraphics.uikit
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -58,7 +61,7 @@ class ThumbnailAndLoadingTest {
         var retries = 0
         var alternatives = 0
         var backs = 0
-        var state: LoadingSurfaceState by androidx.compose.runtime.mutableStateOf(LoadingSurfaceState.Loading("Reading", 2, 5))
+        var state: LoadingSurfaceState by mutableStateOf<LoadingSurfaceState>(LoadingSurfaceState.Loading("Reading", 2, 5))
         compose.setContent {
             SaltyGraphicsTheme(darkTheme = true, dynamicColor = false) {
                 SaltyLoadingSurface(
