@@ -7,7 +7,8 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.click
+import androidx.compose.ui.test.performTouchInput
 import com.motionssalt.saltygraphics.uikit.structure.LoadingSurfaceState
 import com.motionssalt.saltygraphics.uikit.structure.SaltyLoadingSurface
 import com.motionssalt.saltygraphics.uikit.structure.SaltyThumbnailGrid
@@ -23,7 +24,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import org.robolectric.annotation.LooperMode
 
-/** Real pointer input through the compose test pipeline (performClick injects touch events). */
+/** Real pointer input through the compose test pipeline (touch events, not semantics actions). */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], qualifiers = "w412dp-h860dp-mdpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -50,11 +51,11 @@ class ThumbnailAndLoadingTest {
         }
         // Four items on three columns: the second row is padded, all four tiles are reachable.
         for (id in listOf("a", "b", "c", "d")) compose.onNodeWithTag("tile_$id").assertIsDisplayed()
-        compose.onNodeWithTag("tile_b").performClick()
-        compose.onNodeWithTag("tile_d").performClick()
+        compose.onNodeWithTag("tile_b").performTouchInput { click() }
+        compose.onNodeWithTag("tile_d").performTouchInput { click() }
         assertEquals(listOf("b", "d"), picked)
         // Missing thumbnails show the fallback box, not a crash.
-        compose.onNodeWithTag("tile_a_thumbnail").assertIsDisplayed()
+        compose.onNodeWithTag("tile_a_thumbnail", useUnmergedTree = true).assertIsDisplayed()
     }
 
     @Test fun loadingSurfaceShowsProgressThenOffersRecoveryOnFailure() {
@@ -74,15 +75,15 @@ class ThumbnailAndLoadingTest {
         }
         compose.onNodeWithText("Loading: Reading").assertIsDisplayed()
         compose.onNodeWithText("Step 2 of 5").assertIsDisplayed()
-        compose.onNodeWithTag("loading_surface_back").performClick()
+        compose.onNodeWithTag("loading_surface_back").performTouchInput { click() }
         assertEquals(1, backs)
         assertEquals(0, retries) // no retry button while loading
 
         state = LoadingSurfaceState.Failed("file is damaged")
         compose.waitForIdle()
         compose.onNodeWithText("file is damaged").assertIsDisplayed()
-        compose.onNodeWithTag("loading_surface_retry").performClick()
-        compose.onNodeWithTag("loading_surface_alt").performClick()
+        compose.onNodeWithTag("loading_surface_retry").performTouchInput { click() }
+        compose.onNodeWithTag("loading_surface_alt").performTouchInput { click() }
         assertEquals(1, retries)
         assertEquals(1, alternatives)
 
