@@ -57,6 +57,16 @@ jobs:
         with:
           cache-read-only: false
 
+      - name: Prime Robolectric android-all jar (parallel test JVMs must not download it at once)
+        run: |
+          set -e
+          v=14-robolectric-10818077-i7
+          mkdir -p /tmp/robodeps
+          curl -fsSL --retry 6 --retry-delay 4 -o /tmp/robodeps/android-all-instrumented-$v.jar \
+            https://repo1.maven.org/maven2/org/robolectric/android-all-instrumented/$v/android-all-instrumented-$v.jar
+          ls -la /tmp/robodeps
+          echo "JAVA_TOOL_OPTIONS=-Drobolectric.dependency.dir=/tmp/robodeps -Drobolectric.offline=true" >> "$GITHUB_ENV"
+
       - name: Regenerate goldens (manual dispatch only)
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.update_goldens }}
         run: |
