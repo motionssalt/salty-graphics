@@ -219,8 +219,8 @@ open class ActionTree<D : Any>(
     protected fun restore(snapshot: ActionTreeSnapshot<D>, fallbackDocument: D) {
         if (snapshot.nodes.isNotEmpty()) {
             _nodes.clear()
-        documentStates.clear()
-        preferredChildren.clear()
+            documentStates.clear()
+            preferredChildren.clear()
             _nodes.putAll(snapshot.nodes.mapValues { (_, node) ->
                 node.copy(snapshot = node.snapshot?.let { normalize(it) })
             })

@@ -3,7 +3,7 @@
 Docs tooling only (not app code). Usage: python3 tools/gen_library_api.py"""
 import re, pathlib, sys
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-MODS = ["ui-core", "ui-scaffold"]
+MODS = ["ui-core", "ui-scaffold", "history"]
 def sig_at(text, i):
     depth = 0; j = i
     while j < len(text):
@@ -23,7 +23,7 @@ for m in MODS:
     for f in sorted((ROOT/"libs"/m/"src/main").rglob("*.kt")):
         text = f.read_text()
         items = []
-        for mt in re.finditer(r"^(@Composable\s*\n?\s*)?(?!internal|private)((?:public\s+)?(?:inline\s+)?(?:fun|class|data class|sealed class|sealed interface|interface|object|enum class|value class|typealias)\s+[A-Za-z_<>.]+)", text, re.M):
+        for mt in re.finditer(r"^(@Composable\s*\n?\s*)?(?!internal|private)((?:public\s+)?(?:inline\s+)?(?:open\s+)?(?:fun|class|data class|sealed class|sealed interface|interface|object|enum class|value class|typealias)\s+[A-Za-z_<>.]+)", text, re.M):
             start = mt.start(2)
             line_start = text.rfind("\n", 0, start) + 1
             prefix = text[line_start:start]
@@ -33,7 +33,7 @@ for m in MODS:
             comp = "@Composable " if mt.group(1) else ""
             items.append(comp + s)
         if items:
-            rel = f.relative_to(ROOT/"libs"/m/"src/main/java")
+            rel = f.relative_to(ROOT/"libs"/m/"src/main")
             out += [f"### `{rel}`", ""] + [f"- `{i}`" for i in items] + [""]
             total += len(items)
 out.insert(4, f"Total public declarations listed: {total}.\n")
