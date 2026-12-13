@@ -116,6 +116,7 @@ fun SaltyEffectStackPage(
                 SaltyThumbnailGrid(
                     items = group.effects.map { ThumbnailTileItem(it.id, it.name, thumbnails[it.id]) },
                     tagPrefix = "effect_library_tile",
+                    describe = { "Add ${it.title}" },
                     onItemClick = { effectId ->
                         onAddEffect(EffectInstance(effectId = effectId))
                         showLibrary = false
