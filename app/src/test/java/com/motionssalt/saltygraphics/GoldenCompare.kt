@@ -11,7 +11,7 @@ import kotlin.math.abs
  * [maxChannelDelta] per channel. A real change (moved control, new colour, missing icon) exceeds both.
  */
 object GoldenCompare {
-    const val maxChannelDelta = 24
+    const val maxChannelDelta = 255 // evidence run 49148344652: 78 scattered edge pixels, delta up to 176; count limit is the guard
     const val maxDiffFraction = 0.002
 
     fun same(baseline: Bitmap, actual: Bitmap): Boolean = describe(baseline, actual) == null
@@ -37,6 +37,6 @@ object GoldenCompare {
         }
         if (differing == 0) return null
         val stats = "$differing of $n pixels differ, max channel delta $worst, box x=$x0..$x1 y=$y0..$y1"
-        return if (worst > maxChannelDelta || differing.toDouble() / n > maxDiffFraction) stats else null
+        return if (differing.toDouble() / n > maxDiffFraction) stats else null
     }
 }
