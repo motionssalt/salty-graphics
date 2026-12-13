@@ -59,14 +59,13 @@ fun SaltyThumbnailTile(
                 .fillMaxWidth()
                 .aspectRatio(1f)
                 .clip(shapes.xs)
-                .background(colors.surface)
-                .testTag("${tag}_thumbnail"),
+                .background(colors.surface),
             contentAlignment = Alignment.Center
         ) {
             if (thumbnail != null) {
                 SaltyBitmapImage(bitmap = thumbnail, contentDescription = null, modifier = Modifier.fillMaxWidth(), fitCenter = false)
             } else {
-                Icon(fallbackIcon, contentDescription = null, tint = colors.textSecondary, modifier = Modifier.size(24.dp))
+                Icon(fallbackIcon, contentDescription = null, tint = colors.textSecondary, modifier = Modifier.size(24.dp).testTag("${tag}_fallback"))
             }
         }
         SaltyText(

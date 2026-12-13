@@ -54,8 +54,8 @@ class ThumbnailAndLoadingTest {
         compose.onNodeWithTag("tile_b").performTouchInput { click() }
         compose.onNodeWithTag("tile_d").performTouchInput { click() }
         assertEquals(listOf("b", "d"), picked)
-        // Missing thumbnails show the fallback box, not a crash.
-        compose.onNodeWithTag("tile_a_thumbnail", useUnmergedTree = true).assertIsDisplayed()
+        // Missing thumbnails show the actual fallback icon, not a crash.
+        compose.onNodeWithTag("tile_a_fallback", useUnmergedTree = true).assertIsDisplayed()
     }
 
     @Test fun loadingSurfaceShowsProgressThenOffersRecoveryOnFailure() {
