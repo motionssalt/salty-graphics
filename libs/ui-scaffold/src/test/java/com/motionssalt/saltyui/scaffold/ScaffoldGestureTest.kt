@@ -59,7 +59,7 @@ class ScaffoldGestureTest {
     }
 
     private class Host(controls: List<FeatureControlDef<TestDoc, *>> = listOf(opacityControl(), flipControl())) {
-        var doc by mutableStateOf(TestDoc())
+        var doc by mutableStateOf(TestDoc(opacity = 50f))
         val previews = mutableListOf<Float?>()
         val commits = mutableListOf<String>()
         val feature = testFeature(controls = controls)
@@ -84,7 +84,7 @@ class ScaffoldGestureTest {
         compose.waitForIdle()
         assertTrue("preview events while dragging", host.previews.filterNotNull().isNotEmpty())
         assertEquals("exactly one commit for the gesture", 1, host.commits.size)
-        assertNotEquals(100f, host.doc.opacity)
+        assertNotEquals(50f, host.doc.opacity)
         assertTrue(host.doc.opacity in 0f..100f)
         assertTrue("haptic ticks fired through the real slider", haptics.isNotEmpty())
     }
@@ -96,7 +96,7 @@ class ScaffoldGestureTest {
         compose.mainClock.advanceTimeBy(5000)
         compose.waitForIdle()
         assertEquals(0, host.commits.size)
-        assertEquals(100f, host.doc.opacity, 0f)
+        assertEquals(50f, host.doc.opacity, 0f)
         assertEquals("a cancelled drag ends with a null preview so the host rolls back", null, host.previews.lastOrNull())
     }
 
@@ -109,12 +109,12 @@ class ScaffoldGestureTest {
         compose.onNodeWithText("OK").assertIsNotEnabled()
         compose.onNodeWithText("OK").performClick()
         assertEquals("out of range: nothing committed, value unchanged", 0, host.commits.size)
-        assertEquals(100f, host.doc.opacity, 0f)
-        field.performTextReplacement("50")
+        assertEquals(50f, host.doc.opacity, 0f)
+        field.performTextReplacement("75")
         compose.onNodeWithText("OK").performClick()
         compose.waitForIdle()
         assertEquals(1, host.commits.size)
-        assertEquals(50f, host.doc.opacity, 0f)
+        assertEquals(75f, host.doc.opacity, 0f)
         compose.onAllNodes(isDialog()).assertCountEquals(0)
     }
 
@@ -127,7 +127,7 @@ class ScaffoldGestureTest {
         track.performTouchInput { down(center); moveBy(Offset(-80f, 0f), 300); up() }
         compose.mainClock.advanceTimeBy(5000)
         compose.waitForIdle()
-        assertEquals(100f, host.doc.opacity, 0f)
+        assertEquals(50f, host.doc.opacity, 0f)
         assertEquals(1, host.commits.size)
     }
 
