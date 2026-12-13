@@ -93,7 +93,7 @@ jobs:
 
       - name: Run Engine and JVM Compose Tests (including scaffold acceptance)
         if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.test_filter != '') }}
-        run: set -o pipefail; ./gradlew testDebugUnitTest --stacktrace 2>&1 | tee /tmp/gradle.log
+        run: set -o pipefail; ./gradlew :history:test testDebugUnitTest --stacktrace 2>&1 | tee /tmp/gradle.log
 
       - name: Run selected tests (manual dispatch with a filter)
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.test_filter != '' }}
