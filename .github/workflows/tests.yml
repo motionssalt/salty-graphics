@@ -58,13 +58,26 @@ jobs:
           cache-read-only: false
 
       - name: Prime Robolectric android-all jar (parallel test JVMs must not download it at once)
-        timeout-minutes: 8
+        timeout-minutes: 14
         run: |
           set -e
           mkdir -p /tmp/robodeps
           for v in 13-robolectric-9030017-i7 14-robolectric-10818077-i7 15-robolectric-12650502-i7; do
-            curl -fsSL --connect-timeout 20 --max-time 150 --retry 4 --retry-delay 4 -o /tmp/robodeps/android-all-instrumented-$v.jar \
-              https://repo.maven.apache.org/maven2/org/robolectric/android-all-instrumented/$v/android-all-instrumented-$v.jar
+            jar="android-all-instrumented-$v.jar"
+            path="org/robolectric/android-all-instrumented/$v/$jar"
+            for host in repo.maven.apache.org/maven2 repo1.maven.org/maven2; do
+              echo "Priming $v from $host"
+              if curl -fsSL --connect-timeout 15 --max-time 60 --retry 1 --retry-delay 2 \
+                -o "/tmp/robodeps/$jar.part" "https://$host/$path" && \
+                jar tf "/tmp/robodeps/$jar.part" > /dev/null; then
+                mv "/tmp/robodeps/$jar.part" "/tmp/robodeps/$jar"
+                break
+              fi
+            done
+            if [ ! -s "/tmp/robodeps/$jar" ]; then
+              echo "::error::Robolectric artifact failed to download or was not a valid JAR: $v"
+              exit 1
+            fi
           done
           ls -la /tmp/robodeps
           echo "JAVA_TOOL_OPTIONS=-Drobolectric.dependency.dir=/tmp/robodeps -Drobolectric.offline=true" >> "$GITHUB_ENV"
