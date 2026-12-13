@@ -1,5 +1,6 @@
 package com.motionssalt.saltygraphics.uikit.structure
 
+import com.motionssalt.saltygraphics.uikit.tokens.SaltyIcons
 import android.graphics.Bitmap
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
@@ -29,9 +30,6 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -430,7 +428,7 @@ fun SaltyWarningCard(
             verticalAlignment = Alignment.Top
         ) {
             Icon(
-                imageVector = Icons.Default.Warning,
+                imageVector = SaltyIcons.Warning,
                 contentDescription = null,
                 tint = colors.secondary,
                 modifier = Modifier.size(SaltyTokens.spacing.xl)
@@ -934,7 +932,7 @@ fun SaltyScreenScaffold(
                 navigationIcon = {
                     if (onBack != null) {
                         IconButton(onClick = onBack) {
-                            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back", tint = colors.textPrimary)
+                            Icon(SaltyIcons.ArrowBack, contentDescription = "Back", tint = colors.textPrimary)
                         }
                     }
                 },

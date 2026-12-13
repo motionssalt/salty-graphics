@@ -1,10 +1,8 @@
 package com.motionssalt.saltygraphics.uikit.controls
 
+import com.motionssalt.saltygraphics.uikit.tokens.SaltyIcons
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Search
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.ImeAction
@@ -29,9 +27,9 @@ fun SaltySearchField(
         placeholder = placeholder,
         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
         keyboardActions = KeyboardActions(onSearch = { onSearch() }),
-        leadingIcon = { SaltyIcon(Icons.Default.Search, tone = SaltyTextTone.SECONDARY, size = SaltyIconSize.MD) },
+        leadingIcon = { SaltyIcon(SaltyIcons.Search, tone = SaltyTextTone.SECONDARY, size = SaltyIconSize.MD) },
         trailingIcon = if (value.isNotEmpty()) {
-            { SaltyIconButton(Icons.Default.Close, "Clear search", onClick = { onValueChange("") }) }
+            { SaltyIconButton(SaltyIcons.Close, "Clear search", onClick = { onValueChange("") }) }
         } else null
     )
 }

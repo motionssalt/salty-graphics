@@ -1,13 +1,12 @@
 package com.motionssalt.saltygraphics.uikit.controls
 
+import com.motionssalt.saltygraphics.uikit.tokens.SaltyIcons
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -79,7 +78,7 @@ fun SaltySwitch(
             ) {
                 if (checked) {
                     Icon(
-                        imageVector = Icons.Default.Check,
+                        imageVector = SaltyIcons.Check,
                         contentDescription = null,
                         tint = colors.trackOn,
                         modifier = Modifier.size(14.dp)

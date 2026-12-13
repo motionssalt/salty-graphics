@@ -1,13 +1,11 @@
 package com.motionssalt.saltygraphics.uikit.structure
 
+import com.motionssalt.saltygraphics.uikit.tokens.SaltyIcons
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -57,7 +55,7 @@ fun SaltyPanelPage(
             ) {
                 SaltyTooltipIconButton(label = "Back", onClick = onBack, modifier = Modifier.size(36.dp)) {
                     Icon(
-                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                        imageVector = SaltyIcons.ArrowBack,
                         contentDescription = "Back",
                         tint = colors.textPrimary
                     )

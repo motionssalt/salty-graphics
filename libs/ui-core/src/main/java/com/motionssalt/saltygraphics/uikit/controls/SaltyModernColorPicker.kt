@@ -1,5 +1,6 @@
 package com.motionssalt.saltygraphics.uikit.controls
 
+import com.motionssalt.saltygraphics.uikit.tokens.SaltyIcons
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -7,12 +8,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.*
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Colorize
-import androidx.compose.material.icons.filled.GridView
-import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
@@ -123,7 +118,7 @@ fun SaltyModernColorPicker(
                                 .clickable { onSwatchesChange(swatches.add(current)) }
                                 .testTag("swatch_add").semantics { contentDescription = "Save swatch" },
                             contentAlignment = Alignment.Center
-                        ) { Icon(Icons.Default.Add, null, tint = colors.onSurface) }
+                        ) { Icon(SaltyIcons.Add, null, tint = colors.onSurface) }
                     }
                     swatches.rows().forEach { row ->
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(spacing.xs)) {
@@ -157,7 +152,7 @@ fun SaltyModernColorPicker(
                                                 }
                                                 .testTag("swatch_delete").semantics { contentDescription = "Delete preset" },
                                             contentAlignment = Alignment.Center
-                                        ) { Icon(Icons.Default.Close, null, tint = colors.onPrimary, modifier = Modifier.size(14.dp)) }
+                                        ) { Icon(SaltyIcons.Close, null, tint = colors.onPrimary, modifier = Modifier.size(14.dp)) }
                                     }
                                 }
                             }
@@ -256,11 +251,11 @@ fun SaltyModernColorPicker(
             }
             // Right-side tool rail
             Column(Modifier.testTag("color_tool_rail"), verticalArrangement = Arrangement.spacedBy(spacing.sm)) {
-                RailButton(Icons.Default.Colorize, "Canvas eyedropper", "rail_eyedropper", false) { onEyedropper() }
-                RailButton(Icons.Default.Palette, "Wheel or box picker view", "rail_view", view == SaltyPickerView.BOX) {
+                RailButton(SaltyIcons.Colorize, "Canvas eyedropper", "rail_eyedropper", false) { onEyedropper() }
+                RailButton(SaltyIcons.Palette, "Wheel or box picker view", "rail_view", view == SaltyPickerView.BOX) {
                     view = if (view == SaltyPickerView.WHEEL) SaltyPickerView.BOX else SaltyPickerView.WHEEL
                 }
-                RailButton(Icons.Default.GridView, "Saved swatches", "rail_swatches", view == SaltyPickerView.SWATCHES) {
+                RailButton(SaltyIcons.GridView, "Saved swatches", "rail_swatches", view == SaltyPickerView.SWATCHES) {
                     view = if (view == SaltyPickerView.SWATCHES) SaltyPickerView.WHEEL else SaltyPickerView.SWATCHES
                 }
             }

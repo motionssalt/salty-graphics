@@ -1,5 +1,6 @@
 package com.motionssalt.saltygraphics.uikit.structure
 
+import com.motionssalt.saltygraphics.uikit.tokens.SaltyIcons
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -12,10 +13,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowDropDown
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -82,7 +79,7 @@ fun SaltyAccordion(
                 modifier = Modifier.weight(1f)
             )
             Icon(
-                imageVector = if (expanded) Icons.Default.KeyboardArrowUp else Icons.Default.ArrowDropDown,
+                imageVector = if (expanded) SaltyIcons.KeyboardArrowUp else SaltyIcons.ArrowDropDown,
                 contentDescription = null,
                 tint = colors.textSecondary
             )
@@ -131,7 +128,7 @@ fun SaltyChoiceRow(
         )
         if (selected) {
             Icon(
-                imageVector = Icons.Default.Check,
+                imageVector = SaltyIcons.Check,
                 contentDescription = "Selected",
                 tint = colors.primary,
                 modifier = Modifier.testTag("${tag}_check")

@@ -1,5 +1,6 @@
 package com.motionssalt.saltygraphics.uikit.controls
 
+import com.motionssalt.saltygraphics.uikit.tokens.SaltyIcons
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.shrinkVertically
@@ -7,10 +8,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowDropDown
-import androidx.compose.material.icons.filled.ArrowDropUp
-import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
@@ -78,7 +75,7 @@ fun <T> SaltyInlineDropdown(
             )
 
             Icon(
-                imageVector = if (expanded) Icons.Default.ArrowDropUp else Icons.Default.ArrowDropDown,
+                imageVector = if (expanded) SaltyIcons.ArrowDropUp else SaltyIcons.ArrowDropDown,
                 contentDescription = if (expanded) "Collapse" else "Expand",
                 tint = colors.textSecondary
             )
@@ -130,7 +127,7 @@ fun <T> SaltyInlineDropdown(
 
                         if (isSelected) {
                             Icon(
-                                imageVector = Icons.Default.Check,
+                                imageVector = SaltyIcons.Check,
                                 contentDescription = null,
                                 tint = colors.primary,
                                 modifier = Modifier.size(16.dp)

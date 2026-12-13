@@ -1,16 +1,12 @@
 package com.motionssalt.saltygraphics.uikit.controls
 
+import com.motionssalt.saltygraphics.uikit.tokens.SaltyIcons
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.waitForUpOrCancellation
 import androidx.compose.foundation.layout.*
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.filled.KeyboardArrowDown
-import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
@@ -125,12 +121,12 @@ fun SaltyNudgePad(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(SaltyTokens.spacing.xs)
         ) {
-            NudgeButton(0f, -1f, Icons.Default.KeyboardArrowUp, "Nudge Up", "nudge_up")
+            NudgeButton(0f, -1f, SaltyIcons.KeyboardArrowUp, "Nudge Up", "nudge_up")
             Row(
                 horizontalArrangement = Arrangement.spacedBy(SaltyTokens.spacing.xs),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                NudgeButton(-1f, 0f, Icons.AutoMirrored.Filled.KeyboardArrowLeft, "Nudge Left", "nudge_left")
+                NudgeButton(-1f, 0f, SaltyIcons.KeyboardArrowLeft, "Nudge Left", "nudge_left")
                 Box(
                     modifier = Modifier
                         .size(48.dp)
@@ -144,9 +140,9 @@ fun SaltyNudgePad(
                         color = colors.textSecondary
                     )
                 }
-                NudgeButton(1f, 0f, Icons.AutoMirrored.Filled.KeyboardArrowRight, "Nudge Right", "nudge_right")
+                NudgeButton(1f, 0f, SaltyIcons.KeyboardArrowRight, "Nudge Right", "nudge_right")
             }
-            NudgeButton(0f, 1f, Icons.Default.KeyboardArrowDown, "Nudge Down", "nudge_down")
+            NudgeButton(0f, 1f, SaltyIcons.KeyboardArrowDown, "Nudge Down", "nudge_down")
         }
 
         SaltyNumberControl(
