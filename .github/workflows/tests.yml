@@ -7,6 +7,7 @@ on:
       - 'app/**'
       - 'engine/**'
       - 'ui-kit/**'
+      - 'libs/**'
       - 'gradle/**'
       - '**/*.gradle.kts'
       - 'gradle.properties'
@@ -18,6 +19,7 @@ on:
       - 'app/**'
       - 'engine/**'
       - 'ui-kit/**'
+      - 'libs/**'
       - 'gradle/**'
       - '**/*.gradle.kts'
       - 'gradle.properties'
@@ -97,7 +99,7 @@ jobs:
           python3 - <<'PY'
           import glob, xml.etree.ElementTree as ET
           n = 0
-          for f in glob.glob('app/build/test-results/**/*.xml', recursive=True) + glob.glob('engine/build/test-results/**/*.xml', recursive=True):
+          for f in glob.glob('app/build/test-results/**/*.xml', recursive=True) + glob.glob('engine/build/test-results/**/*.xml', recursive=True) + glob.glob('libs/*/build/test-results/**/*.xml', recursive=True):
               try: root = ET.parse(f).getroot()
               except Exception: continue
               for tc in root.iter('testcase'):
@@ -119,7 +121,7 @@ jobs:
           import glob, os, xml.etree.ElementTree as ET
           out = ['# CI report run %s sha %s\n' % (os.environ['RUN_ID'], os.environ['SHA'])]
           failed = passed = 0
-          files = glob.glob('*/build/test-results/**/*.xml', recursive=True)
+          files = glob.glob('*/build/test-results/**/*.xml', recursive=True) + glob.glob('libs/*/build/test-results/**/*.xml', recursive=True)
           for f in sorted(files):
               try: root = ET.parse(f).getroot()
               except Exception: continue

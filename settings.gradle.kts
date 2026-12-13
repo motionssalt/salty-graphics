@@ -22,4 +22,6 @@ dependencyResolutionManagement {
 rootProject.name = "salty-graphics"
 include(":engine")
 include(":ui-kit")
+include(":salty-ui-core")
+project(":salty-ui-core").projectDir = file("libs/salty-ui-core")
 include(":app")

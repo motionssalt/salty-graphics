@@ -43,6 +43,7 @@ android {
 
 dependencies {
     implementation(project(":engine"))
+    api(project(":salty-ui-core"))
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
