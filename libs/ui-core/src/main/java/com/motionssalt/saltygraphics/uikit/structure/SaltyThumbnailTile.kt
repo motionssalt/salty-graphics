@@ -59,7 +59,8 @@ fun SaltyThumbnailTile(
                 .fillMaxWidth()
                 .aspectRatio(1f)
                 .clip(shapes.xs)
-                .background(colors.surface),
+                .background(colors.surface)
+                .testTag("${tag}_thumbnail"),
             contentAlignment = Alignment.Center
         ) {
             if (thumbnail != null) {
