@@ -1,16 +1,14 @@
-# CI report run 49143568401 sha dfe5e76211bb26eea9415ac05f020870deb648e9
+# CI report run 49143855989 sha e0f3b63860413a5747787130bcb5d4579a7befa7
 
 passed=159 failed=1
 
 ## FAIL com.motionssalt.saltyui.scaffold.ScaffoldGestureTest.draggingTheRulerPreviewsThenCommitsOnceAndFiresHaptics
 ```
-java.lang.AssertionError: Values should be different. Actual: 100.0
-java.lang.AssertionError: Values should be different. Actual: 100.0
+java.lang.AssertionError: haptic ticks fired through the real slider
+java.lang.AssertionError: haptic ticks fired through the real slider
 	at org.junit.Assert.fail(Assert.java:89)
-	at org.junit.Assert.failEquals(Assert.java:187)
-	at org.junit.Assert.assertNotEquals(Assert.java:163)
-	at org.junit.Assert.assertNotEquals(Assert.java:177)
-	at com.motionssalt.saltyui.scaffold.ScaffoldGestureTest.draggingTheRulerPreviewsThenCommitsOnceAndFiresHaptics(ScaffoldGestureTest.kt:87)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at com.motionssalt.saltyui.scaffold.ScaffoldGestureTest.draggingTheRulerPreviewsThenCommitsOnceAndFiresHaptics(ScaffoldGestureTest.kt:89)
 	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
 	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)
 	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
@@ -55,127 +53,123 @@ java.lang.AssertionError: Values should be different. Actual: 100.0
 
 ## GRADLE LOG EXCERPT (compile errors and failures)
 ```
-> Task :ui-core:preBuild UP-TO-DATE
 > Task :app:checkKotlinGradlePluginConfigurationErrors SKIPPED
-> Task :ui-kit:preBuild UP-TO-DATE
 > Task :engine:preBuild UP-TO-DATE
+> Task :ui-core:preBuild UP-TO-DATE
+> Task :ui-kit:preBuild UP-TO-DATE
 > Task :app:preBuild UP-TO-DATE
 > Task :engine:preDebugBuild UP-TO-DATE
-> Task :ui-kit:preDebugBuild UP-TO-DATE
-> Task :app:preDebugBuild UP-TO-DATE
 > Task :ui-core:preDebugBuild UP-TO-DATE
+> Task :app:preDebugBuild UP-TO-DATE
+> Task :ui-kit:preDebugBuild UP-TO-DATE
 > Task :app:generateDebugBuildConfig FROM-CACHE
 > Task :app:generateDebugResValues FROM-CACHE
 > Task :engine:generateDebugResValues FROM-CACHE
-> Task :engine:generateDebugResources FROM-CACHE
 > Task :engine:writeDebugAarMetadata
-> Task :ui-core:writeDebugAarMetadata
 > Task :ui-kit:writeDebugAarMetadata
+> Task :engine:generateDebugResources FROM-CACHE
+> Task :ui-core:writeDebugAarMetadata
 > Task :ui-kit:generateDebugResValues FROM-CACHE
 > Task :ui-core:generateDebugResValues FROM-CACHE
-> Task :engine:packageDebugResources FROM-CACHE
-> Task :ui-kit:generateDebugResources FROM-CACHE
-> Task :engine:extractDeepLinksDebug FROM-CACHE
-> Task :ui-core:generateDebugResources FROM-CACHE
 > Task :app:generateDebugResources FROM-CACHE
+> Task :ui-kit:generateDebugResources FROM-CACHE
+> Task :ui-core:generateDebugResources FROM-CACHE
+> Task :engine:packageDebugResources FROM-CACHE
 > Task :ui-core:packageDebugResources FROM-CACHE
+> Task :engine:extractDeepLinksDebug FROM-CACHE
 > Task :ui-kit:packageDebugResources FROM-CACHE
-> Task :engine:processDebugManifest FROM-CACHE
-> Task :engine:compileDebugLibraryResources FROM-CACHE
 > Task :ui-core:extractDeepLinksDebug FROM-CACHE
 > Task :ui-kit:extractDeepLinksDebug FROM-CACHE
+> Task :engine:processDebugManifest FROM-CACHE
 > Task :ui-core:processDebugManifest FROM-CACHE
-> Task :ui-kit:processDebugManifest FROM-CACHE
+> Task :engine:compileDebugLibraryResources FROM-CACHE
 > Task :ui-core:compileDebugLibraryResources FROM-CACHE
+> Task :ui-kit:processDebugManifest FROM-CACHE
 > Task :ui-kit:compileDebugLibraryResources FROM-CACHE
+> Task :ui-core:parseDebugLocalResources FROM-CACHE
 > Task :engine:parseDebugLocalResources FROM-CACHE
 > Task :ui-kit:parseDebugLocalResources FROM-CACHE
-> Task :ui-core:parseDebugLocalResources FROM-CACHE
+> Task :ui-core:generateDebugRFile FROM-CACHE
+> Task :ui-core:checkKotlinGradlePluginConfigurationErrors SKIPPED
 > Task :engine:generateDebugRFile FROM-CACHE
 > Task :engine:checkKotlinGradlePluginConfigurationErrors SKIPPED
 > Task :ui-kit:generateDebugRFile FROM-CACHE
 > Task :ui-kit:checkKotlinGradlePluginConfigurationErrors SKIPPED
-> Task :ui-core:generateDebugRFile FROM-CACHE
-> Task :ui-core:checkKotlinGradlePluginConfigurationErrors SKIPPED
 > Task :ui-kit:javaPreCompileDebug FROM-CACHE
+> Task :app:checkDebugAarMetadata
 > Task :ui-kit:mergeDebugShaders
 > Task :ui-kit:compileDebugShaders NO-SOURCE
 > Task :ui-kit:generateDebugAssets UP-TO-DATE
-> Task :app:checkDebugAarMetadata
 > Task :ui-kit:packageDebugAssets
 > Task :ui-kit:preDebugUnitTestBuild UP-TO-DATE
 > Task :app:mapDebugSourceSetPaths
-> Task :ui-kit:checkDebugUnitTestAarMetadata
-> Task :ui-kit:generateDebugUnitTestResValues FROM-CACHE
-> Task :ui-kit:mapDebugUnitTestSourceSetPaths
-> Task :ui-kit:generateDebugUnitTestResources FROM-CACHE
-> Task :ui-core:compileDebugKotlin FROM-CACHE
 > Task :engine:compileDebugKotlin FROM-CACHE
-> Task :ui-core:javaPreCompileDebug FROM-CACHE
 > Task :engine:javaPreCompileDebug FROM-CACHE
-> Task :ui-core:compileDebugJavaWithJavac NO-SOURCE
 > Task :engine:compileDebugJavaWithJavac NO-SOURCE
 > Task :app:mergeDebugResources FROM-CACHE
 > Task :app:packageDebugResources FROM-CACHE
 > Task :app:parseDebugLocalResources FROM-CACHE
+> Task :ui-kit:checkDebugUnitTestAarMetadata
+> Task :ui-kit:generateDebugUnitTestResValues FROM-CACHE
 > Task :app:createDebugCompatibleScreenManifests
+> Task :ui-core:compileDebugKotlin FROM-CACHE
 > Task :app:extractDeepLinksDebug FROM-CACHE
-> Task :engine:bundleLibCompileToJarDebug
-> Task :ui-kit:mergeDebugUnitTestResources FROM-CACHE
-> Task :ui-core:mergeDebugShaders
-> Task :ui-core:compileDebugShaders NO-SOURCE
-> Task :ui-core:generateDebugAssets UP-TO-DATE
-> Task :ui-core:packageDebugAssets
-> Task :ui-core:bundleLibCompileToJarDebug
+> Task :ui-core:javaPreCompileDebug FROM-CACHE
 > Task :engine:mergeDebugShaders
+> Task :ui-core:compileDebugJavaWithJavac NO-SOURCE
 > Task :engine:compileDebugShaders NO-SOURCE
 > Task :engine:generateDebugAssets UP-TO-DATE
 > Task :engine:packageDebugAssets
-> Task :ui-core:bundleLibRuntimeToJarDebug
-> Task :engine:bundleLibRuntimeToJarDebug
+> Task :ui-core:mergeDebugShaders
 > Task :app:processDebugMainManifest FROM-CACHE
+> Task :ui-core:compileDebugShaders NO-SOURCE
+> Task :ui-core:generateDebugAssets UP-TO-DATE
+> Task :ui-core:bundleLibCompileToJarDebug
+> Task :engine:bundleLibCompileToJarDebug
 > Task :app:processDebugManifest FROM-CACHE
-> Task :ui-core:processDebugJavaRes
-> Task :ui-core:preDebugUnitTestBuild UP-TO-DATE
-> Task :engine:processDebugJavaRes
+> Task :ui-core:packageDebugAssets
 > Task :app:processDebugManifestForPackage FROM-CACHE
+> Task :ui-kit:mapDebugUnitTestSourceSetPaths
+> Task :engine:bundleLibRuntimeToJarDebug
+> Task :engine:processDebugJavaRes
+> Task :ui-core:processDebugJavaRes
 > Task :engine:preDebugUnitTestBuild UP-TO-DATE
-> Task :ui-core:checkDebugUnitTestAarMetadata
+> Task :ui-core:bundleLibRuntimeToJarDebug
+> Task :ui-core:preDebugUnitTestBuild UP-TO-DATE
 > Task :engine:generateDebugUnitTestStubRFile FROM-CACHE
-> Task :ui-core:generateDebugUnitTestResValues FROM-CACHE
-> Task :ui-core:mapDebugUnitTestSourceSetPaths
-> Task :ui-core:generateDebugUnitTestResources FROM-CACHE
-> Task :ui-core:mergeDebugUnitTestResources FROM-CACHE
 > Task :app:processDebugResources FROM-CACHE
-> Task :engine:compileDebugUnitTestKotlin FROM-CACHE
-> Task :ui-kit:processDebugUnitTestManifest
 > Task :app:javaPreCompileDebug FROM-CACHE
 > Task :app:preDebugUnitTestBuild UP-TO-DATE
-> Task :engine:javaPreCompileDebugUnitTest FROM-CACHE
 > Task :app:javaPreCompileDebugUnitTest FROM-CACHE
-> Task :engine:compileDebugUnitTestJavaWithJavac NO-SOURCE
 > Task :app:mergeDebugShaders
 > Task :app:compileDebugShaders NO-SOURCE
 > Task :app:generateDebugAssets UP-TO-DATE
+> Task :ui-kit:compileDebugKotlin FROM-CACHE
+> Task :ui-core:checkDebugUnitTestAarMetadata
+> Task :ui-kit:compileDebugJavaWithJavac NO-SOURCE
+> Task :ui-core:generateDebugUnitTestResValues FROM-CACHE
+> Task :ui-core:mapDebugUnitTestSourceSetPaths
+> Task :engine:compileDebugUnitTestKotlin FROM-CACHE
+> Task :engine:javaPreCompileDebugUnitTest FROM-CACHE
+> Task :app:mergeDebugAssets
+> Task :engine:compileDebugUnitTestJavaWithJavac NO-SOURCE
+> Task :ui-kit:bundleLibCompileToJarDebug
 > Task :engine:processDebugUnitTestJavaRes
+> Task :ui-kit:processDebugJavaRes
+> Task :ui-kit:bundleLibRuntimeToJarDebug
+> Task :ui-core:generateDebugUnitTestResources FROM-CACHE
+> Task :ui-kit:generateDebugUnitTestResources FROM-CACHE
 > Task :engine:testDebugUnitTest FROM-CACHE
 > Task :ui-scaffold:checkKotlinGradlePluginConfigurationErrors SKIPPED
 > Task :ui-scaffold:preBuild UP-TO-DATE
 > Task :ui-scaffold:preDebugBuild UP-TO-DATE
 > Task :ui-scaffold:generateDebugResValues FROM-CACHE
 > Task :ui-scaffold:generateDebugResources FROM-CACHE
-> Task :ui-core:processDebugUnitTestManifest
-> Task :app:mergeDebugAssets
-> Task :ui-kit:compileDebugKotlin FROM-CACHE
 > Task :ui-scaffold:packageDebugResources FROM-CACHE
-> Task :ui-kit:compileDebugJavaWithJavac NO-SOURCE
 > Task :ui-scaffold:parseDebugLocalResources FROM-CACHE
 > Task :ui-scaffold:generateDebugRFile FROM-CACHE
-> Task :ui-core:processDebugUnitTestResources FROM-CACHE
-> Task :ui-kit:bundleLibCompileToJarDebug
-> Task :ui-kit:bundleLibRuntimeToJarDebug
-> Task :ui-kit:processDebugJavaRes
-> Task :ui-kit:processDebugUnitTestResources FROM-CACHE
+> Task :ui-kit:mergeDebugUnitTestResources FROM-CACHE
+> Task :ui-core:mergeDebugUnitTestResources FROM-CACHE
 > Task :app:packageDebugUnitTestForUnitTest
 > Task :ui-scaffold:compileDebugKotlin FROM-CACHE
 > Task :ui-scaffold:javaPreCompileDebug FROM-CACHE
@@ -184,33 +178,41 @@ java.lang.AssertionError: Values should be different. Actual: 100.0
 > Task :ui-scaffold:bundleLibCompileToJarDebug
 > Task :ui-scaffold:preDebugUnitTestBuild UP-TO-DATE
 > Task :ui-scaffold:writeDebugAarMetadata
-> Task :ui-core:compileDebugUnitTestKotlin FROM-CACHE
-> Task :ui-core:javaPreCompileDebugUnitTest FROM-CACHE
-> Task :ui-core:compileDebugUnitTestJavaWithJavac NO-SOURCE
 > Task :ui-scaffold:checkDebugUnitTestAarMetadata
 > Task :ui-scaffold:compileDebugLibraryResources FROM-CACHE
+> Task :app:compileDebugKotlin FROM-CACHE
 > Task :ui-scaffold:generateDebugUnitTestResValues FROM-CACHE
 > Task :ui-scaffold:mapDebugUnitTestSourceSetPaths
-> Task :ui-core:mergeDebugAssets
-> Task :ui-core:generateDebugUnitTestAssets UP-TO-DATE
 > Task :ui-scaffold:generateDebugUnitTestResources FROM-CACHE
-> Task :ui-core:mergeDebugUnitTestAssets
-> Task :ui-core:packageDebugUnitTestForUnitTest
-> Task :ui-core:generateDebugUnitTestConfig
-> Task :ui-core:processDebugUnitTestJavaRes
+> Task :ui-core:processDebugUnitTestManifest
+> Task :ui-kit:processDebugUnitTestManifest
 > Task :ui-scaffold:mergeDebugUnitTestResources FROM-CACHE
 > Task :ui-scaffold:extractDeepLinksDebug FROM-CACHE
+> Task :ui-core:processDebugUnitTestResources FROM-CACHE
+> Task :ui-kit:processDebugUnitTestResources FROM-CACHE
 > Task :ui-scaffold:processDebugManifest FROM-CACHE
 > Task :ui-scaffold:processDebugUnitTestManifest
 > Task :ui-scaffold:processDebugUnitTestResources FROM-CACHE
-> Task :ui-core:testDebugUnitTest
-> Task :app:generateDebugUnitTestConfig
+> Task :ui-core:compileDebugUnitTestKotlin FROM-CACHE
+> Task :ui-core:javaPreCompileDebugUnitTest FROM-CACHE
+> Task :ui-kit:compileDebugUnitTestKotlin FROM-CACHE
+> Task :ui-core:compileDebugUnitTestJavaWithJavac NO-SOURCE
 > Task :ui-kit:javaPreCompileDebugUnitTest FROM-CACHE
+> Task :ui-kit:compileDebugUnitTestJavaWithJavac NO-SOURCE
+> Task :ui-core:mergeDebugAssets
+> Task :ui-core:generateDebugUnitTestAssets UP-TO-DATE
 > Task :ui-kit:mergeDebugAssets
 > Task :ui-kit:generateDebugUnitTestAssets UP-TO-DATE
 > Task :ui-kit:mergeDebugUnitTestAssets
+> Task :ui-core:mergeDebugUnitTestAssets
+> Task :ui-core:packageDebugUnitTestForUnitTest
 > Task :ui-kit:packageDebugUnitTestForUnitTest
+> Task :ui-core:generateDebugUnitTestConfig
 > Task :ui-kit:generateDebugUnitTestConfig
+> Task :ui-core:processDebugUnitTestJavaRes
+> Task :ui-kit:processDebugUnitTestJavaRes
+> Task :ui-core:testDebugUnitTest FROM-CACHE
+> Task :ui-kit:testDebugUnitTest FROM-CACHE
 > Task :ui-scaffold:javaPreCompileDebugUnitTest FROM-CACHE
 > Task :ui-scaffold:mergeDebugShaders
 > Task :ui-scaffold:compileDebugShaders NO-SOURCE
@@ -222,22 +224,21 @@ java.lang.AssertionError: Values should be different. Actual: 100.0
 > Task :ui-scaffold:packageDebugUnitTestForUnitTest
 > Task :ui-scaffold:generateDebugUnitTestConfig
 > Task :ui-scaffold:processDebugJavaRes
+> Task :app:compileDebugJavaWithJavac
+> Task :app:generateDebugUnitTestConfig
+> Task :app:processDebugJavaRes
+> Task :app:bundleDebugClassesToCompileJar
+> Task :app:bundleDebugClassesToRuntimeJar
 > Task :ui-scaffold:compileDebugUnitTestKotlin
 > Task :ui-scaffold:compileDebugUnitTestJavaWithJavac NO-SOURCE
 > Task :ui-scaffold:processDebugUnitTestJavaRes
 > Task :ui-scaffold:testDebugUnitTest
-> Task :ui-kit:compileDebugUnitTestKotlin
-> Task :ui-kit:compileDebugUnitTestJavaWithJavac NO-SOURCE
-> Task :ui-kit:processDebugUnitTestJavaRes
-> Task :ui-kit:testDebugUnitTest
-> Task :app:compileDebugKotlin
-> Task :ui-scaffold:testDebugUnitTest FAILED
 ScaffoldGestureTest > draggingTheRulerPreviewsThenCommitsOnceAndFiresHaptics FAILED
-> Task :ui-kit:testDebugUnitTest
-> Task :app:compileDebugKotlin
-> Task :ui-kit:testDebugUnitTest
+> Task :app:compileDebugUnitTestKotlin
+> Task :ui-scaffold:testDebugUnitTest FAILED
+> Task :app:compileDebugUnitTestKotlin
 * What went wrong:
 > There were failing tests. See the report at: file:///home/runner/work/salty-graphics/salty-graphics/libs/ui-scaffold/build/reports/tests/testDebugUnitTest/index.html
 > Run with --scan to get full insights.
-BUILD FAILED in 1m 40s
+BUILD FAILED in 54s
 ```
