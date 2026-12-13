@@ -20,6 +20,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeLeft
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.unit.dp
 import com.motionssalt.saltygraphics.uikit.controls.SaltyHaptics
@@ -79,7 +80,7 @@ class ScaffoldGestureTest {
     @Test fun draggingTheRulerPreviewsThenCommitsOnceAndFiresHaptics() {
         val host = Host(); show(host)
         val track = compose.onNode(hasTestTag("ruler_track") and hasAnyAncestor(hasTestTag("control_opacity")))
-        track.performTouchInput { down(center); moveBy(Offset(-80f, 0f), 300); moveBy(Offset(-64f, 0f), 300); up() }
+        track.performTouchInput { swipeLeft(startX = right - 20f, endX = left + 20f, durationMillis = 600) }
         compose.mainClock.advanceTimeBy(5000)
         compose.waitForIdle()
         assertTrue("preview events while dragging", host.previews.filterNotNull().isNotEmpty())
