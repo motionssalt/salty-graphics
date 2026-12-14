@@ -8,6 +8,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.click
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -199,7 +202,7 @@ class ShellsGestureTest {
             }
         }
 
-        compose.onNodeWithText("Light").performTouchInput { click() }
+        compose.onNode(hasText("Light") and hasAnyAncestor(hasTestTag("settings_theme"))).performTouchInput { click() }
         compose.onNodeWithText("Off").performTouchInput { click() }
         compose.waitForIdle()
         assertEquals(SaltyThemeMode.LIGHT, mode)
