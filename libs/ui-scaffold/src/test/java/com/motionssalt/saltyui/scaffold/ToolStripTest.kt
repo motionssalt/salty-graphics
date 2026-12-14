@@ -78,4 +78,20 @@ class ToolStripTest {
         compose.waitForIdle()
         compose.onNodeWithTag("toolstrip_late").assertExists()
     }
+
+    @Test fun activeToolHighlightsWithoutBreakingClicks() {
+        val catalog = testCatalog().apply {
+            register(testFeature(id = "a", placement = ToolPlacement.ALWAYS))
+            register(testFeature(id = "b", placement = ToolPlacement.ALWAYS))
+        }
+        val clicks = mutableListOf<String>()
+        compose.setContent {
+            SaltyGraphicsTheme(darkTheme = true, dynamicColor = false) {
+                SaltyToolStrip(catalog, TestDoc(), emptySet(), setOf("a", "b"), { clicks += it }, activeToolId = "a")
+            }
+        }
+        compose.onNodeWithTag("toolstrip_a").performClick()
+        compose.onNodeWithTag("toolstrip_b").performClick()
+        assertEquals(listOf("a", "b"), clicks)
+    }
 }

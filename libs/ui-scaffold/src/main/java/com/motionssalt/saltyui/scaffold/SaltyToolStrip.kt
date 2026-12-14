@@ -3,6 +3,7 @@ package com.motionssalt.saltyui.scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import com.motionssalt.saltygraphics.uikit.structure.SaltyButton
 import com.motionssalt.saltygraphics.uikit.structure.SaltyRow
 import com.motionssalt.saltygraphics.uikit.structure.SaltySpace
 import com.motionssalt.saltygraphics.uikit.structure.SaltyTonalButton
@@ -21,7 +22,8 @@ fun <D> SaltyToolStrip(
     selectedIds: Set<String>,
     availableActions: Set<String>,
     onToolClick: (String) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    activeToolId: String? = null
 ) {
     val tools = catalog.queryTools(document, selectedIds).filter { it.id in availableActions }
     SaltyRow(
@@ -31,13 +33,25 @@ fun <D> SaltyToolStrip(
         scrollable = true
     ) {
         tools.forEach { tool ->
-            SaltyTonalButton(
-                text = tool.title,
-                onClick = { onToolClick(tool.id) },
-                modifier = Modifier.testTag("toolstrip_${tool.id}"),
-                enabled = tool.enabledCondition(document, selectedIds),
-                icon = tool.icon
-            )
+            val enabled = tool.enabledCondition(document, selectedIds)
+            val tag = Modifier.testTag("toolstrip_${tool.id}")
+            if (tool.id == activeToolId) {
+                SaltyButton(
+                    text = tool.title,
+                    onClick = { onToolClick(tool.id) },
+                    modifier = tag,
+                    enabled = enabled,
+                    icon = tool.icon
+                )
+            } else {
+                SaltyTonalButton(
+                    text = tool.title,
+                    onClick = { onToolClick(tool.id) },
+                    modifier = tag,
+                    enabled = enabled,
+                    icon = tool.icon
+                )
+            }
         }
     }
 }
