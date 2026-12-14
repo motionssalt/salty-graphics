@@ -16,6 +16,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.motionssalt.saltygraphics.uikit.structure.SaltyBitmapImage
@@ -42,13 +43,14 @@ fun SaltyMediaPickerGrid(
     importLabel: String = "Import from device",
     emptyMessage: String = "No images in this project yet",
     itemSubtitles: Map<String, String> = emptyMap(),
-    animatedSkeleton: Boolean = true
+    animatedSkeleton: Boolean = true,
+    importIcon: ImageVector? = null
 ) {
     Column(
         modifier = modifier.fillMaxWidth().testTag("media_picker_grid"),
         verticalArrangement = Arrangement.spacedBy(SaltyTokens.spacing.md)
     ) {
-        SaltyButton(text = importLabel, onClick = onImport, icon = SaltyIcons.Add)
+        SaltyButton(text = importLabel, onClick = onImport, icon = importIcon)
         if (isLoading) {
             SaltyLoadingSkeleton(columns = 3, count = 6, animated = animatedSkeleton)
         } else if (media.isEmpty()) {
