@@ -35,6 +35,10 @@ on:
         description: 'Optional comma-separated --tests filters (for example *EffectStackFlowTest*). Empty runs everything.'
         type: string
         default: ''
+      test_module:
+        description: 'Gradle module that owns the filtered tests (for example :app or :ui-core)'
+        type: string
+        default: ':app'
 
 permissions:
   contents: write
@@ -112,11 +116,12 @@ jobs:
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.test_filter != '' }}
         env:
           TEST_FILTER: ${{ inputs.test_filter }}
+          TEST_MODULE: ${{ inputs.test_module }}
         run: |
           args=""
           IFS=',' read -ra F <<< "$TEST_FILTER"
           for f in "${F[@]}"; do args="$args --tests $f"; done
-          set -o pipefail; ./gradlew :app:testDebugUnitTest $args --stacktrace 2>&1 | tee /tmp/gradle.log
+          set -o pipefail; ./gradlew "${TEST_MODULE:-:app}:testDebugUnitTest" $args --stacktrace 2>&1 | tee /tmp/gradle.log
 
       - name: Surface test failures as annotations
         if: always()
@@ -124,7 +129,7 @@ jobs:
           python3 - <<'PY'
           import glob, xml.etree.ElementTree as ET
           n = 0
-          for f in glob.glob('app/build/test-results/**/*.xml', recursive=True) + glob.glob('engine/build/test-results/**/*.xml', recursive=True):
+          for f in glob.glob('app/build/test-results/**/*.xml', recursive=True) + glob.glob('libs/*/build/test-results/**/*.xml', recursive=True) + glob.glob('engine/build/test-results/**/*.xml', recursive=True):
               try: root = ET.parse(f).getroot()
               except Exception: continue
               for tc in root.iter('testcase'):
