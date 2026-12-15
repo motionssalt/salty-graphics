@@ -86,34 +86,6 @@ fun SaltyEyedropperLoupeOverlay(
 }
 
 /**
- * Live angle readout badge anchored near the active rotation handle on canvas.
- */
-@Composable
-fun SaltyAngleReadoutPill(
-    label: String,
-    screenPosition: Offset,
-    modifier: Modifier = Modifier
-) {
-    val colors = SaltyTokens.colors
-    Surface(
-        color = colors.primary,
-        shape = SaltyTokens.shapes.lg,
-        tonalElevation = SaltyTokens.elevation.md,
-        modifier = modifier.offset {
-            IntOffset((screenPosition.x - 30.dp.toPx()).roundToInt(), screenPosition.y.roundToInt())
-        }
-    ) {
-        SaltyText(
-            text = label,
-            style = SaltyTextStyle.LABEL_SMALL,
-            tone = SaltyTextTone.ON_PRIMARY,
-            weight = SaltyTextWeight.BOLD,
-            modifier = Modifier.padding(horizontal = SaltyTokens.spacing.sm, vertical = SaltyTokens.spacing.xs)
-        )
-    }
-}
-
-/**
  * On-canvas vector path & bezier handle manipulation overlay.
  */
 @Composable

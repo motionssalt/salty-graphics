@@ -280,6 +280,20 @@ Total public declarations listed: 192.
 - `object SaltyThemeDefaults`
 - `object SaltyTokens`
 
+### `java/com/motionssalt/saltygraphics/uikit/controls/SaltyTransportBar.kt`
+- `@Composable fun SaltyTransportBar( isPlaying: Boolean, timeLabel: String, durationLabel: String, isLooping: Boolean, qualityLabel: String, onTogglePlay: () -> Unit, onStepBackward: () -> Unit, onStepForward: () -> Unit, onToggleLoop: () -> Unit, onCycleQuality: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true, trailingContent: (@Composable RowScope.() -> Unit)? = null )`
+
+### `java/com/motionssalt/saltygraphics/uikit/overlays/SaltyAngleReadoutPill.kt`
+- `@Composable fun SaltyAngleReadoutPill( label: String, screenPosition: Offset, modifier: Modifier = Modifier )`
+
+### `java/com/motionssalt/saltygraphics/uikit/overlays/SaltyCanvasGuidesOverlay.kt`
+- `@Composable fun SaltyCanvasGuidesOverlay( canvasRect: Rect, modifier: Modifier = Modifier, showGrid: Boolean = false, gridDivisions: Int = 6, showPixelGrid: Boolean = false, canvasPixelWidth: Int = 0, canvasPixelHeight: Int = 0, showSafeAreas: Boolean = false, snapGuides: List<SnapGuideLine> = emptyList() )`
+
+### `java/com/motionssalt/saltygraphics/uikit/overlays/SaltyTransformSelectionOverlay.kt`
+- `data class SaltySelectionBox( val centerX: Float, val centerY: Float, val halfWidth: Float, val halfHeight: Float, val rotationDeg: Float, val pivotLocalX: Float = 0f, val pivotLocalY: Float = 0f, val isLocked: Boolean = false )`
+- `enum class TransformOverlayHandle`
+- `@Composable fun SaltyTransformSelectionOverlay( box: SaltySelectionBox, onTranslate: (dxPx: Float, dyPx: Float) -> Unit, onScale: (scaleXFactor: Float, scaleYFactor: Float) -> Unit, onRotate: (newAngleDeg: Float) -> Unit, onMovePivot: (dxLocalPx: Float, dyLocalPx: Float) -> Unit, onCommit: (actionLabel: String) -> Unit, modifier: Modifier = Modifier, pivotEditMode: Boolean = false, snapAngle45: Boolean = true, onCancel: () -> Unit = {} )`
+
 ## ui-scaffold
 
 ### `java/com/motionssalt/saltyui/scaffold/FeatureCatalog.kt`
