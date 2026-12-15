@@ -1,6 +1,7 @@
 package com.motionssalt.saltygraphics.uikit.timeline
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.CompositionLocalProvider
@@ -188,6 +189,7 @@ class TimelineComponentsTest {
                 SaltyTheme(mode = SaltyThemeMode.DARK) {
                     Box(Modifier.size(400.dp, 240.dp)) {
                         SaltyTimeline(
+                            modifier = Modifier.height(240.dp),
                             rows = rows, markers = markers, playheadUs = playhead, durationUs = 10_000_000L, fps = 30f,
                             state = state, snapEnabled = snap,
                             onSeek = { log.seeks += it },

@@ -5,6 +5,7 @@ import android.graphics.Typeface
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
@@ -160,6 +161,8 @@ fun SaltyTimeline(
     Canvas(
         modifier = modifier
             .fillMaxWidth()
+            // A Canvas has no intrinsic height; never let the timeline collapse to zero.
+            .defaultMinSize(minHeight = 120.dp)
             .testTag("salty_timeline")
             .semantics { contentDescription = "Timeline" }
             .pointerInput(Unit) {
