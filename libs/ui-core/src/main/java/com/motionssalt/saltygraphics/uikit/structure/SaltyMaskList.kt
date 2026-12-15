@@ -8,8 +8,6 @@ import com.motionssalt.saltygraphics.uikit.controls.SaltySegmentedChips
 import com.motionssalt.saltygraphics.uikit.controls.SaltySwitch
 import com.motionssalt.saltygraphics.uikit.controls.SegmentChipItem
 import com.motionssalt.saltygraphics.uikit.tokens.SaltyIcons
-import com.motionssalt.saltygraphics.uikit.tokens.SaltyTextStyle
-import com.motionssalt.saltygraphics.uikit.tokens.SaltyTextTone
 
 enum class SaltyMaskOperation(val label: String) {
     ADD("Add"),
