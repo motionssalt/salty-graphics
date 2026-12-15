@@ -51,15 +51,7 @@ import com.motionssalt.saltygraphics.uikit.structure.saltyFillMaxSize
 import com.motionssalt.saltygraphics.uikit.structure.saltyFillMaxWidth
 import com.motionssalt.saltygraphics.uikit.structure.saltyListItems
 
-data class SaltyFontEntry(
-    val id: String,
-    val displayName: String,
-    val familyName: String,
-    val styleName: String,
-    val isBuiltIn: Boolean,
-    val isImported: Boolean,
-    val fontFamily: FontFamily = FontFamily.Default
-)
+typealias SaltyFontEntry = com.motionssalt.saltygraphics.uikit.structure.SaltyFontEntry
 
 @Composable
 fun SaltyTextOptionsPage(
@@ -404,128 +396,12 @@ fun SaltyFontSelectionPage(
     onImportFont: () -> Unit,
     onBack: () -> Unit
 ) {
-    var searchQuery by remember { mutableStateOf("") }
-    var selectedStyleFilter by remember { mutableStateOf<String?>(null) }
-
-    val filteredFonts = remember(fonts, searchQuery, selectedStyleFilter) {
-        fonts.filter { font ->
-            val matchQuery = searchQuery.isBlank() ||
-                font.displayName.contains(searchQuery, ignoreCase = true) ||
-                font.familyName.contains(searchQuery, ignoreCase = true)
-            val matchStyle = selectedStyleFilter == null ||
-                font.styleName.equals(selectedStyleFilter, ignoreCase = true)
-            matchQuery && matchStyle
-        }
-    }
-
-    SaltyPanelPage(title = "Fonts", onBack = onBack, scrollable = false) {
-        SaltyColumn(
-            modifier = Modifier.saltyFillMaxSize(),
-            padding = SaltySpace.XS,
-            spacing = SaltySpace.SM
-        ) {
-            SaltyRow(
-                modifier = Modifier.saltyFillMaxWidth(),
-                spacing = SaltySpace.SM,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                SaltyTextField(
-                    value = searchQuery,
-                    onValueChange = { searchQuery = it },
-                    placeholder = "Search fonts...",
-                    leadingIcon = { SaltyIcon(Icons.Default.Search, tone = SaltyTextTone.ACCENT, size = SaltyIconSize.MD) },
-                    trailingIcon = if (searchQuery.isNotEmpty()) {
-                        {
-                            SaltyIconButton(
-                                icon = Icons.Default.Clear,
-                                contentDescription = "Clear",
-                                tone = SaltyTextTone.SECONDARY,
-                                compact = true,
-                                onClick = { searchQuery = "" }
-                            )
-                        }
-                    } else null,
-                    modifier = Modifier.weight(1f)
-                )
-                SaltyButton(
-                    text = "Import",
-                    icon = Icons.Default.Add,
-                    onClick = onImportFont
-                )
-            }
-
-            SaltyRow(
-                modifier = Modifier.saltyFillMaxWidth(),
-                spacing = SaltySpace.XS,
-                scrollable = true
-            ) {
-                val styles = listOf("All", "Regular", "Bold", "Italic", "Condensed")
-                styles.forEach { style ->
-                    val isSelected = (style == "All" && selectedStyleFilter == null) || (selectedStyleFilter == style)
-                    SaltyChip(
-                        label = style,
-                        selected = isSelected,
-                        onClick = { selectedStyleFilter = if (style == "All") null else style }
-                    )
-                }
-            }
-
-            SaltyLazyColumn(
-                modifier = Modifier.saltyFillMaxSize().weight(1f),
-                spacing = SaltySpace.XS
-            ) {
-                saltyListItems(filteredFonts, key = { it.id }) { font ->
-                    val isSelected = font.familyName.equals(currentFontFamily, ignoreCase = true)
-                    SaltyCard(
-                        isSelected = isSelected,
-                        padding = SaltySpace.SM,
-                        spacing = SaltySpace.XXS,
-                        onClick = { onSelectFont(font.id) }
-                    ) {
-                        SaltyRow(
-                            modifier = Modifier.saltyFillMaxWidth(),
-                            justify = SaltyJustify.SPACE_BETWEEN,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            SaltyColumn(modifier = Modifier.weight(1f), spacing = SaltySpace.XXS) {
-                                SaltyText(
-                                    text = font.displayName,
-                                    fontFamily = font.fontFamily,
-                                    style = SaltyTextStyle.BODY_LARGE,
-                                    weight = if (isSelected) SaltyTextWeight.BOLD else SaltyTextWeight.NORMAL,
-                                    tone = if (isSelected) SaltyTextTone.ACCENT else SaltyTextTone.PRIMARY
-                                )
-                                SaltyText(
-                                    text = "${font.familyName} • ${font.styleName}",
-                                    style = SaltyTextStyle.LABEL_SMALL,
-                                    tone = SaltyTextTone.SECONDARY
-                                )
-                            }
-                            SaltyRow(spacing = SaltySpace.XS, verticalAlignment = Alignment.CenterVertically) {
-                                if (font.isBuiltIn) {
-                                    SaltyBadge(text = "built-in", tone = SaltyTextTone.SECONDARY)
-                                } else if (font.isImported) {
-                                    SaltyBadge(text = "imported", tone = SaltyTextTone.ACCENT)
-                                    SaltyIconButton(
-                                        icon = Icons.Default.Delete,
-                                        contentDescription = "Delete font",
-                                        tone = SaltyTextTone.ERROR,
-                                        compact = true,
-                                        onClick = { onDeleteFont(font.id) }
-                                    )
-                                }
-                                if (isSelected) {
-                                    SaltyIcon(
-                                        icon = Icons.Default.Check,
-                                        tone = SaltyTextTone.ACCENT,
-                                        size = SaltyIconSize.MD
-                                    )
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
+    com.motionssalt.saltygraphics.uikit.structure.SaltyFontSelectionPage(
+        currentFontFamily = currentFontFamily,
+        fonts = fonts,
+        onSelectFont = onSelectFont,
+        onDeleteFont = onDeleteFont,
+        onImportFont = onImportFont,
+        onBack = onBack,
+    )
 }

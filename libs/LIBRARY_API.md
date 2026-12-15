@@ -372,3 +372,12 @@ Total public declarations listed: 192.
 - `data class GraphEdgeLayout( val fromNodeId: String, val toNodeId: String, val fromLane: Int, val fromYIndex: Int, val toLane: Int, val toYIndex: Int, val isOnMainPath: Boolean )`
 - `data class HistoryGraphData<D : Any>( val nodes: List<GraphNodeLayout<D>>, val edges: List<GraphEdgeLayout>, val currentNodeId: String, val rootNodeId: String, val totalLanes: Int )`
 - `object HistoryGraphCalculator`
+
+### `java/com/motionssalt/saltygraphics/uikit/structure/SaltyFontSelectionPage.kt`
+- `data class SaltyFontEntry( val id: String, val displayName: String, val familyName: String, val styleName: String, val isBuiltIn: Boolean, val isImported: Boolean, val fontFamily: FontFamily = FontFamily.Default, val licenseLabel: String = "" )`
+- `@Composable fun SaltyFontItemCard( font: SaltyFontEntry, isSelected: Boolean, onSelect: () -> Unit, onDelete: (() -> Unit)? = null, modifier: Modifier = Modifier )`
+- `@Composable fun SaltyFontSelectionPage( currentFontFamily: String, fonts: List<SaltyFontEntry>, onSelectFont: (String) -> Unit, onDeleteFont: (String) -> Unit, onImportFont: () -> Unit, onBack: () -> Unit, modifier: Modifier = Modifier, selectedFontId: String? = null, errorMessage: String? = null, onDismissError: (() -> Unit)? = null )`
+
+### `java/com/motionssalt/saltygraphics/uikit/controls/SaltyRichTextControl.kt`
+- `enum class SaltyTextAlignOption`
+- `@Composable fun SaltyRichTextControl( value: TextFieldValue, onValueChange: (TextFieldValue) -> Unit, isBold: Boolean, isItalic: Boolean, alignment: SaltyTextAlignOption, onToggleBold: () -> Unit, onToggleItalic: () -> Unit, onSelectAlignment: (SaltyTextAlignOption) -> Unit, modifier: Modifier = Modifier, label: String = "Text", placeholder: String = "Enter text...", scopeLabel: String = ... )`
