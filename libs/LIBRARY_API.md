@@ -381,3 +381,21 @@ Total public declarations listed: 192.
 ### `java/com/motionssalt/saltygraphics/uikit/controls/SaltyRichTextControl.kt`
 - `enum class SaltyTextAlignOption`
 - `@Composable fun SaltyRichTextControl( value: TextFieldValue, onValueChange: (TextFieldValue) -> Unit, isBold: Boolean, isItalic: Boolean, alignment: SaltyTextAlignOption, onToggleBold: () -> Unit, onToggleItalic: () -> Unit, onSelectAlignment: (SaltyTextAlignOption) -> Unit, modifier: Modifier = Modifier, label: String = "Text", placeholder: String = "Enter text...", scopeLabel: String = ... )`
+
+### `java/com/motionssalt/saltygraphics/uikit/structure/SaltyMaskList.kt`
+- `enum class SaltyMaskOperation(val label: String)`
+- `data class SaltyMaskRowItem(val id: String, val label: String, val operation: SaltyMaskOperation, val featherPx: Float, val expansionPx: Float, val inverted: Boolean, val enabled: Boolean)`
+- `@Composable fun SaltyMaskList(masks: List<SaltyMaskRowItem>, selectedMaskId: String?, onSelectMask: (String) -> Unit, onOperationChange: (String, SaltyMaskOperation) -> Unit, onFeatherPreview: (String, Float) -> Unit, onFeatherCommit: (String, Float) -> Unit, onExpansionPreview: (String, Float) -> Unit, onExpansionCommit: (String, Float) -> Unit, onInvertedChange: (String, Boolean) -> Unit, onEnabledChange: (String, Boolean) -> Unit, onDeleteMask: (String) -> Unit, onAddMask: () -> Unit, modifier: Modifier = Modifier)`
+
+### `java/com/motionssalt/saltygraphics/uikit/overlays/SaltyGradientOverlay.kt`
+- `data class SaltyGradientHandleState(val startX: Float, val startY: Float, val endX: Float, val endY: Float, val isRadial: Boolean, val startColorArgb: Long, val endColorArgb: Long, val isLocked: Boolean = false)`
+- `@Composable fun SaltyGradientOverlay(state: SaltyGradientHandleState, onPreview: (startX: Float, startY: Float, endX: Float, endY: Float) -> Unit, onCommit: (startX: Float, startY: Float, endX: Float, endY: Float) -> Unit, onCancel: () -> Unit = {}, modifier: Modifier = Modifier)`
+
+### `java/com/motionssalt/saltygraphics/uikit/overlays/SaltyVectorOverlay.kt`
+- `enum class SaltyVectorMode(val label: String)`
+- `data class SaltyVectorOverlayPoint(val x: Float, val y: Float, val inX: Float = x, val inY: Float = y, val outX: Float = x, val outY: Float = y, val hasIn: Boolean = false, val hasOut: Boolean = false)`
+- `@Composable fun SaltyVectorOverlay(points: List<SaltyVectorOverlayPoint>, isClosed: Boolean, selectedIndex: Int?, mode: SaltyVectorMode, isLocked: Boolean = false, onSelectPoint: (Int?) -> Unit, onMovePointPreview: (index: Int, x: Float, y: Float) -> Unit, onMoveHandlePreview: (index: Int, isOutHandle: Boolean, hx: Float, hy: Float) -> Unit, onAddPointOnSegment: (segmentIndex: Int, t: Float, x: Float, y: Float) -> Unit, onAppendPoint: (x: Float, y: Float) -> Unit, onRemovePoint: (index: Int) -> Unit, onToggleSmooth: (index: Int) -> Unit, onCommit: (actionLabel: String) -> Unit, onCancel: () -> Unit = {}, modifier: Modifier = Modifier)`
+
+### `java/com/motionssalt/saltygraphics/uikit/overlays/SaltyCropOverlay.kt`
+- `data class SaltyCropRect(val left: Float, val top: Float, val right: Float, val bottom: Float)`
+- `@Composable fun SaltyCropOverlay(cropRect: SaltyCropRect, boundsRect: Rect, isLocked: Boolean = false, onCropPreview: (SaltyCropRect) -> Unit, onCropCommit: (SaltyCropRect) -> Unit, modifier: Modifier = Modifier)`
