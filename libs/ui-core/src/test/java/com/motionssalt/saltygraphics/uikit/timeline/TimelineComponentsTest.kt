@@ -13,6 +13,7 @@ import androidx.compose.ui.test.click
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.pinch
 import androidx.compose.ui.unit.dp
 import com.motionssalt.saltygraphics.uikit.controls.LocalScrollHapticsMode
 import com.motionssalt.saltygraphics.uikit.controls.SaltyHapticEvent
