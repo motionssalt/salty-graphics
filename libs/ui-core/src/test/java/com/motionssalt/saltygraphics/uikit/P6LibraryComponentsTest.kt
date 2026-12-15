@@ -19,7 +19,7 @@ import androidx.compose.ui.unit.dp
 import com.motionssalt.saltygraphics.uikit.overlays.SaltyCropOverlay
 import com.motionssalt.saltygraphics.uikit.overlays.SaltyCropRect
 import com.motionssalt.saltygraphics.uikit.overlays.SaltyGradientHandleState
-import com.motionssalt.saltygraphics.uikit.overlays.SaltyGradientOverlay
+import com.motionssalt.saltygraphics.uikit.overlays.SaltyGradientHandleOverlay
 import com.motionssalt.saltygraphics.uikit.overlays.SaltyVectorMode
 import com.motionssalt.saltygraphics.uikit.overlays.SaltyVectorOverlay
 import com.motionssalt.saltygraphics.uikit.overlays.SaltyVectorOverlayPoint
@@ -53,7 +53,7 @@ class P6LibraryComponentsTest {
         compose.setContent {
             SaltyTheme(mode = SaltyThemeMode.DARK) {
                 Box(Modifier.size(320.dp)) {
-                    SaltyGradientOverlay(
+                    SaltyGradientHandleOverlay(
                         state = SaltyGradientHandleState(sx, sy, ex, ey, isRadial = true, 0xFFFF0000L, 0xFF0000FFL),
                         onPreview = { nsx, nsy, nex, ney -> sx = nsx; sy = nsy; ex = nex; ey = ney },
                         onCommit = { nsx, nsy, nex, ney -> sx = nsx; sy = nsy; ex = nex; ey = ney; committed++ },

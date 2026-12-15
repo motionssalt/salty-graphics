@@ -387,9 +387,9 @@ Total public declarations listed: 192.
 - `data class SaltyMaskRowItem(val id: String, val label: String, val operation: SaltyMaskOperation, val featherPx: Float, val expansionPx: Float, val inverted: Boolean, val enabled: Boolean)`
 - `@Composable fun SaltyMaskList(masks: List<SaltyMaskRowItem>, selectedMaskId: String?, onSelectMask: (String) -> Unit, onOperationChange: (String, SaltyMaskOperation) -> Unit, onFeatherPreview: (String, Float) -> Unit, onFeatherCommit: (String, Float) -> Unit, onExpansionPreview: (String, Float) -> Unit, onExpansionCommit: (String, Float) -> Unit, onInvertedChange: (String, Boolean) -> Unit, onEnabledChange: (String, Boolean) -> Unit, onDeleteMask: (String) -> Unit, onAddMask: () -> Unit, modifier: Modifier = Modifier)`
 
-### `java/com/motionssalt/saltygraphics/uikit/overlays/SaltyGradientOverlay.kt`
+### `java/com/motionssalt/saltygraphics/uikit/overlays/SaltyGradientHandleOverlay.kt`
 - `data class SaltyGradientHandleState(val startX: Float, val startY: Float, val endX: Float, val endY: Float, val isRadial: Boolean, val startColorArgb: Long, val endColorArgb: Long, val isLocked: Boolean = false)`
-- `@Composable fun SaltyGradientOverlay(state: SaltyGradientHandleState, onPreview: (startX: Float, startY: Float, endX: Float, endY: Float) -> Unit, onCommit: (startX: Float, startY: Float, endX: Float, endY: Float) -> Unit, onCancel: () -> Unit = {}, modifier: Modifier = Modifier)`
+- `@Composable fun SaltyGradientHandleOverlay(state: SaltyGradientHandleState, onPreview: (startX: Float, startY: Float, endX: Float, endY: Float) -> Unit, onCommit: (startX: Float, startY: Float, endX: Float, endY: Float) -> Unit, onCancel: () -> Unit = {}, modifier: Modifier = Modifier)`
 
 ### `java/com/motionssalt/saltygraphics/uikit/overlays/SaltyVectorOverlay.kt`
 - `enum class SaltyVectorMode(val label: String)`

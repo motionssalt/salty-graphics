@@ -24,7 +24,7 @@ import com.motionssalt.saltygraphics.uikit.tokens.SaltyTokens
 import kotlin.math.hypot
 
 /**
- * Viewport-space geometry and colours for [SaltyGradientOverlay] (DS row 35).
+ * Viewport-space geometry and colours for [SaltyGradientHandleOverlay] (DS row 35).
  */
 data class SaltyGradientHandleState(
     val startX: Float,
@@ -42,7 +42,7 @@ data class SaltyGradientHandleState(
  * Dragging either handle reports preview positions and commits once on release.
  */
 @Composable
-fun SaltyGradientOverlay(
+fun SaltyGradientHandleOverlay(
     state: SaltyGradientHandleState,
     onPreview: (startX: Float, startY: Float, endX: Float, endY: Float) -> Unit,
     onCommit: (startX: Float, startY: Float, endX: Float, endY: Float) -> Unit,
