@@ -19,7 +19,7 @@ import androidx.compose.ui.platform.testTag
 import com.motionssalt.saltygraphics.uikit.controls.LocalScrollHapticsMode
 import com.motionssalt.saltygraphics.uikit.controls.SaltyHapticEvent
 import com.motionssalt.saltygraphics.uikit.controls.SaltyHapticTable
-import com.motionssalt.saltygraphics.uikit.controls.SaltyHaptics
+import com.motionssalt.saltygraphics.uikit.controls.ScrollHapticsMode
 import com.motionssalt.saltygraphics.uikit.tokens.SaltyTokens
 import kotlin.math.abs
 
@@ -85,7 +85,7 @@ fun SaltyCropOverlay(
                         val handle = hitCropHandle(down.position, rect, hitRadius)
                         if (handle == CropHandle.NONE) return@awaitEachGesture
                         down.consume()
-                        SaltyHaptics.perform(view, SaltyHapticTable.resolve(SaltyHapticEvent.TAP), hapticsMode)
+                        if (hapticsMode != ScrollHapticsMode.OFF) SaltyHapticTable.fire(SaltyHapticEvent.KEY_TOGGLE, view)
 
                         var current = rect
                         var moved = false
@@ -102,7 +102,7 @@ fun SaltyCropOverlay(
                             }
                         }
                         if (moved) {
-                            SaltyHaptics.perform(view, SaltyHapticTable.resolve(SaltyHapticEvent.COMMIT), hapticsMode)
+                            if (hapticsMode != ScrollHapticsMode.OFF) SaltyHapticTable.fire(SaltyHapticEvent.SNAP, view)
                             latestCommit(current)
                         }
                     }
@@ -116,7 +116,7 @@ fun SaltyCropOverlay(
             val h = (b - t).coerceAtLeast(1f)
 
             // Dim outside crop rectangle within boundsRect
-            val dim = colors.selectionStrokeBackdrop.copy(alpha = 0.55f)
+            val dim = colors.selectionOutlineContrast.copy(alpha = 0.55f)
             if (t > boundsRect.top) {
                 drawRect(dim, Offset(boundsRect.left, boundsRect.top), Size(boundsRect.width, t - boundsRect.top))
             }
@@ -133,10 +133,10 @@ fun SaltyCropOverlay(
             // Frame and rule-of-thirds lines
             val innerStroke = sizes.selectionStrokeInner.toPx()
             val outerStroke = sizes.selectionStrokeOuter.toPx()
-            drawRect(colors.selectionStrokeBackdrop, Offset(l, t), Size(w, h), style = Stroke(width = outerStroke))
-            drawRect(colors.selectionStroke, Offset(l, t), Size(w, h), style = Stroke(width = innerStroke))
+            drawRect(colors.selectionOutlineContrast, Offset(l, t), Size(w, h), style = Stroke(width = outerStroke))
+            drawRect(colors.selectionOutline, Offset(l, t), Size(w, h), style = Stroke(width = innerStroke))
 
-            val guideColor = colors.selectionStroke.copy(alpha = 0.35f)
+            val guideColor = colors.selectionOutline.copy(alpha = 0.35f)
             for (k in 1..2) {
                 val gx = l + w * (k / 3f)
                 val gy = t + h * (k / 3f)
@@ -148,7 +148,7 @@ fun SaltyCropOverlay(
             val hr = sizes.selectionCornerHandle.toPx()
             val hIn = sizes.shapeHandleInnerRadius.toPx()
             for (pt in listOf(Offset(l, t), Offset(r, t), Offset(l, b), Offset(r, b))) {
-                drawCircle(colors.selectionHandleBackdrop, hr, pt)
+                drawCircle(colors.selectionOutlineContrast, hr, pt)
                 drawCircle(colors.primary, hIn, pt)
             }
         }

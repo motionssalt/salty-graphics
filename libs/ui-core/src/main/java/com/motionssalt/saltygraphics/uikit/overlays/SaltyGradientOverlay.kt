@@ -19,7 +19,7 @@ import androidx.compose.ui.platform.testTag
 import com.motionssalt.saltygraphics.uikit.controls.LocalScrollHapticsMode
 import com.motionssalt.saltygraphics.uikit.controls.SaltyHapticEvent
 import com.motionssalt.saltygraphics.uikit.controls.SaltyHapticTable
-import com.motionssalt.saltygraphics.uikit.controls.SaltyHaptics
+import com.motionssalt.saltygraphics.uikit.controls.ScrollHapticsMode
 import com.motionssalt.saltygraphics.uikit.tokens.SaltyTokens
 import kotlin.math.hypot
 
@@ -80,7 +80,7 @@ fun SaltyGradientOverlay(
                         }
                         if (handle == 0) return@awaitEachGesture
                         down.consume()
-                        SaltyHaptics.perform(view, SaltyHapticTable.resolve(SaltyHapticEvent.TAP), hapticsMode)
+                        if (hapticsMode != ScrollHapticsMode.OFF) SaltyHapticTable.fire(SaltyHapticEvent.KEY_TOGGLE, view)
 
                         var sx = initial.startX
                         var sy = initial.startY
@@ -114,7 +114,7 @@ fun SaltyGradientOverlay(
                         if (cancelled) {
                             latestCancel()
                         } else if (moved) {
-                            SaltyHaptics.perform(view, SaltyHapticTable.resolve(SaltyHapticEvent.COMMIT), hapticsMode)
+                            if (hapticsMode != ScrollHapticsMode.OFF) SaltyHapticTable.fire(SaltyHapticEvent.SNAP, view)
                             latestCommit(sx, sy, ex, ey)
                         }
                     }
@@ -127,14 +127,14 @@ fun SaltyGradientOverlay(
             val dashPx = sizes.shapeHandleOuterRadius.toPx()
 
             drawLine(
-                color = colors.selectionStrokeBackdrop,
+                color = colors.selectionOutlineContrast,
                 start = start,
                 end = end,
                 strokeWidth = outerStroke,
                 pathEffect = PathEffect.dashPathEffect(floatArrayOf(dashPx, dashPx)),
             )
             drawLine(
-                color = colors.selectionStroke,
+                color = colors.selectionOutline,
                 start = start,
                 end = end,
                 strokeWidth = innerStroke,
@@ -144,7 +144,7 @@ fun SaltyGradientOverlay(
             if (state.isRadial) {
                 val radius = hypot(end.x - start.x, end.y - start.y).coerceAtLeast(1f)
                 drawCircle(
-                    color = colors.selectionStroke.copy(alpha = 0.45f),
+                    color = colors.selectionOutline.copy(alpha = 0.45f),
                     radius = radius,
                     center = start,
                     style = Stroke(width = innerStroke),
@@ -153,9 +153,9 @@ fun SaltyGradientOverlay(
 
             val outerR = sizes.selectionCornerHandle.toPx()
             val innerR = sizes.shapeHandleInnerRadius.toPx()
-            drawCircle(colors.selectionHandleBackdrop, outerR, start)
+            drawCircle(colors.selectionOutlineContrast, outerR, start)
             drawCircle(Color(state.startColorArgb.toInt()), innerR, start)
-            drawCircle(colors.selectionHandleBackdrop, outerR, end)
+            drawCircle(colors.selectionOutlineContrast, outerR, end)
             drawCircle(Color(state.endColorArgb.toInt()), innerR, end)
         }
     }

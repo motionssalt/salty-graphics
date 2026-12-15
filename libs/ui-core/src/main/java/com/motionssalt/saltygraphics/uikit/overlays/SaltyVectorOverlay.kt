@@ -18,7 +18,7 @@ import androidx.compose.ui.platform.testTag
 import com.motionssalt.saltygraphics.uikit.controls.LocalScrollHapticsMode
 import com.motionssalt.saltygraphics.uikit.controls.SaltyHapticEvent
 import com.motionssalt.saltygraphics.uikit.controls.SaltyHapticTable
-import com.motionssalt.saltygraphics.uikit.controls.SaltyHaptics
+import com.motionssalt.saltygraphics.uikit.controls.ScrollHapticsMode
 import com.motionssalt.saltygraphics.uikit.tokens.SaltyTokens
 import kotlin.math.hypot
 
@@ -143,7 +143,7 @@ fun SaltyVectorOverlay(
                                         val ch = ev.changes.firstOrNull { it.id == down.id } ?: break
                                         if (!ch.pressed) { ch.consume(); break }
                                     }
-                                    SaltyHaptics.perform(view, SaltyHapticTable.resolve(SaltyHapticEvent.COMMIT), hapticsMode)
+                                    if (hapticsMode != ScrollHapticsMode.OFF) SaltyHapticTable.fire(SaltyHapticEvent.SNAP, view)
                                     latestRemove(hitPoint)
                                     return@awaitEachGesture
                                 }
@@ -153,13 +153,13 @@ fun SaltyVectorOverlay(
                                         val ch = ev.changes.firstOrNull { it.id == down.id } ?: break
                                         if (!ch.pressed) { ch.consume(); break }
                                     }
-                                    SaltyHaptics.perform(view, SaltyHapticTable.resolve(SaltyHapticEvent.COMMIT), hapticsMode)
+                                    if (hapticsMode != ScrollHapticsMode.OFF) SaltyHapticTable.fire(SaltyHapticEvent.SNAP, view)
                                     latestToggleSmoothAndSelect(hitPoint, latestSelect, latestSmooth)
                                     return@awaitEachGesture
                                 }
                                 SaltyVectorMode.SELECT, SaltyVectorMode.ADD -> {
                                     latestSelect(hitPoint)
-                                    SaltyHaptics.perform(view, SaltyHapticTable.resolve(SaltyHapticEvent.TAP), hapticsMode)
+                                    if (hapticsMode != ScrollHapticsMode.OFF) SaltyHapticTable.fire(SaltyHapticEvent.KEY_TOGGLE, view)
                                     var curX = when (hitHandle) {
                                         -1 -> pts[hitPoint].inX
                                         1 -> pts[hitPoint].outX
@@ -189,7 +189,7 @@ fun SaltyVectorOverlay(
                                         }
                                     }
                                     if (moved) {
-                                        SaltyHaptics.perform(view, SaltyHapticTable.resolve(SaltyHapticEvent.COMMIT), hapticsMode)
+                                        if (hapticsMode != ScrollHapticsMode.OFF) SaltyHapticTable.fire(SaltyHapticEvent.SNAP, view)
                                         latestCommit(if (hitHandle == 0) "Move point" else "Adjust handle")
                                     }
                                     return@awaitEachGesture
@@ -206,7 +206,7 @@ fun SaltyVectorOverlay(
                                 val ch = ev.changes.firstOrNull { it.id == down.id } ?: break
                                 if (!ch.pressed) { ch.consume(); break }
                             }
-                            SaltyHaptics.perform(view, SaltyHapticTable.resolve(SaltyHapticEvent.COMMIT), hapticsMode)
+                            if (hapticsMode != ScrollHapticsMode.OFF) SaltyHapticTable.fire(SaltyHapticEvent.SNAP, view)
                             if (segMatch != null) {
                                 latestAddOnSeg(segMatch.first, segMatch.second, down.position.x, down.position.y)
                             } else {
@@ -235,8 +235,8 @@ fun SaltyVectorOverlay(
                     }
                     if (isClosed) close()
                 }
-                drawPath(path, colors.selectionStrokeBackdrop, style = Stroke(width = sizes.selectionStrokeOuter.toPx()))
-                drawPath(path, colors.selectionStroke, style = Stroke(width = sizes.selectionStrokeInner.toPx()))
+                drawPath(path, colors.selectionOutlineContrast, style = Stroke(width = sizes.selectionStrokeOuter.toPx()))
+                drawPath(path, colors.selectionOutline, style = Stroke(width = sizes.selectionStrokeInner.toPx()))
             }
 
             if (selectedIndex != null && selectedIndex in points.indices) {
@@ -246,14 +246,14 @@ fun SaltyVectorOverlay(
                 val anchor = Offset(sp.x, sp.y)
                 if (sp.hasIn) {
                     val hIn = Offset(sp.inX, sp.inY)
-                    drawLine(colors.selectionStroke, anchor, hIn, strokeWidth = sizes.selectionStrokeInner.toPx())
-                    drawCircle(colors.selectionHandleBackdrop, handleOuter, hIn)
+                    drawLine(colors.selectionOutline, anchor, hIn, strokeWidth = sizes.selectionStrokeInner.toPx())
+                    drawCircle(colors.selectionOutlineContrast, handleOuter, hIn)
                     drawCircle(colors.secondary, handleR, hIn)
                 }
                 if (sp.hasOut) {
                     val hOut = Offset(sp.outX, sp.outY)
-                    drawLine(colors.selectionStroke, anchor, hOut, strokeWidth = sizes.selectionStrokeInner.toPx())
-                    drawCircle(colors.selectionHandleBackdrop, handleOuter, hOut)
+                    drawLine(colors.selectionOutline, anchor, hOut, strokeWidth = sizes.selectionStrokeInner.toPx())
+                    drawCircle(colors.selectionOutlineContrast, handleOuter, hOut)
                     drawCircle(colors.secondary, handleR, hOut)
                 }
             }
@@ -267,7 +267,7 @@ fun SaltyVectorOverlay(
                     i == 0 -> colors.secondary
                     else -> colors.selectionHandle
                 }
-                drawCircle(colors.selectionHandleBackdrop, ptOuter, p)
+                drawCircle(colors.selectionOutlineContrast, ptOuter, p)
                 drawCircle(fill, ptInner, p)
             }
         }
